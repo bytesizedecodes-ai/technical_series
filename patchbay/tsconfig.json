@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noUnusedLocals": false,
+    "rootDir": "..",
+    "types": ["node"]
+  },
+  "include": ["server", "test"]
+}

@@ -1,0 +1,165 @@
+{
+  "id": "ep01",
+  "title": "How an attacker steals a session cookie",
+  "voice": "af_heart",
+  "speed": 0.86,
+  "leadIn": 1.0,
+  "tail": 3.0,
+  "scenes": [
+    {
+      "id": "hook",
+      "chapter": "01 / SET-COOKIE",
+      "pre": 0,
+      "gap": 0.65,
+      "captions": [
+        {
+          "cue": "login",
+          "say": "After you enter your password and your six-digit code, the server stops asking for either one.",
+          "show": "After you enter your password and your six-digit code, the server stops asking for either one.",
+          "pause": 0.25
+        },
+        {
+          "cue": "header",
+          "say": "Instead, it replies with a Set-Cookie header carrying one random token.",
+          "show": "Instead, it replies with a Set-Cookie header carrying one random token.",
+          "pause": 0.28
+        },
+        {
+          "cue": "thesis",
+          "say": "Every request after that trusts that string alone — which makes stealing it worth more than your password.",
+          "show": "Every request after that trusts that string alone — which makes stealing it worth more than your password."
+        }
+      ]
+    },
+    {
+      "id": "bearer",
+      "chapter": "02 / BEARER REPLAY",
+      "pre": 0.45,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "replay",
+          "say": "Session cookies are bearer tokens: copy the Cookie header onto another machine, and the server answers with 200 OK.",
+          "show": "Session cookies are bearer tokens: copy the Cookie header onto another machine, and the server answers with 200 OK.",
+          "pause": 0.3
+        },
+        {
+          "cue": "nomfa",
+          "say": "Your multi-factor code never even runs, because the login step already happened.",
+          "show": "Your multi-factor code never even runs, because the login step already happened."
+        }
+      ]
+    },
+    {
+      "id": "xss",
+      "chapter": "03 / BROWSER: XSS",
+      "pre": 0.45,
+      "hold": 1.2,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "script",
+          "say": "Inside the browser, a cross-site scripting bug lets attacker JavaScript read document dot cookie and send it off-site.",
+          "show": "Inside the browser, a cross-site scripting bug lets attacker JavaScript read document.cookie and send it off-site.",
+          "pause": 0.3
+        },
+        {
+          "cue": "httponly",
+          "say": "Setting the HTTP-only flag blocks that completely: the browser still attaches the cookie to requests, but document dot cookie returns an empty string.",
+          "show": "Setting the HttpOnly flag blocks that completely: the browser still attaches the cookie to requests, but document.cookie returns an empty string."
+        }
+      ]
+    },
+    {
+      "id": "aitm",
+      "chapter": "04 / WIRE: AITM PROXY",
+      "pre": 0.45,
+      "hold": 1.4,
+      "gap": 0.75,
+      "captions": [
+        {
+          "cue": "https",
+          "say": "Plain HTTP sniffing on café Wi-Fi is mostly history now that HTTPS and the Secure flag are standard.",
+          "show": "Plain HTTP sniffing on café Wi-Fi is mostly history now that HTTPS and the Secure flag are standard.",
+          "pause": 0.28
+        },
+        {
+          "cue": "proxy",
+          "say": "Modern network theft relies on an adversary-in-the-middle phishing proxy: it sits on a lookalike domain, forwards your password and one-time code to the real site, and copies Set-Cookie on the way back.",
+          "show": "Modern network theft relies on an adversary-in-the-middle phishing proxy: it sits on a lookalike domain, forwards your password and one-time code to the real site, and copies Set-Cookie on the way back.",
+          "pause": 0.28
+        },
+        {
+          "cue": "passkey",
+          "say": "Only origin-bound passkeys break that relay, because the browser refuses to sign a login for the wrong domain.",
+          "show": "Only origin-bound passkeys break that relay, because the browser refuses to sign a login for the wrong domain."
+        }
+      ]
+    },
+    {
+      "id": "infostealer",
+      "chapter": "05 / DISK: INFOSTEALERS",
+      "pre": 0.45,
+      "hold": 1.4,
+      "gap": 0.75,
+      "captions": [
+        {
+          "cue": "sqlite",
+          "say": "The largest volume of stolen sessions comes from info stealers like Lumma and StealC targeting Chrome's Network Cookies database on disk.",
+          "show": "The largest volume of stolen sessions comes from infostealers like Lumma and StealC targeting Chrome's Network\\Cookies database on disk.",
+          "pause": 0.28
+        },
+        {
+          "cue": "abe",
+          "say": "Chrome one twenty-seven added App-Bound Encryption so outside programs can't decrypt those v-twenty cookie blobs offline.",
+          "show": "Chrome 127 added App-Bound Encryption so outside programs can't decrypt those v20 cookie blobs offline.",
+          "pause": 0.28
+        },
+        {
+          "cue": "inject",
+          "say": "Malware adapted quickly, injecting directly into the running browser to pull the cookies while Chrome itself can still read them.",
+          "show": "Malware adapted quickly, injecting directly into the running browser to pull the cookies while Chrome itself can still read them."
+        }
+      ]
+    },
+    {
+      "id": "dbsc",
+      "chapter": "06 / PROTOCOL FIX: DBSC",
+      "pre": 0.45,
+      "hold": 1.6,
+      "gap": 0.75,
+      "captions": [
+        {
+          "cue": "register",
+          "say": "Because copying a file is hard to stop forever, Chrome one forty-six rolled out Device Bound Session Credentials on Windows in April 2026.",
+          "show": "Because copying a file is hard to stop forever, Chrome 146 rolled out Device Bound Session Credentials on Windows in April 2026.",
+          "pause": 0.28
+        },
+        {
+          "cue": "tpm",
+          "say": "At sign-in, the server sends a Secure-Session-Registration header, the browser locks a key pair inside the machine's TPM, and the session cookie becomes short-lived.",
+          "show": "At sign-in, the server sends a Secure-Session-Registration header, the browser locks a key pair inside the machine's TPM, and the session cookie becomes short-lived.",
+          "pause": 0.28
+        },
+        {
+          "cue": "reject",
+          "say": "Even if an attacker steals that cookie, refreshing it from another machine fails with four-oh-one Unauthorized — because the private key never leaves your hardware.",
+          "show": "Even if an attacker steals that cookie, refreshing it from another machine fails with 401 Unauthorized — because the private key never leaves your hardware."
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "chapter": "07 / SUMMARY & SOURCES",
+      "pre": 0.45,
+      "hold": 1.2,
+      "captions": [
+        {
+          "cue": "close",
+          "say": "Passwords guard the front door. Session cookies are the key left inside — until the session itself is bound to the device.",
+          "show": "Passwords guard the front door. Session cookies are the key left inside — until the session itself is bound to the device."
+        }
+      ]
+    }
+  ]
+}

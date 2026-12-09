@@ -1,0 +1,15 @@
+{
+  "name": "patchbay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Patchbay \u2014 local production control for the Technical Series channel. Owns the episode pipeline and human sign-offs; Hermes agent profiles do the work.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.ts",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

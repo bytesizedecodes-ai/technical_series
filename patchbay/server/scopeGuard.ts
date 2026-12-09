@@ -1,6 +1,6 @@
 // Scope guard: hashes the repository's source files before and after an agent run and reports
-// what changed, flagging anything outside the step's allowed paths. The repository is not under
-// version control, so this is the only record of what an agent touched.
+// what changed, flagging anything outside the step's allowed paths. It works on the working tree
+// as it is, so it holds whether or not the owner has committed anything.
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -9,14 +9,16 @@ export type ChangeSet = { added: string[]; modified: string[]; removed: string[]
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
-/** Directories walked, and the file extensions tracked in each. `depth` is how far to descend. */
-const TREES: [dir: string, extensions: Set<string>, depth: number][] = [
-  ["src", new Set([".ts", ".tsx", ".json", ".css"]), Infinity],
-  ["scripts", new Set([".mjs", ".js", ".ts", ".json"]), Infinity],
-  [".agents", new Set([".md", ".json", ".yaml", ".yml"]), Infinity],
+/** Directories walked and how far to descend. `only` restricts a tree to listed text types; without it, every file that is not a known binary is tracked. */
+const TREES: [dir: string, only: Set<string> | null, depth: number][] = [
+  ["src", null, Infinity],
+  ["scripts", null, Infinity],
+  [".agents", null, Infinity],
   // Per-episode sources, captions and the YouTube package — not the narration chunks or the model cache.
   ["build", new Set([".md", ".srt", ".json", ".txt"]), 3],
 ];
+/** Binary and generated files that no agent step writes by hand. */
+const BINARY = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm", ".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".woff", ".woff2", ".ttf", ".otf", ".onnx", ".lock"]);
 /** Never walked: large generated output. */
 const SKIP = new Set(["chunks", "model-cache"]);
 
@@ -27,7 +29,7 @@ const topLevelFiles = (root: string) =>
     .map((entry) => entry.name)
     .filter((name) => !/^(package-lock\.json|\.DS_Store)$/.test(name));
 
-function walk(root: string, dir: string, extensions: Set<string>, depth: number, out: Map<string, string>) {
+function walk(root: string, dir: string, only: Set<string> | null, depth: number, out: Map<string, string>) {
   let entries: fs.Dirent[];
   try {
     entries = fs.readdirSync(path.join(root, dir), { withFileTypes: true });
@@ -38,8 +40,8 @@ function walk(root: string, dir: string, extensions: Set<string>, depth: number,
     if (entry.name.startsWith(".") || SKIP.has(entry.name)) continue;
     const rel = `${dir}/${entry.name}`;
     if (entry.isDirectory()) {
-      if (depth > 1) walk(root, rel, extensions, depth - 1, out);
-    } else if (entry.isFile() && extensions.has(path.extname(entry.name))) {
+      if (depth > 1) walk(root, rel, only, depth - 1, out);
+    } else if (entry.isFile() && (only ? only.has(path.extname(entry.name)) : !BINARY.has(path.extname(entry.name).toLowerCase()))) {
       const abs = path.join(root, rel);
       try {
         const stat = fs.statSync(abs);
@@ -54,7 +56,7 @@ function walk(root: string, dir: string, extensions: Set<string>, depth: number,
 
 export function snapshot(root: string): Map<string, string> {
   const out = new Map<string, string>();
-  for (const [dir, extensions, depth] of TREES) walk(root, dir, extensions, depth, out);
+  for (const [dir, only, depth] of TREES) walk(root, dir, only, depth, out);
   for (const name of topLevelFiles(root)) {
     try {
       out.set(name, createHash("sha1").update(fs.readFileSync(path.join(root, name))).digest("hex"));

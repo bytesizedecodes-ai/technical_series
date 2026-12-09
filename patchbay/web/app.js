@@ -87,6 +87,8 @@ function render() {
   const main = document.getElementById("main");
   app.view?.unmount?.();
   app.view = null;
+  // The previous page goes before the next one mounts; a view only ever appends to main.
+  main.replaceChildren();
   const route = VIEWS.find((view) => view.pattern.test(app.path));
   drawTopbar();
   if (!route) {

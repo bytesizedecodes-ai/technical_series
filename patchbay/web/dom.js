@@ -64,6 +64,9 @@ const ICONS = {
 export function icon(name, label = "") {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
+  // A definite size, so the icon takes its place in a flex row instead of collapsing or wrapping its label.
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
   svg.setAttribute("fill", "none");
   svg.setAttribute("stroke", "currentColor");
   svg.setAttribute("stroke-width", "1.6");

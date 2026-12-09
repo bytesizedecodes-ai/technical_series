@@ -107,7 +107,8 @@ test("every agent prompt names the episode, the scope and the JSON contract", ()
   assert.match(prompts.buildPrompt(input("pitch")), /Do not create or modify any file/);
   assert.match(prompts.buildPrompt(input("scenes")), /id exactly `ep03`/);
   assert.match(prompts.buildPrompt(input("scenes")), /Never run `scripts\/stills.mjs`/);
-  assert.match(prompts.buildPrompt(input("package")), /out\/ep02-session-cookie-life\.mp4/);
+  assert.match(prompts.buildPrompt(input("package", { render: { video: "out/ep03-passkey-replay.mp4", srt: "out/ep03-passkey-replay.srt", duration: 246.8, human_cues: 0, tts_cues: 41 } })), /out\/ep03-passkey-replay\.mp4/);
+  assert.match(prompts.buildPrompt(input("package", { render: { video: "out/ep03-passkey-replay.mp4", tts_cues: 41 } })), /41 draft TTS/);
   assert.doesNotMatch(prompts.buildPrompt(input("package")), /Kanban task execution protocol/);
 });
 

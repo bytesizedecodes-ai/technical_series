@@ -3,6 +3,7 @@
 // and their output is measured rather than reported.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { runCommand } from "./exec.ts";
 import { episodePaths } from "./config.ts";
 import { extractFrame, extractSheet, SHEET_FRACTIONS, verifyVideo, type CaptionWindow, type Verification } from "./verify.ts";
@@ -84,7 +85,8 @@ export const jobs: Record<string, (ctx: JobContext) => Promise<JobOutput>> = {
     ctx.log(`$ remotion still × scenes → ${rel(ctx.root, outDir)}/`);
     const worker = await runCommand(
       process.execPath,
-      [path.join(ctx.root, "patchbay", "server", "jobs", "stills-worker.ts"), ctx.root, ctx.epId, ctx.compositionId, outDir],
+      // The worker lives with Patchbay, not with the repository being rendered (a rehearsal runs against a copy).
+      [fileURLToPath(new URL("./jobs/stills-worker.ts", import.meta.url)), ctx.root, ctx.epId, ctx.compositionId, outDir],
       { cwd: ctx.root, signal: ctx.signal, onLine: (line) => ctx.log(line) },
     );
     if (worker.code !== 0) failed("Rendering the review stills failed", worker);
@@ -100,10 +102,23 @@ export const jobs: Record<string, (ctx: JobContext) => Promise<JobOutput>> = {
     const video = `out/${ctx.slug}.mp4`;
     const srt = `out/${ctx.slug}.srt`;
     ctx.log(`$ remotion render src/index.ts ${ctx.compositionId} ${video}`);
+    // Remotion reports every frame; the log keeps one line in twenty, plus anything that is not progress.
+    let lastPercent = -1;
+    const progress = (line: string) => {
+      const match = /Rendered (\d+)\/(\d+)/.exec(line);
+      if (!match) return /Encoded|Bundling|Benchmarking|Error|error/.test(line) ? line : undefined;
+      const percent = Math.floor((20 * Number(match[1])) / Math.max(1, Number(match[2])));
+      if (percent <= lastPercent) return undefined;
+      lastPercent = percent;
+      return line;
+    };
     const render = await runCommand(
       path.join(ctx.root, "node_modules", ".bin", "remotion"),
       ["render", "src/index.ts", ctx.compositionId, video, "--overwrite", "--log=verbose"],
-      { cwd: ctx.root, signal: ctx.signal, onLine: (line) => (/Rendered|Encoded|Benchmarking|^\s*$/.test(line) ? ctx.log(line) : undefined) },
+      { cwd: ctx.root, signal: ctx.signal, onLine: (line) => {
+        const keep = progress(line);
+        if (keep !== undefined) ctx.log(keep);
+      } },
     );
     if (render.code !== 0) failed("Render failed", render);
     fs.copyFileSync(path.join(ctx.root, narration.captions), path.join(ctx.root, srt));

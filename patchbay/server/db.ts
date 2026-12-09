@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS runs (
   error TEXT,
   tokens_in INTEGER NOT NULL DEFAULT 0,
   tokens_out INTEGER NOT NULL DEFAULT 0,
+  tokens_cached INTEGER NOT NULL DEFAULT 0,
   changes_json TEXT,
   started_at INTEGER NOT NULL,
   ended_at INTEGER
@@ -105,6 +106,9 @@ CREATE INDEX IF NOT EXISTS idx_artifacts_episode ON artifacts(episode_id, id);
 
 export type Row = Record<string, unknown>;
 
+/** Columns added to tables that already exist on an operator's machine, in the order they were added. */
+const ADDED_COLUMNS: ReadonlyArray<readonly [table: string, column: string, definition: string]> = [["runs", "tokens_cached", "INTEGER NOT NULL DEFAULT 0"]];
+
 export class Store {
   readonly db: DatabaseSync;
 
@@ -113,6 +117,11 @@ export class Store {
     this.db = new DatabaseSync(file);
     this.db.exec("PRAGMA journal_mode = WAL");
     this.db.exec(SCHEMA);
+    // `CREATE TABLE IF NOT EXISTS` leaves a table that already exists exactly as it is.
+    for (const [table, column, definition] of ADDED_COLUMNS) {
+      const present = this.db.prepare(`PRAGMA table_info(${table})`).all().some((row) => row.name === column);
+      if (!present) this.db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    }
   }
 
   all(sql: string, ...params: unknown[]): Row[] {

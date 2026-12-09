@@ -33,7 +33,7 @@ export const STEPS: StepDef[] = [
   {
     id: "pitch",
     kind: "agent",
-    profile: "brainstormer",
+    profile: "researcher",
     label: "Pitches",
     title: "00 / TOPIC PITCHES",
     optional: true,
@@ -164,9 +164,8 @@ export const STAGES: Stage[] = [
 ];
 
 export const ROLES: Record<string, string> = {
-  brainstormer: "Pitches topics from breaking AI and security news",
   orchestrator: "Turns a topic into an episode brief",
-  researcher: "Verifies primary sources and writes the script",
+  researcher: "Pitches topics, verifies primary sources and writes the script",
   builder: "Builds Remotion scenes and registers the composition",
   critic: "Independent reviewer; writes the YouTube package",
 };

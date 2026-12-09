@@ -24,8 +24,9 @@ Use this repo's DevTools / protocol-inspector visual system (`src/theme.ts`, `sr
 - `src/Root.tsx` — Remotion composition registration (`1920x1080`, `30 fps`).
 - `src/components/Inspector.tsx`, `src/components/Overlay.tsx`, `src/theme.ts`, `src/anim.ts` — shared protocol-inspector primitives and motion helpers.
 - `voice/<ep>/` — drop folder for Suren's real human voiceover recordings (`.m4a`, `.wav`, `.mp3`, `.aac`, `.flac`, `.ogg`; per-cue `<cue>.m4a` or per-scene `scene-<sceneId>.m4a`; mixed human + Kokoro fallback works).
-- `build/<ep>/` — generated `voiceover-script.md`, `captions.srt`, and local model cache.
+- `build/<ep>/` — generated `voiceover-script.md`, `captions.srt`, `youtube/package.md`, and local model cache.
 - `out/` — rendered `.mp4`, `.srt`, and `stills/` contact sheets.
+- `patchbay/` — Patchbay, the local production console that runs this pipeline and holds the sign-offs (see `patchbay/README.md`; `patchbay/DEVELOPING.md` is the map of its code). Its `data/` folder is runtime state and is not committed.
 
 ## Commands
 
@@ -38,6 +39,9 @@ Use this repo's DevTools / protocol-inspector visual system (`src/theme.ts`, `sr
 | Open interactive Remotion preview | `npm run studio` |
 | TypeScript check | `npm run typecheck` |
 | Render final MP4 + copy `.srt` | `npm run render` (or `npx remotion render src/index.ts <CompId> out/<slug>.mp4`) |
+| Start Patchbay (the production console) | `cd patchbay && npm start` → `http://127.0.0.1:4173` |
+| Try Patchbay with scripted agents, real render jobs, in a scratch copy | `cd patchbay && npm run rehearse` |
+| Patchbay tests and type check | `cd patchbay && npm test` · `cd patchbay && npm run typecheck` |
 
 ## Environment Guardrails
 
@@ -67,13 +71,22 @@ This repository is worked on by a dedicated Hermes agent team. Hermes stores pro
 - **`orchestrator` (Producer / Suren's Point of Contact):** The agent Suren talks to for this project. Decides episode id (`epXX`), slug, thesis, signature artifacts, and target length up front, starts every stage by messaging the specialist (`message_agent`), and relays results between stages. *(The global `default` Hermes agent is reserved for Suren's general/cross-project use and casual discussion, not day-to-day episode production.)*
 - **`researcher`:** Primary-source verification (`csrc.nist.gov`, `nist.gov`, `nsa.gov`, `cisa.gov`, `datatracker.ietf.org`, `eprint.iacr.org`, `arxiv.org`, `blog.cloudflare.com`, `blog.google`, `signal.org/blog`, `openquantumsafe.org`, `openssl.org`, `openssh.com`, official vendor advisories), `build/<ep>/sources.md`, `src/episodes/<ep>/script.json`, `build/<ep>/voiceover-script.md`, YouTube metadata, and episode/topic pitches when asked (checked against existing episodes in `src/episodes/` to avoid repetition).
 - **`builder`:** Remotion `Scenes.tsx` / `Explainer.tsx` / `src/Root.tsx`, draft TTS timing, contact-sheet stills saved under `out/stills/`, human voiceover merge, final 1080p MP4 render, and encoded-MP4 verification.
-- **`critic`:** Independent vision-enabled reviewer (never edits implementation files). Returns a verdict to `orchestrator`: numbered findings for rework, or a pass with the evidence and the checklist for Suren's gate.
+- **`critic`:** Independent vision-enabled reviewer (never edits implementation files). Returns a verdict to `orchestrator`: numbered findings for rework, or a pass with the evidence and the checklist for Suren's gate. In a Patchbay-run episode it also audits the rendered master and writes `build/<ep>/youtube/package.md`.
+- **`patchbay` (console developer; never part of an episode):** Develops and maintains the Patchbay console in `patchbay/`, working from `patchbay/DEVELOPING.md`. Questions, bugs and change requests about the console go to it. It keeps `patchbay/ROADMAP.md` (open items and ideas) and suggests the next one; it does not start one without Suren's word.
+
+When an episode runs from Patchbay, the console is the producer: `orchestrator` writes only the brief, each other profile does only the step it is sent, and nobody messages another agent.
 
 ### How Work Moves Between Agents
 
 - `orchestrator` sends each specialist a brief (episode id, decisions, input paths, what to return). The specialist's final answer goes back to `orchestrator`, who passes it to the next stage or to `critic`.
 - Handoffs are the files in this repo plus each specialist's written report. There is no task board: do not create or look for one.
 - `critic` findings go back to the implementer through `orchestrator`, and `critic` re-checks every fix.
+- When Suren runs an episode from **Patchbay** instead of chat, Patchbay sends each brief itself: one profile does exactly one step per run in its own thread, then stops and ends with the JSON report Patchbay asked for. A fix or a retry continues that same thread. Deterministic work (narration build, review stills, final render, verification) is done by Patchbay, not by an agent.
+- A real agent run costs tokens. Nobody starts one to try something out unless Suren asks; a change to the console is proved with `cd patchbay && npm test` and `npm run rehearse`, which spend none.
+
+### Episodes Run From Patchbay
+
+Patchbay owns the state machine, so nobody needs to track stages by hand. The line is: topic pitches (`researcher`, skipped when Suren writes the brief) → episode brief (`orchestrator`) → script (`researcher`) → critic review → draft narration → scenes (`builder`) → review stills → critic review → render and measurement → YouTube package (`critic`). Suren signs off four points, and nothing starts before the sign-off in front of it: **the brief**, **the script**, **the scenes**, and **the master with its package**. The critic's blocker and major findings go back to the implementer automatically, up to the configured fix rounds; after that they are shown to Suren as still open. Voice recordings go into `voice/<ep>/` whenever they are ready, and every render merges what is there.
 
 ### 4-Stage Episode Workflow & Human Gates
 
@@ -93,4 +106,4 @@ This repository is worked on by a dedicated Hermes agent team. Hermes stores pro
 
 ### Approvals and Human-in-the-Loop
 
-Suren is building a local app for agent approvals, human approvals, and project status. It is not connected yet, so for now an approval counts only when Suren gives it himself in conversation with `orchestrator`. Agents never treat a specialist's say-so, a file on disk, or their own judgement as approval, and never start a stage before the gate in front of it is approved.
+An approval counts only when it comes from Suren himself: as a sign-off in **Patchbay** for an episode Patchbay is running, or in conversation with `orchestrator` for an episode run by chat. Patchbay is the record of who approved what, and when; there is no task board. Agents never treat a specialist's say-so, a file on disk, their own judgement, or a step simply being next as approval, and never start a stage before the gate in front of it is approved.

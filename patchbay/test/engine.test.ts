@@ -83,7 +83,7 @@ test("runs from a written brief to the final sign-off, stopping at every gate", 
 
     const detail = engine.episodeDetail("ep02");
     const kinds = detail.artifacts.map((artifact) => artifact.path);
-    for (const file of ["build/ep02/sources.md", "src/ep02".replace("src/ep02", "src/episodes/ep02/script.json"), "out/ep02-session-cookie-life.mp4", "build/ep02/youtube/package.md"]) {
+    for (const file of ["build/ep02/sources.md", "src/episodes/ep02/script.json", "out/ep02-session-cookie-life.mp4", "build/ep02/youtube/package.md"]) {
       assert.ok(kinds.includes(file), `artifact ${file}`);
     }
     assert.equal(detail.decisions.filter((decision) => decision.action === "approve").length, 4, "four sign-offs on record");
@@ -201,7 +201,7 @@ test("pitches topics, waits for a choice, then briefs the chosen one", async () 
     assert.equal(status(engine, "pitch"), "needs_human", "choosing a topic is the operator's call");
     assert.equal(status(engine, "spec"), "pending");
     assert.match(runner.calls[0].prompt, /post quantum cryptography/);
-    assert.match(runner.calls[0].prompt, /Reference episode/, "the brainstormer is told what already exists");
+    assert.match(runner.calls[0].prompt, /Reference episode/, "the researcher is told what already exists");
 
     assert.throws(() => engine.selectPitch("ep02", 9), /does not exist/);
     engine.selectPitch("ep02", 1);
@@ -232,7 +232,7 @@ test("asks the same thread for new pitches, or takes the operator's own brief", 
     engine.newPitches("ep02", "Too abstract. Something with a packet capture.");
     await engine.idle();
     assert.equal(status(engine, "pitch"), "needs_human");
-    assert.equal(runner.calls[1].resume, true, "the brainstormer keeps its context");
+    assert.equal(runner.calls[1].resume, true, "the researcher keeps its context");
     assert.match(runner.calls[1].prompt, /packet capture/);
     assert.equal((engine.stepOutput("ep02", "pitch").pitches as { title: string }[])[0].title, "Pitch round 2");
 
@@ -467,6 +467,125 @@ test("voice coverage counts per-cue recordings and whole-scene takes", () => {
     assert.deepEqual([coverage.human_cues, coverage.missing, coverage.complete], [2, ["b"], false]);
     assert.equal(voiceCoverage(root, "ep404"), null);
   } finally {
+    cleanup();
+  }
+});
+
+test("jobs can be re-run without an agent, and a re-rendered master returns to the final sign-off", async () => {
+  const { engine, runner, cfg, cleanup } = setup(happy);
+  const jobs = engine.jobRunner as Record<string, unknown>;
+  const realStills = jobs.stills;
+  try {
+    engine.createEpisode({ brief: "x" });
+    await engine.idle();
+    assert.throws(() => engine.startRerun("ep02", ["render"]), /no script yet/);
+    assert.throws(() => engine.startRerun("ep02", ["nonsense"]), /Nothing to re-run/);
+
+    engine.approve("ep02");
+    await engine.idle();
+    assert.throws(() => engine.startRerun("ep02", ["voice_draft"]), /No recordings found/);
+    fs.mkdirSync(path.join(cfg.root, "voice", "ep02"), { recursive: true });
+    fs.writeFileSync(path.join(cfg.root, "voice", "ep02", "scene-hook.m4a"), "audio");
+    assert.throws(() => engine.startRerun("ep02", ["stills"]), /scenes have not been built/);
+
+    // To the visuals sign-off, then apply the recording: the narration first, then fresh frames.
+    engine.approve("ep02");
+    await engine.idle();
+    assert.equal(status(engine, "visuals_signoff"), "needs_human");
+    const calls = runner.calls.length;
+    await engine.startRerun("ep02", ["voice_draft", "stills"]);
+    assert.equal(runner.calls.length, calls, "no agent is involved");
+    const detail = engine.episodeDetail("ep02");
+    assert.deepEqual(
+      detail.runs.slice(0, 2).map((run) => [run.step_id, run.kind, run.status]),
+      [
+        ["stills", "job", "completed"],
+        ["voice_draft", "job", "completed"],
+      ],
+      "both jobs ran, in order",
+    );
+    assert.equal(engine.stepOutput("ep02", "voice_draft").run_id, detail.runs[1].id, "the pipeline step shows the latest narration build");
+    assert.equal(engine.stepOutput("ep02", "stills").run_id, detail.runs[0].id, "and the latest review frames");
+    assert.equal(status(engine, "voice_draft"), "done", "a re-run does not reopen the step");
+    assert.equal(status(engine, "visuals_signoff"), "needs_human", "the sign-off waits where it was");
+    assert.equal(detail.adhoc, null);
+
+    // A failing job stops the chain there.
+    jobs.stills = async () => {
+      throw new Error("ffmpeg is unhappy");
+    };
+    await engine.startRerun("ep02", ["voice_draft", "stills", "render"]);
+    assert.equal(engine.episodeDetail("ep02").runs[0].step_id, "stills", "the chain stopped at the failing job");
+    assert.equal(engine.episodeDetail("ep02").runs[0].status, "failed");
+    jobs.stills = realStills;
+
+    // While a re-run is in flight, nothing else starts for the episode.
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const realVoice = jobs.voice_draft;
+    jobs.voice_draft = async () => {
+      await gate;
+      return (realVoice as () => Promise<unknown>)();
+    };
+    const running = engine.startRerun("ep02", ["voice_draft"]);
+    assert.equal(engine.episodeDetail("ep02").adhoc, "voice_draft", "the episode page can see what is running");
+    assert.throws(() => engine.startRerun("ep02", ["voice_draft"]), /already running/);
+    jobs.voice_draft = realVoice;
+    release();
+    await running;
+
+    // To the master, sign it off, then re-render it: it comes back for a fresh sign-off.
+    engine.approve("ep02");
+    await engine.idle();
+    assert.equal(status(engine, "final_signoff"), "needs_human");
+    engine.approve("ep02");
+    await engine.idle();
+    assert.equal(engine.episode("ep02").status, "approved");
+    const before = engine.stepOutput("ep02", "render").run_id;
+    await engine.startRerun("ep02", ["voice_draft", "render"]);
+    assert.equal(engine.episode("ep02").current_step, "final_signoff", "the final sign-off is open again");
+    assert.equal(status(engine, "final_signoff"), "needs_human");
+    assert.equal(engine.episode("ep02").status, "waiting");
+    assert.notEqual(engine.stepOutput("ep02", "render").run_id, before, "the master on show is the new render");
+
+    engine.approve("ep02");
+    await engine.idle();
+    assert.equal(engine.episode("ep02").status, "approved", "signed off a second time");
+    engine.markPublished("ep02", "https://youtube.com/watch?v=x");
+    assert.throws(() => engine.startRerun("ep02", ["render"]), /already on YouTube/);
+    assert.throws(() => engine.restart("ep02", "scenes", ""), /on YouTube/);
+    engine.importExisting();
+    assert.throws(() => engine.startRerun("ep01", ["render"]), /before Patchbay/);
+  } finally {
+    cleanup();
+  }
+});
+
+test("restarting at a gate puts the episode back at that sign-off without running anything", async () => {
+  const { engine, cleanup } = setup(happy);
+  try {
+    const approve = async () => {
+      engine.approve("ep02");
+      await engine.idle();
+    };
+    engine.createEpisode({ brief: "x" });
+    await engine.idle();
+    await approve();
+    await approve();
+    await approve();
+    assert.equal(status(engine, "final_signoff"), "needs_human");
+    const runs = engine.episodeDetail("ep02").runs.length;
+
+    engine.restart("ep02", "final_signoff", "look at it once more");
+    await engine.idle();
+    assert.equal(status(engine, "final_signoff"), "needs_human", "a gate has nothing to run: it waits");
+    assert.equal(engine.episodeDetail("ep02").runs.length, runs, "so no run was started for it");
+    assert.equal(engine.episode("ep02").status, "waiting");
+
+    await approve();
+    assert.equal(engine.episode("ep02").status, "approved");
+  } finally {
+    await engine.shutdown();
     cleanup();
   }
 });

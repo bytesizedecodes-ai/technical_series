@@ -4,3 +4,9 @@ build/
 .cache/
 .remotion/
 public/audio/
+# Patchbay's own database, settings and sent prompts
+patchbay/data/
+# A pointer the video-agent plugin writes into whatever folder it is loaded from
+patchbay/.video_agent/
+# Screenshots the browser tool drops into the workspace
+.playwright-mcp/

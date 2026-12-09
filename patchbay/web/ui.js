@@ -1,5 +1,5 @@
 // Shared interface pieces: chips, the tracker, dialogs, lightbox, state panels, a safe markdown renderer.
-import { h, icon } from "../dom.js";
+import { h, icon, tokens } from "../dom.js";
 
 export const STAGES = [
   { id: "brief", label: "Brief", steps: ["pitch", "spec", "brief"] },
@@ -54,12 +54,34 @@ export function agentChip(profile) {
   return h("span", { class: "chip chip--agent" }, profile);
 }
 
+/** Tokens used, and the share of them that came back from the model's prompt cache, which is billed far lower. */
+export function tokenNote(use, title = "Tokens used by the agents") {
+  const total = Number(use?.tokens ?? 0);
+  const share = total ? Math.round((Number(use?.tokens_cached ?? 0) / total) * 100) : 0;
+  const note = share ? `${title}. ${share}% of these were re-read from the model's prompt cache, which the provider bills far lower than new input.` : title;
+  return h("span", { title: note }, `${tokens(total)} tokens`, share ? h("span", { class: "muted" }, ` · ${share}% cached`) : null);
+}
+
+/** One run's tokens from its row (`tokens_in`, `tokens_out`, `tokens_cached`). */
+export function runTokenNote(run) {
+  const input = Number(run?.tokens_in ?? 0);
+  const output = Number(run?.tokens_out ?? 0);
+  return tokenNote({ tokens: input + output, tokens_cached: Number(run?.tokens_cached ?? 0) }, "Tokens used by this run");
+}
+
 /** The episode's five stages as a signal path: what is done, what is running, what waits for you. */
 export function tracker(episode, { compact = false } = {}) {
   const steps = episode.steps ?? {};
   const current = episode.current_step;
   if (episode.origin === "imported") {
-    return h("div", { class: "tracker", "aria-label": "Produced before Patchbay" }, h("div", { class: "stage stage--done" }, h("div", { class: "stage__label" }, "Produced before Patchbay")));
+    // Nothing was tracked for an imported episode, so the signal path would be five empty stages.
+    return compact
+      ? h("span", { class: "muted small" }, "Imported from the repository")
+      : h(
+          "div",
+          { class: "tracker tracker--imported", role: "img", "aria-label": "Produced before Patchbay" },
+          h("div", { class: "stage stage--done" }, h("div", { class: "stage__label" }, "Produced before Patchbay"), h("div", { class: "stage__note" }, "No step history: its files are listed with the episode.")),
+        );
   }
   return h(
     "ol",
@@ -246,7 +268,11 @@ export function markdown(source) {
   const closeList = () => {
     list = null;
   };
-  for (const line of lines) {
+  /** `| a | b |` rows, the second one being the `| --- |` separator. */
+  const cells = (line) => line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
+  const isSeparator = (line) => /^\s*\|?[\s:|-]+\|?\s*$/.test(line) && line.includes("-");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
     if (code) {
       if (/^```/.test(line)) {
         code.parent.append(code.pre);
@@ -257,8 +283,25 @@ export function markdown(source) {
     if (/^```/.test(line)) {
       flush();
       closeList();
-      const pre = h("pre", null);
+      const pre = h("pre");
       code = { pre, parent: root };
+      continue;
+    }
+    if (line.trim().startsWith("|") && isSeparator(lines[i + 1] ?? "")) {
+      flush();
+      closeList();
+      const head = cells(line);
+      const body = [];
+      for (i += 2; i < lines.length && lines[i].trim().startsWith("|"); i++) body.push(cells(lines[i]));
+      i -= 1;
+      root.append(
+        h(
+          "table",
+          null,
+          h("thead", null, h("tr", null, ...head.map((cell) => h("th", null, ...inline(cell))))),
+          h("tbody", null, ...body.map((row) => h("tr", null, ...head.map((_, column) => h("td", null, ...inline(row[column] ?? "")))))),
+        ),
+      );
       continue;
     }
     const heading = /^(#{1,6})\s+(.*)$/.exec(line);

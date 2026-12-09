@@ -93,7 +93,9 @@ ${input.seed?.trim() || "(no seed given — pick the most important current deve
 ${existingEpisodes(input.episodes)}
 
 ## Your job
-Pitch four distinct episode topics that fit the request. Prefer a concrete mechanism with a development behind it and primary sources you can cite. Before pitching, check what is actually current: search, and open the primary sources (specs, advisories, vendor engineering blogs, official docs). For each pitch name the real artifacts that would be shown on screen — an HTTP wire dump, a DevTools console, a protocol ladder, a code diff, a database row — never "a diagram" or "an animation".
+Pitch four distinct episode topics that fit the request. Prefer a concrete mechanism with a development behind it and primary sources you can cite. Check what is actually current: search, and confirm each pitch's load-bearing fact and date at its primary source (specs, advisories, vendor engineering blogs, official docs). For each pitch name the real artifacts that would be shown on screen — an HTTP wire dump, a DevTools console, a protocol ladder, a code diff, a database row — never "a diagram" or "an animation".
+
+This is a pitch, not the script. Its reader compares four topics and picks one, so keep every field short: \`thesis\` is one sentence, \`why_now\` and \`risk\` are two each, every artifact is one line, and a pitch has at most four artifacts and six sources. Confirming a pitch takes a handful of tool calls; the full verification, the captures and the size tables belong to the script step, so finish this step in about fifteen tool calls.
 
 ${finishWith(`{
   "status": "done",
@@ -102,10 +104,10 @@ ${finishWith(`{
     {
       "title": "Working title",
       "thesis": "One sentence about the concrete mechanism the episode explains",
-      "why_now": "What changed recently and when",
+      "why_now": "Two sentences: what changed recently and when",
       "artifacts": ["On-screen artifact 1", "On-screen artifact 2", "On-screen artifact 3"],
       "sources": ["https://primary-source.example/…"],
-      "risk": "What could make this episode weak or hard"
+      "risk": "Two sentences on what could make this episode weak or hard"
     }
   ]
 }`)}`;
@@ -158,6 +160,9 @@ ${finishWith(`{
 - Chapters:
 ${(spec?.chapters ?? []).map((c, i) => `  ${i + 1}. ${c.chapter} (${c.id}) — ${c.purpose}. On screen: ${c.artifacts.join("; ") || "researcher's choice"}`).join("\n")}
 
+## Episodes that already exist (do not repeat their angle or their framing)
+${existingEpisodes(input.episodes)}
+
 ## Your job
 1. Verify first. Every protocol name, HTTP header, file path, version number and date that the script will state must be checked against a primary source (W3C/IETF specs, vendor security blogs, official docs, CVEs, NIST). Reject unsourced statistics and textbook filler.
 2. Write \`${scope[0]}/sources.md\`: one entry per source with its URL, the exact claim it supports, and the date you checked it.
@@ -185,6 +190,9 @@ ${finishWith(`{
 ${input.script?.summary ?? ""}
 - Script: \`${scopeFor("script", epId)[1]}/script.json\` — ${String(input.script?.cue_count ?? "?")} cues.
 - Timeline: \`${scope[0]}/timeline.json\` — the start and end of every caption and scene. Scenes start animations with \`at("cue")\`.
+
+## Earlier episodes (their scenes are at src/episodes/<id>/Scenes.tsx; vary from every one of them)
+${existingEpisodes(input.episodes)}
 
 ## Your job
 1. Read \`src/episodes/ep01/Explainer.tsx\`, \`src/episodes/ep01/Scenes.tsx\`, \`src/components/Inspector.tsx\` and \`src/theme.ts\`. Build \`${scope[0]}/Explainer.tsx\` and \`${scope[0]}/Scenes.tsx\` on the same pattern and primitives: the DevTools / protocol-inspector look, cool neutral canvas, hairline white panes, IBM Plex Sans and Mono, and only the two accents (cobalt for the active or normal path, crimson for attack or failure).
@@ -243,7 +251,7 @@ ${finishWith(`{
     body = `\n${finishWith(`{ "status": "done", "summary": "", "files": [], "notes": [], "open_questions": [] }`)}`;
   }
 
-  return `${head}\n${body}${COMMON_RULES(scope)}\n`;
+  return `${head}\n${COMMON_RULES(scope)}\n${body}`;
 }
 
 /** A later turn of the same thread: the work came back with notes, or a run was cut off. */
@@ -398,7 +406,13 @@ export const parsePitches = (report: DoneReport): Pitch[] =>
 
 /** Keep only a safe file-name slug: lower-case letters, digits and single hyphens. */
 export const slugify = (value: string) =>
-  value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
+  value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
 
 export const parseSpec = (report: DoneReport, fallbackTitle: string): Spec => ({
   title: str(report.title) || fallbackTitle,
@@ -430,13 +444,15 @@ export const parseReview = (text: string): Review => {
     const severity: Finding["severity"] = f.severity === "blocker" || f.severity === "major" ? f.severity : "minor";
     return [{ severity, where: str(f.where), issue, fix: str(f.fix) }];
   });
-  const blocking = findings.some((f) => f.severity !== "minor");
-  return {
-    verdict: raw.verdict === "changes_requested" || (raw.verdict !== "pass" && blocking) ? "changes_requested" : "pass",
+  // The findings decide: a blocker or a major finding is a requested change even if the critic wrote "pass".
+  const review: Review = {
+    verdict: findings.some((f) => f.severity !== "minor") ? "changes_requested" : "pass",
     summary: str(raw.summary) || "(no summary)",
     findings,
-    images_viewed: typeof raw.images_viewed === "boolean" ? raw.images_viewed : undefined,
   };
+  // Only present when the critic said so explicitly: an absent flag is not the same as a "false".
+  if (typeof raw.images_viewed === "boolean") review.images_viewed = raw.images_viewed;
+  return review;
 };
 
 /** Findings worth acting on: a blocker or a major one. */

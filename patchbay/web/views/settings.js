@@ -3,7 +3,7 @@ import { api } from "../api.js";
 import { h, icon } from "../dom.js";
 import { errorState, loadingState, toast } from "../ui.js";
 
-const ROLES = ["brainstormer", "orchestrator", "researcher", "builder", "critic"];
+const ROLES = ["orchestrator", "researcher", "builder", "critic"];
 
 const numberField = (settings, key, label, hint, min, max) =>
   h("div", { class: "field" }, h("label", { for: `set-${key}` }, label), h("input", { class: "input", id: `set-${key}`, name: key, type: "number", min, max, step: 1, value: settings[key], "aria-describedby": `set-${key}-hint` }), h("p", { class: "hint", id: `set-${key}-hint` }, hint));
@@ -67,6 +67,21 @@ export function settingsView(main, app) {
         { class: "pane", "aria-labelledby": "set-paths" },
         h("div", { class: "pane__head" }, h("h2", { id: "set-paths" }, "WHERE THINGS LIVE")),
         h("dl", { class: "kv pane__body" }, h("dt", null, "Repository"), h("dd", { class: "mono" }, app.root ?? ""), h("dt", null, "Patchbay data"), h("dd", { class: "mono" }, app.dataDir ?? ""), h("dt", null, "Sign-offs"), h("dd", null, "Nothing passes a sign-off without you. Four per episode: brief, script, visuals and voice, master and package.")),
+      ),
+      h(
+        "section",
+        { class: "pane", "aria-labelledby": "set-dev" },
+        h("div", { class: "pane__head" }, h("h2", { id: "set-dev" }, "CHANGING PATCHBAY")),
+        h(
+          "dl",
+          { class: "kv pane__body" },
+          h("dt", null, "Ask the patchbay agent"),
+          h("dd", null, "In Hermes, the ", h("span", { class: "mono" }, "patchbay"), " profile, a member of the ", h("span", { class: "mono" }, "Youtube-content-creation"), " room, develops and maintains this console. It takes questions, bugs and change requests, and keeps ", h("span", { class: "mono" }, "patchbay/ROADMAP.md"), " of what is open."),
+          h("dt", null, "Try a change for free"),
+          h("dd", null, h("span", { class: "mono" }, "cd patchbay && npm run rehearse"), " runs the real app with scripted agents in a scratch copy, on port 4180. A real agent run spends tokens."),
+          h("dt", null, "The code"),
+          h("dd", null, h("span", { class: "mono" }, "patchbay/DEVELOPING.md"), " is the map of the code, the rules and the way to verify a change."),
+        ),
       ),
     );
   };

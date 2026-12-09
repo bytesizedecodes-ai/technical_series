@@ -17,7 +17,6 @@ export const DEFAULT_SETTINGS = {
   // An agent run still going after this many minutes is stopped (its thread can be resumed).
   maxRunMinutes: 120,
   toolsets: {
-    brainstormer: "file,web,search,skills,todo",
     orchestrator: "file,web,search,skills,todo",
     researcher: "file,terminal,web,search,skills,todo",
     builder: "file,terminal,skills,todo,vision",

@@ -23,7 +23,8 @@ export type HermesOutcome = {
   /** The agent's final reply. */
   text: string;
   error: string | null;
-  tokens: { input: number; output: number };
+  /** `cached` is the part of `input` that was re-read from the provider's prompt cache and billed far lower. */
+  tokens: { input: number; output: number; cached: number };
   durationMs: number;
 };
 
@@ -102,6 +103,72 @@ export function parseSessionId(stderrText: string): string | null {
   return match ? match[1] : null;
 }
 
+/** How long prose may collect before it is released to the run log while the agent is still talking. */
+export const TEXT_INTERVAL_MS = 700;
+
+/**
+ * Shapes the CLI's stream into what the run log shows. Prose arrives one token at a time and is released in
+ * pieces, so the log reads as sentences and the trace stays small. The session is announced once: the start
+ * record on stdout carries no id, the id is printed on stderr, and which of them comes first varies.
+ */
+export class StreamAssembly {
+  onEvent: (event: HermesEvent) => void;
+  intervalMs: number;
+  #prose = "";
+  #timer: ReturnType<typeof setTimeout> | null = null;
+  #announced = false;
+
+  constructor(onEvent: (event: HermesEvent) => void, intervalMs = TEXT_INTERVAL_MS) {
+    this.onEvent = onEvent;
+    this.intervalMs = intervalMs;
+  }
+
+  /** A parsed line from stdout. */
+  push(event: HermesEvent) {
+    if (event.type === "init") {
+      if (event.session_id) this.#announce(event.session_id, event.model);
+      return;
+    }
+    if (event.type === "text") {
+      if (!event.text) return;
+      this.#prose += event.text;
+      if (!this.#timer) this.#timer = setTimeout(() => this.flush(), this.intervalMs);
+      return;
+    }
+    this.flush();
+    this.#announce("", "");
+    this.onEvent(event);
+  }
+
+  /** The session id as printed on stderr. */
+  session(sessionId: string) {
+    this.#announce(sessionId, "");
+  }
+
+  /** Release the prose collected so far. */
+  flush() {
+    if (this.#timer) {
+      clearTimeout(this.#timer);
+      this.#timer = null;
+    }
+    if (!this.#prose) return;
+    const text = this.#prose;
+    this.#prose = "";
+    this.onEvent({ type: "text", text });
+  }
+
+  /** The stream is over. */
+  end() {
+    this.flush();
+  }
+
+  #announce(sessionId: string, model: string) {
+    if (this.#announced) return;
+    this.#announced = true;
+    this.onEvent({ type: "init", session_id: sessionId, model });
+  }
+}
+
 export class HermesRunner implements AgentRunner {
   #hermesBin: string;
 
@@ -151,9 +218,11 @@ export class HermesRunner implements AgentRunner {
       resolveDone = resolve;
       rejectDone = reject;
     });
+    const stream = new StreamAssembly(options.onEvent);
 
     const finish = (exitCode: number | null) => {
       exited = true;
+      stream.end();
       resolveExit();
       const errorText = stderrTail.replace(/^Session:.*$/m, "").replace(/session_id:.*$/m, "").trim();
       if (resultRecord) {
@@ -166,7 +235,7 @@ export class HermesRunner implements AgentRunner {
           sessionId: sessionId || String(resultRecord.session_id || "") || null,
           text: String(resultRecord.text ?? ""),
           error: resultRecord.error ? String(resultRecord.error) : code === 0 ? null : `Agent run ended with exit code ${code}.`,
-          tokens: { input: Number(tokens.input ?? 0), output: Number(tokens.output ?? 0) },
+          tokens: { input: Number(tokens.input ?? 0), output: Number(tokens.output ?? 0), cached: Number(tokens.cache_read ?? 0) },
           durationMs: Date.now() - started,
         });
         return;
@@ -181,7 +250,7 @@ export class HermesRunner implements AgentRunner {
         error: cancelRequested
           ? "Run cancelled."
           : `Hermes exited with code ${exitCode ?? "signal"} before reporting a result.${errorText ? `\n${errorText.slice(-1200)}` : ""}`,
-        tokens: { input: 0, output: 0 },
+        tokens: { input: 0, output: 0, cached: 0 },
         durationMs: Date.now() - started,
       });
     };
@@ -194,9 +263,9 @@ export class HermesRunner implements AgentRunner {
       while (newline >= 0) {
         const line = stdoutBuffer.slice(0, newline);
         stdoutBuffer = stdoutBuffer.slice(newline + 1);
-        const event = parseStreamLine(line);
-        if (event?.type === "result") resultRecord = event.record;
-        else if (event) options.onEvent(event);
+          const event = parseStreamLine(line);
+          if (event?.type === "result") resultRecord = event.record;
+          else if (event) stream.push(event);
         newline = stdoutBuffer.indexOf("\n");
       }
     });
@@ -209,13 +278,13 @@ export class HermesRunner implements AgentRunner {
         const line = stderrBuffer.slice(0, newline);
         stderrBuffer = stderrBuffer.slice(newline + 1);
         stderrTail = (stderrTail + line + "\n").slice(-4000);
-        if (!sessionId) {
-          const found = parseSessionId(line);
-          if (found) {
-            sessionId = found;
-            options.onEvent({ type: "init", session_id: found, model: "" });
+          if (!sessionId) {
+            const found = parseSessionId(line);
+            if (found) {
+              sessionId = found;
+              stream.session(found);
+            }
           }
-        }
         newline = stderrBuffer.indexOf("\n");
       }
     });

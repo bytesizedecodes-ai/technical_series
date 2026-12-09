@@ -1,7 +1,7 @@
 // Every episode and where it stands.
 import { api } from "../api.js";
-import { h, icon, num, timeAgo, tokens } from "../dom.js";
-import { chip, emptyState, errorState, loadingState, tracker } from "../ui.js";
+import { h, icon, num, timeAgo } from "../dom.js";
+import { chip, emptyState, errorState, loadingState, tokenNote, tracker } from "../ui.js";
 
 const FILTERS = [
   { id: "all", label: "All", test: () => true },
@@ -22,7 +22,7 @@ const row = (episode) =>
       episode.thesis ? h("div", { class: "episode-row__thesis" }, episode.thesis) : episode.seed ? h("div", { class: "episode-row__thesis" }, episode.seed) : null,
     ),
     tracker(episode, { compact: true }),
-    h("div", { class: "episode-row__meta" }, chip(episode.needs_human ? "needs_human" : episode.status), episode.origin === "imported" ? h("span", null, "before Patchbay") : h("span", { title: "Tokens used" }, `${tokens(episode.tokens)} tokens`), episode.updated_at ? h("span", { title: new Date(episode.updated_at * 1000).toLocaleString() }, timeAgo(episode.updated_at)) : null),
+    h("div", { class: "episode-row__meta" }, chip(episode.needs_human ? "needs_human" : episode.status), tokenNote(episode), episode.updated_at ? h("span", { title: new Date(episode.updated_at * 1000).toLocaleString() }, timeAgo(episode.updated_at)) : null),
   );
 
 export function episodesView(main, app) {
@@ -43,16 +43,24 @@ export function episodesView(main, app) {
       list.replaceChildren(
         emptyState({
           title: "No episodes yet",
-          text: "Patchbay runs your five Hermes profiles through one pipeline — brief, script, scenes, render, package — and brings each stage to you for a sign-off.",
+          text: "Patchbay runs your four Hermes profiles through one pipeline — brief, script, scenes, render, package — and brings each stage to you for a sign-off.",
           action: h("a", { class: "btn btn--primary", href: "/new" }, icon("plus"), "Start the first episode"),
         }),
       );
       return;
     }
+    // The spread matters: a single array argument would be flattened to text.
     list.replaceChildren(
-      shown.length
+      ...(shown.length
         ? shown.map(row)
-        : emptyState({ title: current.id === "needs" ? "Nothing is waiting on you" : "No episodes here", text: current.id === "needs" ? "Agents can work in the background. When a stage needs a sign-off, it appears here and in the counter on the Episodes tab." : "No episode matches this filter yet." }),
+        : [
+            emptyState({
+              title: current.id === "needs" ? "Nothing is waiting on you" : "No episodes here",
+              text: current.id === "needs"
+                ? "Agents can work in the background. When a stage needs a sign-off, it appears here and in the counter on the Episodes tab."
+                : "No episode matches this filter yet.",
+            }),
+          ]),
     );
   };
 

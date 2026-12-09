@@ -65,9 +65,14 @@ export class FakeHandle implements RunHandle {
       sessionId: this.session,
       text: this.#turn.text ?? "",
       error: exitCode === 0 ? null : error,
-      tokens: { input: 100, output: 20 },
+      tokens: { input: 100, output: 20, cached: 60 },
       durationMs: 5,
     });
+  }
+
+  /** Let a held turn finish, as an agent would when it is done. */
+  release() {
+    this.#release?.();
   }
 
   async cancel() {
@@ -97,7 +102,7 @@ export class FakeRunner implements AgentRunner {
   }
 
   async listGateways(): Promise<GatewayStatus[]> {
-    return ["brainstormer", "orchestrator", "researcher", "builder", "critic"].map((profile) => ({ profile, running: true }));
+    return ["orchestrator", "researcher", "builder", "critic"].map((profile) => ({ profile, running: true }));
   }
 
   /** The step an in-flight or finished call belonged to, from its thread name `patchbay:<ep>:<step>:a<n>`. */

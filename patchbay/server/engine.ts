@@ -184,7 +184,6 @@ export class Engine {
   listEpisodes() {
     return this.allEpisodes().map((ep) => {
       const steps = this.store.all("SELECT id, status FROM steps WHERE episode_id = ?", ep.id);
-      const tokens = this.store.get("SELECT COALESCE(SUM(tokens_in + tokens_out), 0) AS total FROM runs WHERE episode_id = ?", ep.id);
       const active = this.inflight.get(`${ep.id}:${ep.current_step}`);
       const adhoc = this.adhoc.get(ep.id);
       return {
@@ -194,9 +193,15 @@ export class Engine {
         steps: Object.fromEntries(steps.map((step) => [String(step.id), String(step.status)])),
         needs_human: steps.some((step) => HUMAN_WAITING.has(String(step.status))),
         active: active ? { kind: active.kind, profile: active.profile, since: active.startedAt } : adhoc ? { kind: adhoc.job, profile: null, since: adhoc.startedAt } : null,
-        tokens: Number(tokens?.total ?? 0),
+        ...this.tokenUse("episode_id = ?", ep.id),
       };
     });
+  }
+
+  /** Tokens used, and the part of the input that was re-read from the provider's prompt cache. */
+  private tokenUse(clause: string, ...params: unknown[]) {
+    const row = this.store.get("SELECT COALESCE(SUM(tokens_in + tokens_out), 0) AS total, COALESCE(SUM(tokens_cached), 0) AS cached FROM runs WHERE " + clause, ...params);
+    return { tokens: Number(row?.total ?? 0), tokens_cached: Number(row?.cached ?? 0) };
   }
 
   /** Everything the episode page needs in one round trip. */
@@ -214,7 +219,7 @@ export class Engine {
       };
     });
     const runs = this.store
-      .all("SELECT id, step_id, kind, profile, status, session_id, exit_code, error, tokens_in, tokens_out, changes_json, started_at, ended_at FROM runs WHERE episode_id = ? ORDER BY id DESC LIMIT 40", id)
+      .all("SELECT id, step_id, kind, profile, status, session_id, exit_code, error, tokens_in, tokens_out, tokens_cached, changes_json, started_at, ended_at FROM runs WHERE episode_id = ? ORDER BY id DESC LIMIT 40", id)
       .map((run): RunSummary => ({ ...run, changes: parse<scope.ChangeSet | null>(run.changes_json, null) }));
     const latest = runs[0] ?? null;
     return {
@@ -226,15 +231,16 @@ export class Engine {
       artifacts: this.store.all("SELECT * FROM artifacts WHERE episode_id = ? ORDER BY id DESC", id),
       decisions: this.store.all("SELECT * FROM decisions WHERE episode_id = ? ORDER BY id DESC LIMIT 50", id),
       events: this.store.all("SELECT * FROM events WHERE episode_id = ? ORDER BY id DESC LIMIT 40", id),
-      tokens: Number(this.store.get("SELECT COALESCE(SUM(tokens_in + tokens_out), 0) AS total FROM runs WHERE episode_id = ?", id)?.total ?? 0),
+      ...this.tokenUse("episode_id = ?", id),
       voice: voiceCoverage(this.cfg.root, id),
       adhoc: this.adhoc.has(id) ? this.adhoc.get(id)!.job : null,
       inflight: [...this.inflight.entries()].filter(([key]) => key.startsWith(`${id}:`)).map(([key, run]) => publicRun(key, run)),
     };
   }
 
+  /** A run's stream, oldest first. `data` is decoded so the browser gets the same shape as a live frame. */
   trace(runId: number, after = 0, limit = 600) {
-    return this.store.all("SELECT seq, ts, type, data FROM trace WHERE run_id = ? AND seq > ? ORDER BY seq LIMIT ?", runId, after, limit);
+    return this.store.all("SELECT seq, ts, type, data FROM trace WHERE run_id = ? AND seq > ? ORDER BY seq LIMIT ?", runId, after, limit).map((row) => ({ ...row, data: parse<unknown>(String(row.data), null) }));
   }
 
   /** One rack unit per Hermes profile: what it is doing now and how its last run went. */
@@ -242,8 +248,7 @@ export class Engine {
     return Object.entries(ROLES).map(([profile, role]) => {
       const active = [...this.inflight.entries()].find(([, run]) => run.profile === profile);
       const last = this.store.get("SELECT episode_id, step_id, status, ended_at, error FROM runs WHERE profile = ? ORDER BY id DESC LIMIT 1", profile);
-      const tokens = this.store.get("SELECT COALESCE(SUM(tokens_in + tokens_out), 0) AS total FROM runs WHERE profile = ?", profile);
-      return { profile, role, state: active ? "running" : "idle", active: active ? publicRun(active[0], active[1]) : null, last: last ?? null, tokens: Number(tokens?.total ?? 0) };
+      return { profile, role, state: active ? "running" : "idle", active: active ? publicRun(active[0], active[1]) : null, last: last ?? null, ...this.tokenUse("profile = ?", profile) };
     });
   }
 
@@ -271,7 +276,7 @@ export class Engine {
     return `ep${String(max + 1).padStart(2, "0")}`;
   }
 
-  /** Start an episode from a seed idea (the brainstormer pitches first) or a written brief (straight to the orchestrator). */
+  /** Start an episode from a seed idea (the researcher pitches topics first) or a written brief (straight to the orchestrator). */
   createEpisode(input: { seed?: string; brief?: string; title?: string }): EpisodeRow {
     const id = this.nextEpisodeId();
     const seed = input.seed?.trim() || null;
@@ -308,7 +313,8 @@ export class Engine {
           // Keep the step's standing inputs (seed, brief, chosen pitch); only the notes are new.
           const { notes: _notes, extra: _extra, from: _from, ...standing } = this.stepInput(epId, stepId);
           this.setStep(epId, stepId, {
-            status: "ready",
+            // A gate has nothing to run: it waits for the operator as soon as the episode is on it.
+            status: def.kind === "gate" ? "needs_human" : "ready",
             mode: options.mode,
             input_json: JSON.stringify({ ...standing, notes: options.notes ?? [], extra: options.extra ?? null, from: options.from ?? null }),
             output_json: null,
@@ -376,35 +382,38 @@ export class Engine {
   }
 
   /** The operator signs a stage off; the next one starts. */
-  approve(epId: string, note?: string) {
+  approve(epId: string, note?: unknown) {
     const { step } = this.waitingAt(epId, "gate");
-    this.decide(epId, step, "approve", note);
+    const comment = typeof note === "string" ? note.trim() : "";
+    this.decide(epId, step, "approve", comment);
     this.setStep(epId, step, { status: "approved", ended_at: this.now() });
-    this.emit("approved", epId, "you", `Signed off: ${stepDef(step).label.replace("Sign-off: ", "")}${note?.trim() ? ` — ${note.trim().slice(0, 160)}` : ""}`, { step });
+    this.emit("approved", epId, "you", `Signed off: ${stepDef(step).label.replace("Sign-off: ", "")}${comment ? ` — ${comment.slice(0, 160)}` : ""}`, { step });
     this.advance(epId, step);
   }
 
   /** The operator sends a signed-off stage back with notes. */
-  requestChanges(epId: string, target: string, note: string) {
+  requestChanges(epId: string, target: string, rawNote?: unknown) {
     const { step: gateId } = this.waitingAt(epId, "gate");
+    const note = typeof rawNote === "string" ? rawNote.trim() : "";
     const fix = (stepDef(gateId).fixTargets ?? []).find((option) => option.step === target);
     if (!fix) throw new Error(`"${target}" cannot be revised from this sign-off.`);
-    if (!note.trim()) throw new Error("Describe what should change before sending it back.");
+    if (!note) throw new Error("Describe what should change before sending it back.");
     this.decide(epId, gateId, "request_changes", note, target);
-    this.emit("request_changes", epId, "you", `${fix.label}: ${note.trim().slice(0, 160)}`, { step: gateId, target });
-    this.goTo(epId, target, { mode: "fix", notes: [note.trim()] });
+    this.emit("request_changes", epId, "you", `${fix.label}: ${note.slice(0, 160)}`, { step: gateId, target });
+    this.goTo(epId, target, { mode: "fix", notes: [note] });
   }
 
   /** Run the current step again after a failure; an agent thread resumes where it left off. */
-  retry(epId: string, note?: string) {
+  retry(epId: string, rawNote?: unknown) {
+    const note = typeof rawNote === "string" ? rawNote.trim() : "";
     const ep = this.episode(epId);
     const step = ep.current_step;
     if (!step) throw new Error("This episode has no current step.");
     const row = this.stepRow(epId, step);
     if (!["failed", "cancelled", "interrupted"].includes(row.status)) throw new Error("Only a failed or cancelled step can be retried.");
-    this.decide(epId, step, "retry", note);
-    this.emit("retried", epId, "you", note?.trim() ? `Retried with a note: ${note.trim().slice(0, 160)}` : "Retried.", { step });
-    this.goTo(epId, step, { mode: "resume", extra: note?.trim() || undefined });
+    this.decide(epId, step, "retry", note || undefined);
+    this.emit("retried", epId, "you", note ? `Retried with a note: ${note.slice(0, 160)}` : "Retried.", { step });
+    this.goTo(epId, step, { mode: "resume", extra: note || undefined });
   }
 
   // ── Topic pitches ───────────────────────────────────────────────────────────
@@ -422,29 +431,33 @@ export class Engine {
     if (!pitch) throw new Error("That pitch does not exist.");
     this.store.run("UPDATE episodes SET title = ?, thesis = ?, updated_at = ? WHERE id = ?", pitch.title.slice(0, 120), pitch.thesis, this.now(), epId);
     this.store.run("UPDATE steps SET input_json = ? WHERE episode_id = ? AND id = 'spec'", JSON.stringify({ ...this.stepInput(epId, "spec"), selected_pitch: pitch, brief: null }), epId);
+    this.setStep(epId, "pitch", { status: "done", ended_at: this.now() });
     this.decide(epId, "pitch", "select_pitch", pitch.title);
     this.emit("pitch_selected", epId, "you", `Topic chosen: ${pitch.title}`, { step: "pitch", index });
     this.goTo(epId, "spec", { mode: "fresh" });
   }
 
   /** None of the pitches will do: ask the same thread for different ones. */
-  newPitches(epId: string, note: string) {
+  newPitches(epId: string, rawNote?: unknown) {
     const { step } = this.waitingAt(epId, "agent");
+    const note = typeof rawNote === "string" ? rawNote.trim() : "";
     if (step !== "pitch") throw new Error("Topic pitches are not the current step.");
-    if (!note.trim()) throw new Error("Say what the pitches got wrong or what to aim for instead.");
+    if (!note) throw new Error("Say what the pitches got wrong or what to aim for instead.");
     this.decide(epId, "pitch", "new_pitches", note);
-    this.emit("new_pitches", epId, "you", `Asked the brainstormer for new pitches: ${note.trim().slice(0, 160)}`, { step: "pitch" });
-    this.goTo(epId, "pitch", { mode: "fix", notes: [note.trim()] });
+    this.emit("new_pitches", epId, "you", `Asked the researcher for new pitches: ${note.slice(0, 160)}`, { step: "pitch" });
+    this.goTo(epId, "pitch", { mode: "fix", notes: [note] });
   }
 
   /** Skip the pitches and brief the episode in the operator's own words. */
-  writeOwnBrief(epId: string, brief: string) {
+  writeOwnBrief(epId: string, rawBrief?: unknown) {
     const { step } = this.waitingAt(epId, "agent");
+    const brief = typeof rawBrief === "string" ? rawBrief.trim() : "";
     if (step !== "pitch") throw new Error("Topic pitches are not the current step.");
-    if (!brief.trim()) throw new Error("Write the brief first.");
-    this.store.run("UPDATE steps SET input_json = ? WHERE episode_id = ? AND id = 'spec'", JSON.stringify({ ...this.stepInput(epId, "spec"), selected_pitch: undefined, brief: brief.trim() }), epId);
-    this.store.run("UPDATE episodes SET title = ?, updated_at = ? WHERE id = ?", brief.trim().split("\n")[0].slice(0, 90), this.now(), epId);
-    this.decide(epId, "pitch", "own_brief", brief.trim().slice(0, 500));
+    if (!brief) throw new Error("Write the brief first.");
+    this.store.run("UPDATE steps SET input_json = ? WHERE episode_id = ? AND id = 'spec'", JSON.stringify({ ...this.stepInput(epId, "spec"), selected_pitch: undefined, brief }), epId);
+    this.store.run("UPDATE episodes SET title = ?, updated_at = ? WHERE id = ?", brief.split("\n")[0].slice(0, 90), this.now(), epId);
+    this.setStep(epId, "pitch", { status: "done", ended_at: this.now() });
+    this.decide(epId, "pitch", "own_brief", brief.slice(0, 500));
     this.emit("own_brief", epId, "you", "Wrote a brief instead of using a pitch", { step: "pitch" });
     this.goTo(epId, "spec", { mode: "fresh" });
   }
@@ -474,8 +487,20 @@ export class Engine {
     const slug = prompts.slugify(String(patch.slug ?? next.slug));
     next.slug = slug || next.slug;
     this.store.run("UPDATE episodes SET title = ?, thesis = ?, target_seconds = ?, slug = ?, spec_json = ?, updated_at = ? WHERE id = ?", next.title, next.thesis, next.target_seconds, slugFor(epId, next.slug), JSON.stringify(next), this.now(), epId);
-    this.decide(epId, ep.current_step, "edit_brief", `Edited ${Object.keys(patch).join(", ")}`);
-    this.emit("brief_edited", epId, "you", `Brief edited (${Object.keys(patch).join(", ")})`, { step: ep.current_step });
+    // The record names what actually changed, not what the form happened to send.
+    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+    const changed: string[] = [];
+    if (current.title !== next.title) changed.push("title");
+    if (current.thesis !== next.thesis) changed.push("thesis");
+    if (current.audience !== next.audience) changed.push("audience");
+    if (current.target_seconds !== next.target_seconds) changed.push("target length");
+    if (!same(current.chapters, next.chapters)) changed.push("chapters");
+    if (!same(current.signature_artifacts, next.signature_artifacts)) changed.push("signature artifacts");
+    if (current.repetition_check !== next.repetition_check) changed.push("repetition note");
+    if (!same(current.slug, next.slug)) changed.push("slug");
+    const note = changed.length ? `Brief edited: ${changed.join(", ")}` : "Brief saved without changes";
+    this.decide(epId, ep.current_step, "edit_brief", note);
+    this.emit("brief_edited", epId, "you", note, { step: ep.current_step });
   }
 
   // ── Later stages ────────────────────────────────────────────────────────────
@@ -525,6 +550,7 @@ export class Engine {
         this.emit("adhoc_done", epId, "patchbay", ADHOC_TEXT[job].done(output), { job });
       } catch (error) {
         const cancelled = controller.signal.aborted || (error as Error).message === "Cancelled.";
+        this.writeTrace(runId, epId, "log", { line: `${cancelled ? "CANCELLED" : "FAILED"}  ${String((error as Error).message).replace(/\s+/g, " ").slice(0, 600)}` });
         this.store.run("UPDATE runs SET status = ?, ended_at = ?, error = ? WHERE id = ?", cancelled ? "cancelled" : "failed", this.now(), String((error as Error).message).slice(0, 2000), runId);
         this.emit("adhoc_failed", epId, "patchbay", `${ADHOC_TEXT[job].name} ${cancelled ? "cancelled" : "failed"}: ${cancelled ? "" : (error as Error).message.split("\n")[0]}`, { job });
         return;
@@ -547,10 +573,10 @@ export class Engine {
     this.refreshStatus(epId);
   }
 
-  markPublished(epId: string, url: string) {
+  markPublished(epId: string, url: unknown) {
     const ep = this.episode(epId);
     if (ep.status !== "approved") throw new Error("Sign off the master before marking the episode as uploaded.");
-    const clean = url.trim();
+    const clean = typeof url === "string" ? url.trim() : "";
     if (clean && !/^https?:\/\/\S+$/.test(clean)) throw new Error("The video URL must start with http:// or https://.");
     this.store.run("UPDATE episodes SET status = 'published', youtube_url = ?, updated_at = ? WHERE id = ?", clean || null, this.now(), epId);
     this.decide(epId, LAST_STEP, "published", clean);
@@ -581,12 +607,15 @@ export class Engine {
   }
 
   /** Send the episode back to an earlier step and redo everything from there. */
-  restart(epId: string, stepId: string, reason: string) {
+  restart(epId: string, stepId: string, rawReason?: unknown) {
+    const reason = typeof rawReason === "string" ? rawReason.trim() : "";
     const ep = this.episode(epId);
     if (stepIndex(stepId) < 0) throw new Error(`Unknown step: ${stepId}`);
+    // A later render would overwrite the master that is on YouTube.
+    if (ep.status === "published") throw new Error("This episode is on YouTube, so its master stays as published. Start a new episode instead.");
     if ([...this.inflight.keys()].some((key) => key.startsWith(`${epId}:`))) throw new Error("Cancel the running step first.");
     this.decide(epId, stepId, "restart", reason);
-    this.emit("restarted", epId, "you", `Back to ${stepDef(stepId).title}${reason.trim() ? ` — ${reason.trim().slice(0, 160)}` : ""}`, { step: stepId });
+    this.emit("restarted", epId, "you", `Back to ${stepDef(stepId).title}${reason ? ` — ${reason.slice(0, 160)}` : ""}`, { step: stepId });
     this.goTo(epId, stepId, { mode: "fresh", resetRounds: true });
   }
 
@@ -811,6 +840,8 @@ export class Engine {
       return { ...output, run_id: runId };
     } catch (error) {
       const cancelled = controller.signal.aborted || (error as Error).message === "Cancelled.";
+      // The reason goes into the run log too, so it is read where the job's own output ended.
+      this.writeTrace(runId, epId, "log", { line: `${cancelled ? "CANCELLED" : "FAILED"}  ${String((error as Error).message).replace(/\s+/g, " ").slice(0, 600)}` });
       this.store.run("UPDATE runs SET status = ?, ended_at = ?, error = ? WHERE id = ?", cancelled ? "cancelled" : "failed", this.now(), String((error as Error).message).slice(0, 3000), runId);
       throw new StepFailure((error as Error).message, { cancelled });
     }
@@ -908,9 +939,9 @@ export class Engine {
     return Number(this.store.run("INSERT INTO runs (episode_id, step_id, kind, profile, status, session_name, started_at) VALUES (?, ?, ?, ?, 'running', ?, ?)", epId, stepId, kind, profile, sessionName, this.now()).lastInsertRowid);
   }
 
-  private finishRun(runId: number, outcome: { sessionId: string | null; exitCode: number | null; text: string; error: string | null; tokens: { input: number; output: number }; ok: boolean; cancelled: boolean }, changes: scope.ChangeSet) {
+  private finishRun(runId: number, outcome: { sessionId: string | null; exitCode: number | null; text: string; error: string | null; tokens: { input: number; output: number; cached?: number }; ok: boolean; cancelled: boolean }, changes: scope.ChangeSet) {
     this.store.run(
-      "UPDATE runs SET status = ?, session_id = ?, exit_code = ?, final_text = ?, error = ?, tokens_in = ?, tokens_out = ?, changes_json = ?, ended_at = ? WHERE id = ?",
+      "UPDATE runs SET status = ?, session_id = ?, exit_code = ?, final_text = ?, error = ?, tokens_in = ?, tokens_out = ?, tokens_cached = ?, changes_json = ?, ended_at = ? WHERE id = ?",
       outcome.ok ? "completed" : outcome.cancelled ? "cancelled" : "failed",
       outcome.sessionId,
       outcome.exitCode,
@@ -918,6 +949,7 @@ export class Engine {
       outcome.error,
       outcome.tokens.input,
       outcome.tokens.output,
+      Number(outcome.tokens.cached ?? 0),
       JSON.stringify(changes),
       this.now(),
       runId,

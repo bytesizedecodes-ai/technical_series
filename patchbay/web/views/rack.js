@@ -1,14 +1,16 @@
 // The rack: one unit per Hermes profile, with a pre-flight check of everything the pipeline needs.
 import { api } from "../api.js";
-import { elapsed, h, icon, setIntervalTick, timeAgo, tokens } from "../dom.js";
-import { errorState, loadingState, STEP_TITLES } from "../ui.js";
+import { elapsed, h, icon, setIntervalTick, timeAgo } from "../dom.js";
+import { chip, errorState, loadingState, STEP_TITLES, tokenNote } from "../ui.js";
 
 const now = () => Math.floor(Date.now() / 1000);
 
-function unit(unit, index, tick) {
+function unitRow(unit, index, gateways, tick) {
   const active = unit.active;
   const lastFailed = unit.last && ["failed", "cancelled", "interrupted"].includes(unit.last.status);
   const led = active ? "led--running" : lastFailed ? "led--failed" : "led";
+  const gateway = Array.isArray(gateways) ? gateways.find((g) => g.profile === unit.profile) : null;
+  const link = gateway ? (gateway.running ? `gateway up` : "gateway down") : "gateway unknown";
   const status = h("span", { class: "unit__now" });
   const paint = () => {
     status.replaceChildren(
@@ -21,23 +23,21 @@ function unit(unit, index, tick) {
   tick(paint);
   return h(
     "li",
-    { class: "unit", "aria-label": `${unit.profile}: ${active ? "running" : "idle"}` },
+    { class: `unit${gateway && !gateway.running ? " unit--down" : ""}`, "aria-label": `${unit.profile}: ${active ? "running" : "idle"}` },
     h("span", { class: "unit__n" }, `U${index + 1}`),
-    h("div", null, h("div", { class: "unit__name" }, h("i", { class: `led ${led}`, "aria-hidden": "true" }), unit.profile), h("div", { class: "unit__role" }, unit.role)),
+    h("div", { class: "unit__id" }, h("div", { class: "unit__name" }, h("i", { class: `led ${led}`, "aria-hidden": "true" }), unit.profile), h("div", { class: "unit__role" }, unit.role)),
     status,
-    h("span", { class: "muted small nowrap", title: "Tokens used through Patchbay" }, `${tokens(unit.tokens)} tokens`),
+    h("div", { class: "unit__side" }, h("span", { class: gateway && !gateway.running ? "unit__err" : "muted" }, link), h("span", { class: "muted" }, tokenNote(unit, "Tokens used through Patchbay"))),
   );
 }
 
-function rail() {
-  return h("div", { class: "rail", "aria-hidden": "true" }, ...Array.from({ length: 5 }, () => h("i")));
-}
+/** A rack rail with one screw per unit. */
+const rail = (units) => h("div", { class: "rail", "aria-hidden": "true" }, ...Array.from({ length: units }, () => h("i")));
 
 export function rackView(main, app) {
-  const units = h("ol", { class: "units" });
-  const gateways = h("div", { class: "row" });
+  const gateways = h("span");
   const env = h("ul", { class: "env" });
-  const rackBody = h("div", { class: "rack" }, rail(), units, h("div", { class: "rail rail--right", "aria-hidden": "true" }, ...Array.from({ length: 5 }, () => h("i"))));
+  const rackBody = h("div", { class: "rack" });
   const ticks = [];
   const tick = (fn) => ticks.push(fn);
 
@@ -53,14 +53,17 @@ export function rackView(main, app) {
     try {
       const rack = await api.get("/api/rack");
       ticks.length = 0;
-      units.replaceChildren(...rack.units.map((unit, index) => unit(unit, index, tick)));
-      gateways.replaceChildren(
-        ...(Array.isArray(rack.gateways)
-          ? rack.gateways.map((gateway) => h("span", { class: `chip${gateway.running ? " chip--running" : " chip--failed"}` }, gateway.running ? "gateway up" : "gateway down", h("span", { class: "chip__name" }, gateway.profile)))
-          : [h("span", { class: "chip chip--failed" }, "gateways unreachable")]),
+      rackBody.replaceChildren(
+        rail(rack.units.length),
+        h("ol", { class: "units" }, ...rack.units.map((unit, index) => unitRow(unit, index, rack.gateways, tick))),
+        h("div", { class: "rail rail--right", "aria-hidden": "true" }, ...Array.from({ length: rack.units.length }, () => h("i"))),
       );
+      const team = Array.isArray(rack.gateways) ? rack.gateways.filter((gateway) => rack.units.some((unit) => unit.profile === gateway.profile)) : [];
+      const down = team.filter((gateway) => !gateway.running).length;
+      gateways.replaceChildren(chip(down ? "failed" : "done", team.length ? (down ? `${down} gateway${down === 1 ? "" : "s"} down` : "all gateways up") : "gateways unreachable"));
     } catch (error) {
-      units.replaceChildren(h("li", { class: "unit" }, errorState(error.message, load)));
+      rackBody.replaceChildren(h("div", { class: "rack__state" }, errorState(error.message, load)));
+      gateways.replaceChildren();
     }
   };
   const loadEnv = async () => {
@@ -71,12 +74,11 @@ export function rackView(main, app) {
     }
   };
 
-  units.append(loadingState("Reading the rack…"));
   env.append(loadingState("Running the pre-flight checks…"));
   main.append(
     h("div", { class: "page-head" }, h("div", null, h("div", { class: "eyebrow" }, "Hermes profiles"), h("h1", null, "Rack"))),
     h("div", { class: "stack" },
-      h("section", { class: "pane", "aria-label": "Agents" }, h("div", { class: "pane__head" }, h("h2", null, "UNITS"), gateways), h("div", { class: "pane__body" }, rackBody)),
+      h("section", { class: "pane", "aria-label": "Agents" }, h("div", { class: "pane__head" }, h("h2", null, "UNITS"), h("span", { class: "spacer" }), gateways), h("div", { class: "pane__body" }, rackBody)),
       h("section", { class: "pane", "aria-label": "Pre-flight" }, h("div", { class: "pane__head" }, h("h2", { class: "spacer", style: { flex: 1 } }, "PRE-FLIGHT"), h("button", { class: "btn btn--small", onclick: () => void loadEnv() }, icon("refresh"), "Check again")), env),
     ),
   );

@@ -4,9 +4,10 @@ import { h, icon } from "../dom.js";
 import { agentChip, toast } from "../ui.js";
 
 const FLOW = [
-  { title: "Pitches", agent: "brainstormer", text: "Four topics from current AI and security developments, each with the primary sources behind it. You choose one, or write your own brief." },
+  { title: "Pitches", agent: "researcher", text: "Four topics from current AI and security developments, each checked against its primary sources. You choose one, or write your own brief." },
   { title: "Brief", agent: "orchestrator", text: "Thesis, audience, length and chapters. You sign it off before any research is done." },
   { title: "Script", agent: "researcher", text: "Every claim checked against a primary source, then the narration. The critic audits it first; you sign it off second." },
+  { title: "Narration", agent: "patchbay", text: "Patchbay builds the draft narration track and the timeline. Your own recordings go into the episode's voice folder whenever they are ready; every render merges them." },
   { title: "Scenes", agent: "builder", text: "Remotion scenes showing the subject's real artifacts. You review the stills and record your voiceover." },
   { title: "Render & package", agent: "critic", text: "Patchbay renders and verifies the master; the critic writes the title, description and chapters. You watch it once and sign off." },
 ];
@@ -53,7 +54,7 @@ export function intakeView(main, app) {
     drawButtons();
     try {
       const detail = await api.post("/api/episodes", kind === "pitch" ? { seed: text } : { brief: text });
-      toast(`Started ${detail.episode.id}: the ${kind === "pitch" ? "brainstormer is pitching topics" : "orchestrator is drafting the brief"}.`);
+      toast(`Started ${detail.episode.id}: the ${kind === "pitch" ? "researcher is pitching topics" : "orchestrator is drafting the brief"}.`);
       app.navigate(`/episodes/${detail.episode.id}`);
     } catch (err) {
       error = err.message;

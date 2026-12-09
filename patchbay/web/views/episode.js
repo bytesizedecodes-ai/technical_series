@@ -1,7 +1,7 @@
 // One episode: where it stands, what the agents are doing about it, and the sign-off when it is your turn.
 import { api, fileUrl } from "../api.js";
 import { bytes, clock, elapsed, h, icon, kindIcon, mmss, num, setIntervalTick, timeAgo, tokens } from "../dom.js";
-import { agentChip, chip, confirmDialog, dialog, errorState, lightbox, loadingState, markdown, STEP_TITLES, toast, tracker } from "../ui.js";
+import { agentChip, chip, confirmDialog, dialog, errorState, lightbox, loadingState, markdown, runTokenNote, STEP_TITLES, toast, tokenNote, tracker } from "../ui.js";
 
 const GATES = {
   brief: { n: 1, heading: "Sign off the brief", blurb: "Research starts from this page. Correct anything here first, or send it back with a note." },
@@ -49,13 +49,12 @@ const slot = (initialKey) => {
     draw(nextKey, build) {
       if (nextKey === key) return;
       key = nextKey;
-      el.replaceChildren(...[].concat(build()));
+      el.replaceChildren(...[].concat(build()).filter((node) => node != null && node !== false));
     },
   };
 };
 
 const block = (label, ...children) => h("div", { class: "block" }, h("div", { class: "eyebrow" }, label), ...children);
-const pad = (n) => String(n).padStart(2, "0");
 const list = (items) => (Array.isArray(items) && items.length ? h("ul", { class: "plain" }, ...items.map((item) => h("li", null, item))) : null);
 const row = (term, value) => [h("dt", null, term), h("dd", null, value ?? "—")];
 
@@ -179,7 +178,16 @@ const toolDetail = (input) => {
 };
 
 const eventDetail = (event) => {
-  const d = event.data ?? {};
+  // A stream event is stored as it arrived (type, name, input…); a log line from a Patchbay job as { line }.
+  let stored = event.data ?? {};
+  if (typeof stored === "string") {
+    try {
+      stored = JSON.parse(stored);
+    } catch {
+      stored = {};
+    }
+  }
+  const d = stored.type ? stored : {};
   switch (event.type) {
     case "init":
       return { mark: "bot", what: "Session started", detail: [d.model, d.session_id].filter(Boolean).join(" · ") };
@@ -194,21 +202,22 @@ const eventDetail = (event) => {
       return { mark: d.is_error ? "alert" : "check", what: [String(d.name ?? "tool"), d.duration_ms != null ? `${Math.round(Number(d.duration_ms))} ms` : ""].filter(Boolean).join(" · "), raw: output.slice(0, 20_000), rawLabel: `result · ${bytes(output.length) || `${output.length} B`}` };
     }
     case "log": {
-      const line = String(d.line ?? "");
+      const line = String(stored.line ?? "");
       return { mark: "log", detail: line, tone: /^(FAIL|Error|error:)/.test(line) ? "fail" : line.startsWith("$ ") ? "cmd" : "" };
     }
     case "result": {
-      const t = d.tokens && typeof d.tokens === "object" ? d.tokens : {};
+      const r = d.record && typeof d.record === "object" ? d.record : d;
+      const t = r.tokens && typeof r.tokens === "object" ? r.tokens : {};
       const total = Number(t.input ?? t.prompt_tokens ?? 0) + Number(t.output ?? t.completion_tokens ?? 0);
       return {
-        mark: Number(d.exit_code) === 0 ? "check" : "alert",
-        what: `${d.error ? "Run failed" : "Run finished"} · exit ${String(d.exit_code ?? "?")}${d.duration_ms != null ? ` · ${elapsed(Number(d.duration_ms) / 1000)}` : ""}${total ? ` · ${tokens(total)} tokens` : ""}`,
-        raw: [d.error, d.text].filter(Boolean).join("\n\n").slice(0, 20_000),
+        mark: Number(r.exit_code) === 0 ? "check" : "alert",
+        what: `${r.error ? "Run failed" : "Run finished"} · exit ${String(r.exit_code ?? "?")}${r.duration_ms != null ? ` · ${elapsed(Number(r.duration_ms) / 1000)}` : ""}${total ? ` · ${tokens(total)} tokens` : ""}`,
+        raw: [r.error, r.text].filter(Boolean).join("\n\n").slice(0, 20_000),
         rawLabel: "final message",
       };
     }
     default:
-      return { mark: "file", what: event.type, detail: JSON.stringify(d).slice(0, 240) };
+      return { mark: "file", what: event.type, detail: JSON.stringify(stored).slice(0, 240) };
   }
 };
 
@@ -239,6 +248,7 @@ function tracePanel(episodeId) {
   let limit = HOME;
   let loading = false;
   let generation = 0;
+  let paragraph = null;
   const pending = [];
 
   const el = h("section", { class: "pane trace", "aria-labelledby": "trace-title" }, h("div", { class: "pane__head" }, h("h2", { id: "trace-title" }, "RUN LOG"), h("span", { class: "spacer" }), select, followBtn), meta, list);
@@ -252,25 +262,35 @@ function tracePanel(episodeId) {
       return;
     }
     const span = run.started_at ? `${clock(run.started_at)}${run.ended_at ? ` – ${clock(run.ended_at)}` : " – now"}` : "";
+    // The native method prints a null argument as the word "null", so the list is filtered here.
     meta.replaceChildren(
-      run.profile ? agentChip(run.profile) : h("span", { class: "chip" }, "patchbay job"),
-      h("span", null, STEP_TITLES[run.step_id] ?? run.step_id ?? ""),
-      h("span", { class: `muted${run.status === "failed" ? " unit__err" : ""}` }, run.status ?? ""),
-      run.id ? h("span", { class: "muted" }, `run #${run.id}`) : null,
-      span ? h("span", { class: "muted" }, span) : null,
-      run.tokens_in || run.tokens_out ? h("span", { class: "muted" }, `${tokens(Number(run.tokens_in ?? 0) + Number(run.tokens_out ?? 0))} tokens`) : null,
+      ...[
+        run.profile ? agentChip(run.profile) : h("span", { class: "chip" }, "patchbay job"),
+        h("span", null, STEP_TITLES[run.step_id] ?? run.step_id ?? ""),
+        h("span", { class: `muted${run.status === "failed" ? " unit__err" : ""}` }, run.status ?? ""),
+        run.id ? h("span", { class: "muted" }, `run #${run.id}`) : null,
+        span ? h("span", { class: "muted" }, span) : null,
+        run.tokens_in || run.tokens_out ? h("span", { class: "muted" }, runTokenNote(run)) : null,
+      ].filter(Boolean),
     );
   };
 
   const paintSelect = () => {
+    // With nothing to choose from, the controls would only be two empty boxes.
+    select.hidden = followBtn.hidden = !runs.length;
     select.replaceChildren(...runs.slice(0, 12).map((r) => h("option", { value: r.id, selected: r.id === run?.id }, `#${r.id} ${r.profile ?? "patchbay"} · ${STEP_TITLES[r.step_id] ?? r.step_id} · ${r.status}`)));
     select.disabled = !runs.length;
-    followBtn.hidden = follow;
+    if (runs.length) followBtn.hidden = follow;
   };
+  paintMeta();
+  paintSelect();
 
+  /** Sequence number of the first row on screen. The limit counts rows; the note counts the events before it. */
+  const firstSeq = () => Number(list.querySelector(".ev")?.dataset.seq ?? seq + 1);
   const paintNote = () => {
-    note.hidden = shown >= seq;
-    note.textContent = shown < seq ? `${num(seq - shown)} earlier events are not shown · load them` : "";
+    const first = firstSeq();
+    note.hidden = first <= 1;
+    note.textContent = first > 1 ? `${num(first - 1)} earlier events are not shown · load them` : "";
   };
 
   const scroll = (force) => {
@@ -285,6 +305,41 @@ function tracePanel(episodeId) {
     paintNote();
   };
 
+  /** Put one event at the end of the log. Prose streamed in pieces joins the paragraph above it, whatever the piece size. */
+  const append = (event) => {
+    const row = renderEvent(event);
+    const prose = row.classList.contains("ev--text") ? row.lastElementChild : null;
+    if (prose) {
+      const piece = String(prose.textContent ?? "");
+      if (paragraph) {
+        paragraph.textContent += piece;
+        return;
+      }
+      if (!piece.trim()) return;
+      paragraph = prose;
+      paragraph.textContent = piece.replace(/^\s+/, "");
+    } else {
+      // A paragraph ends here; the line breaks after it are not part of it.
+      if (paragraph) paragraph.textContent = paragraph.textContent.trimEnd();
+      paragraph = null;
+    }
+    row.dataset.seq = String(event.seq);
+    list.append(row);
+    shown += 1;
+  };
+
+  /** The stream as it is drawn: pieces of prose joined into paragraphs, everything else one row each. */
+  const rowsOf = (events) => {
+    const groups = [];
+    for (const event of events) {
+      const detail = eventDetail(event);
+      if (detail.text === undefined) groups.push({ seq: event.seq, event });
+      else if (groups.at(-1)?.text !== undefined) groups.at(-1).text += String(detail.text);
+      else groups.push({ seq: event.seq, text: String(detail.text) });
+    }
+    return groups.map((group) => group.event ?? { seq: group.seq, type: "text", data: { type: "text", text: group.text } });
+  };
+
   async function open(next) {
     const mine = ++generation;
     run = next;
@@ -292,6 +347,7 @@ function tracePanel(episodeId) {
     shown = 0;
     stick = true;
     loading = true;
+    paragraph = null;
     pending.length = 0;
     list.replaceChildren(note);
     paintMeta();
@@ -310,9 +366,11 @@ function tracePanel(episodeId) {
         }
       } while (seq < latest);
       if (mine !== generation) return;
-      if (events.length > limit) events = events.slice(-limit);
-      list.append(...events.map(renderEvent));
-      shown = events.length;
+      // The limit counts what is drawn, not stream events: one long final answer must not push every tool
+      // call out of the window.
+      const rows = rowsOf(events);
+      for (const row of rows.length > limit ? rows.slice(-limit) : rows) append(row);
+      if (paragraph) paragraph.textContent = paragraph.textContent.trimEnd();
       loading = false;
       trim();
       // Events that streamed in while the backlog was loading.
@@ -343,8 +401,8 @@ function tracePanel(episodeId) {
       return;
     }
     seq = next;
-    list.append(renderEvent(message));
-    shown += 1;
+    // A live frame carries the entry under `event`/`data`; the backlog endpoint returns it flat.
+    append({ seq: next, ts: message.ts, type: message.event, data: message.data });
     trim();
     scroll(false);
   }
@@ -401,6 +459,7 @@ export function episodeView(main, id, app) {
   const now = () => Math.floor(Date.now() / 1000);
   let detail = null;
   let lastKind = null;
+  let panelKey = null;
   let ticks = [];
   /** What the operator has open that a background refresh must not wipe. */
   const ui = { briefEditing: false, notes: {} };
@@ -493,7 +552,6 @@ export function episodeView(main, id, app) {
     const ep = d.episode;
     const index = d.steps.findIndex((s) => s.id === ep.current_step);
     const waiting = d.steps.some((s) => s.status === "needs_human");
-    ticks = [];
 
     head.draw(JSON.stringify([ep, d.tokens, waiting, d.inflight.length, Boolean(d.adhoc), d.artifacts.length]), () => header(d, index, waiting));
     track.draw(JSON.stringify([d.steps.map((s) => s.status), ep.current_step]), () => [tracker({ ...ep, steps: Object.fromEntries(d.steps.map((s) => [s.id, s.status])) })]);
@@ -502,6 +560,11 @@ export function episodeView(main, id, app) {
     const sig = JSON.stringify([s.kind, d.adhoc, d.inflight.map((r) => r.run_id), d.steps.map((x) => [x.status, x.attempt, x.ended_at, x.fix_rounds]), d.voice?.human_cues, ui.briefEditing]);
     const arrival = s.kind !== lastKind;
     lastKind = s.kind;
+    // Live timers belong to the panel that registered them, so they are cleared only when it is rebuilt.
+    if (sig !== panelKey) {
+      panelKey = sig;
+      ticks = [];
+    }
     panel.draw(sig, () => stagePanel(d, byId, s));
     if (arrival && ["gate", "choice"].includes(s.kind)) {
       const heading = panel.el.querySelector(`[${STAGE_TITLE}]`);
@@ -509,10 +572,13 @@ export function episodeView(main, id, app) {
       heading?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
 
-    steps.draw(JSON.stringify([d.steps.map((x) => [x.status, x.fix_rounds]), d.runs.map((r) => [r.id, r.step_id])]), () => [stepsTable(d)]);
-    voice.draw(JSON.stringify([d.voice, byId.voice_draft.status, byId.voice_draft.ended_at, byId.scenes.status, byId.render.ended_at, Boolean(d.adhoc || d.inflight.length), ep.status, ep.current_step, d.artifacts.map((a) => a.path)]), () => [voicePanel(d, byId)]);
+    // An imported episode has no step history and is never re-rendered, so it gets its files and nothing else.
+    const recorded = ep.origin !== "imported";
+    trace.el.hidden = !recorded;
+    steps.draw(JSON.stringify([recorded, d.steps.map((x) => [x.status, x.fix_rounds]), d.runs.map((r) => [r.id, r.step_id])]), () => [recorded ? stepsTable(d) : null]);
+    voice.draw(JSON.stringify([recorded, d.voice, byId.voice_draft.status, byId.voice_draft.ended_at, byId.scenes.status, byId.render.ended_at, Boolean(d.adhoc || d.inflight.length), ep.status, ep.current_step, d.artifacts.map((a) => a.path)]), () => [recorded ? voicePanel(d, byId) : null]);
     files.draw(JSON.stringify(d.artifacts.map((a) => [a.path, a.size])), () => [filesPanel(d)]);
-    log.draw(JSON.stringify([d.events.map((e) => e.id), d.decisions.filter((x) => x.action === "auto_fix").map((x) => x.id)]), () => [logPanel(d, byId)]);
+    log.draw(JSON.stringify([recorded, d.events.map((e) => e.id), d.decisions.filter((x) => x.action === "auto_fix").map((x) => x.id)]), () => [recorded ? logPanel(d, byId) : null]);
   };
 
   // ── Header ───────────────────────────────────────────────────────────────────
@@ -521,14 +587,15 @@ export function episodeView(main, id, app) {
     const ep = d.episode;
     const menu = h("div", { class: "row episode-menu" });
     if (ep.origin !== "imported") {
-      menu.append(h("button", { class: "btn btn--small", onclick: () => void restartFlow(d, index) }, icon("refresh"), "Restart from a step…"));
+      // An episode on YouTube keeps its master: a restart would end in a render that overwrites it.
+      if (ep.status !== "published") menu.append(h("button", { class: "btn btn--small", onclick: () => void restartFlow(d, index) }, icon("refresh"), "Restart from a step…"));
       if (ep.status !== "archived") menu.append(h("button", { class: "btn btn--small", onclick: () => void archive() }, icon("archive"), "Archive"));
       if (["pitch", "spec", "brief"].includes(ep.current_step) && !d.inflight.length && !d.artifacts.length) menu.append(h("button", { class: "btn btn--small btn--danger", onclick: () => void remove() }, icon("trash"), "Delete draft"));
     }
     return h(
       "header",
       { class: "episode-head" },
-      h("div", { class: "row" }, h("span", { class: "eyebrow" }, `${ep.id.toUpperCase()} · ${STAGE_LABEL[d.stage] ?? ep.origin}`), waiting ? chip("needs_human") : chip(ep.status)),
+      h("div", { class: "row" }, h("span", { class: "eyebrow" }, d.stage ? `${ep.id.toUpperCase()} · ${STAGE_LABEL[d.stage]}` : ep.id.toUpperCase()), waiting ? chip("needs_human") : chip(ep.status, ep.status === "approved" ? "Master signed off" : undefined)),
       h("h1", null, ep.title),
       ep.thesis ? h("p", { class: "lead" }, ep.thesis) : ep.seed ? h("p", { class: "lead muted" }, ep.seed) : null,
       h(
@@ -536,7 +603,7 @@ export function episodeView(main, id, app) {
         { class: "episode-meta" },
         ep.composition_id ? h("span", null, `composition ${ep.composition_id}`) : null,
         ep.duration ? h("span", null, mmss(ep.duration)) : null,
-        d.tokens ? h("span", { title: "Tokens used by the agents so far" }, `${tokens(d.tokens)} tokens`) : null,
+        d.tokens ? tokenNote(d, "Tokens used by the agents so far") : null,
         h("span", { title: new Date(ep.updated_at * 1000).toLocaleString() }, `updated ${timeAgo(ep.updated_at)}`),
       ),
       menu,
@@ -631,24 +698,47 @@ export function episodeView(main, id, app) {
     await send("cancel", {});
   };
 
-  const pitchCard = (pitch, index) =>
-    h(
+  /** A source link says which document it opens: five links that all read "www.rfc-editor.org" tell nobody anything. */
+  const sourceLabel = (source) => {
+    try {
+      const url = new URL(source);
+      const label = `${url.host.replace(/^www\./, "")}${url.pathname.replace(/\/$/, "")}`;
+      return label.length > 72 ? `${label.slice(0, 44)}…${label.slice(-24)}` : label;
+    } catch {
+      return source;
+    }
+  };
+  const sourceLink = (source) => (/^https?:\/\//.test(source) ? h("a", { href: source, target: "_blank", rel: "noopener noreferrer", title: source }, sourceLabel(source)) : source);
+
+  const ARTIFACTS_SHOWN = 2;
+
+  // The decision is between four topics, so what decides it stays visible: the thesis, the reason now and the
+  // risk. The evidence behind a pitch (every artifact, every source) is one click further down.
+  const pitchCard = (pitch, index) => {
+    const strings = (value) => (Array.isArray(value) ? value : []).filter((item) => typeof item === "string" && item.trim());
+    const artifacts = strings(pitch.artifacts);
+    const sources = strings(pitch.sources);
+    return h(
       "article",
       { class: "pitch" },
-      h("h3", null, pitch.title),
-      typeof pitch.thesis === "string" ? h("p", null, pitch.thesis) : null,
+      h("h3", null, h("span", { class: "pitch__no", "aria-hidden": "true" }, String(index + 1).padStart(2, "0")), pitch.title),
+      typeof pitch.thesis === "string" ? h("p", { class: "pitch__thesis" }, pitch.thesis) : null,
       h(
         "dl",
         null,
         pitch.why_now ? [h("dt", null, "Why now"), h("dd", null, pitch.why_now)] : null,
-        Array.isArray(pitch.artifacts) && pitch.artifacts.length ? [h("dt", null, "On screen"), h("dd", null, list(pitch.artifacts))] : null,
-        Array.isArray(pitch.sources) && pitch.sources.length
-          ? [h("dt", null, "Primary sources"), h("dd", null, h("ul", { class: "plain" }, ...pitch.sources.map((source) => h("li", null, /^https?:\/\//.test(source) ? h("a", { href: source, target: "_blank", rel: "noopener noreferrer" }, host(source)) : source))))]
+        artifacts.length
+          ? [
+              h("dt", null, "On screen"),
+              h("dd", null, list(artifacts.slice(0, ARTIFACTS_SHOWN)), artifacts.length > ARTIFACTS_SHOWN ? h("details", { class: "pitch__more" }, h("summary", null, `${artifacts.length - ARTIFACTS_SHOWN} more on screen`), list(artifacts.slice(ARTIFACTS_SHOWN))) : null),
+            ]
           : null,
         pitch.risk ? [h("dt", null, "Risk"), h("dd", null, pitch.risk)] : null,
       ),
+      sources.length ? h("details", { class: "pitch__more" }, h("summary", null, `${sources.length} primary ${sources.length === 1 ? "source" : "sources"}`), h("ul", { class: "plain" }, ...sources.map((source) => h("li", null, sourceLink(source))))) : null,
       h("button", { class: "btn btn--primary", onclick: () => void send("select-pitch", { index }, `Topic chosen: ${pitch.title}. The orchestrator is drafting the brief.`) }, "Use this topic"),
     );
+  };
 
   const pitchesPanel = (d, s) => {
     const step = s.step;
@@ -657,13 +747,13 @@ export function episodeView(main, id, app) {
     return h(
       "section",
       { class: "pane signoff", "aria-labelledby": "stage-title" },
-      h("div", { class: "signoff__head" }, h("div", { class: "spacer" }, h("div", { class: "eyebrow" }, "00 / TOPIC PITCHES"), h("h2", titleAttrs, "Choose a topic"), h("p", { class: "muted" }, "Pick one and the orchestrator drafts the brief from it, or start from a brief of your own.")), agentChip("brainstormer")),
+      h("div", { class: "signoff__head" }, h("div", { class: "spacer" }, h("div", { class: "eyebrow" }, "00 / TOPIC PITCHES"), h("h2", titleAttrs, "Choose a topic"), h("p", { class: "muted" }, "Pick one and the orchestrator drafts the brief from it, or start from a brief of your own.")), agentChip("researcher")),
       h(
         "div",
         { class: "signoff__body" },
         step.input.seed ? block("YOUR REQUEST", h("p", null, step.input.seed)) : null,
         report.summary ? h("p", { class: "small muted" }, report.summary) : null,
-        pitches.length ? h("div", { class: "pitches" }, ...pitches.map(pitchCard)) : errorState("The brainstormer finished without a usable list of topics. Ask it for new pitches below.", null, "No topics came back"),
+        pitches.length ? h("div", { class: "pitches" }, ...pitches.map(pitchCard)) : errorState("The researcher finished without a usable list of topics. Ask it for new pitches below.", null, "No topics came back"),
       ),
       h(
         "div",
@@ -673,8 +763,8 @@ export function episodeView(main, id, app) {
           {
             class: "btn",
             onclick: async () => {
-              const note = await noteDialog({ title: "Ask for different topics", label: "What should the pitches get right?", hint: "For example: too broad, already covered, no primary sources behind them, or a direction to aim for instead.", confirmLabel: "Ask the brainstormer" });
-              if (note) await send("new-pitches", { note }, "Asked the brainstormer for new pitches.");
+              const note = await noteDialog({ title: "Ask for different topics", label: "What should the pitches get right?", hint: "For example: too broad, already covered, no primary sources behind them, or a direction to aim for instead.", confirmLabel: "Ask the researcher" });
+              if (note) await send("new-pitches", { note }, "Asked the researcher for new pitches.");
             },
           },
           icon("refresh"),
@@ -737,7 +827,7 @@ export function episodeView(main, id, app) {
       ui.notes[step.id] = note.value;
     });
 
-    const body = { brief: briefBody, script_signoff: scriptBody, visuals_signoff: visualsBody, final_signoff: finalBody }[step.id](d, byId);
+    const body = { brief: briefBody, script_signoff: scriptBody, visuals_signoff: visualsBody, final_signoff: (detail, steps) => finalBody(detail, steps, { atGate: true }) }[step.id](d, byId);
     return h(
       "section",
       { class: "pane signoff", "aria-labelledby": "stage-title" },
@@ -809,7 +899,9 @@ export function episodeView(main, id, app) {
     return block(
       `THE ${step.def.profile.toUpperCase()}'S REPORT`,
       report.summary ? h("p", null, report.summary) : null,
-      files.length ? h("p", { class: "mono small muted wrap" }, "Files: ", files.join("  ·  ")) : null,
+      files.length
+        ? h("p", { class: "small wrap" }, h("span", { class: "muted" }, "Files: "), files.flatMap((file) => [h("a", { class: "mono", href: fileUrl(file), onclick: (event) => { event.preventDefault(); openArtifact({ path: file, kind: "file", title: file.split("/").pop() }); } }, file), "  "]))
+        : null,
       list(report.notes),
       list(report.open_questions),
     );
@@ -840,8 +932,8 @@ export function episodeView(main, id, app) {
         h(
           "ol",
           { class: "chapters" },
-          ...(spec.chapters ?? []).map((c, i) =>
-            h("li", { class: "chapter" }, h("span", { class: "chapter__n" }, pad(i + 1)), h("span", { class: "chapter__name" }, c.chapter), h("span", null, h("div", null, c.purpose), c.artifacts?.length ? h("div", { class: "chapter__art" }, "On screen: ", c.artifacts.join(" · ")) : null)),
+          ...(spec.chapters ?? []).map((c) =>
+            h("li", { class: "chapter" }, h("span", { class: "chapter__name" }, c.chapter), h("span", null, h("div", null, c.purpose), c.artifacts?.length ? h("div", { class: "chapter__art" }, "On screen: ", c.artifacts.join(" · ")) : null)),
           ),
         ),
       ),
@@ -1000,7 +1092,7 @@ export function episodeView(main, id, app) {
   const checksTable = (verification) => {
     const checks = Array.isArray(verification.checks) ? verification.checks : [];
     const loud = verification.loudness ?? {};
-    const windows = checks.filter((c) => /caption window/i.test(c.name)).length;
+
     return block(
       "MEASURED ON THE ENCODED FILE",
       checks.length
@@ -1024,32 +1116,57 @@ export function episodeView(main, id, app) {
           )
         : null,
       loud.integrated_lufs != null || loud.true_peak_dbfs != null
-        ? h("p", { class: "small muted" }, [`integrated ${loud.integrated_lufs} LUFS`, loud.true_peak_dbfs != null ? `true peak ${loud.true_peak_dbfs} dBFS` : "", loud.lra_lu != null ? `range ${loud.lra_lu} LU` : ""].filter(Boolean).join(" · "), windows ? ` · caption windows checked: ${windows}` : "")
+        ? h("p", { class: "small muted" }, [`integrated ${loud.integrated_lufs} LUFS`, loud.true_peak_dbfs != null ? `true peak ${loud.true_peak_dbfs} dBFS` : "", loud.lra_lu != null ? `range ${loud.lra_lu} LU` : ""].filter(Boolean).join(" · "))
         : null,
     );
   };
 
-  const finalBody = (d, byId) => {
+  const finalBody = (d, byId, { atGate = false, frozen = false } = {}) => {
     const render = byId.render.output ?? {};
     const report = byId.package.output.report ?? {};
     const cues = Number(render.cues ?? 0);
     const tts = Number(render.tts_cues ?? 0);
     const human = Number(render.human_cues ?? 0);
+    // A master rendered again outlives the package written for the one before it.
+    const stalePackage = atGate && !frozen && render.video && byId.package.ended_at && byId.render.ended_at > byId.package.ended_at;
     return h(
       "div",
       { class: "stack" },
       render.video
         ? tts > 0
-          ? h(
-              "div",
-              { class: "banner" },
-              icon("alert"),
-              h("div", { class: "spacer" }, h("strong", null, `Draft voice: ${tts} of ${cues} cues are synthetic.`), h("p", { class: "small" }, "The channel publishes with your voiceover. Record the cues into the episode's voice folder (see VOICEOVER on the right), then render the master again.")),
-              h("button", { class: "btn btn--small btn--danger", onclick: () => void rerun(["voice_draft", "render"], RE_RENDER) }, "Render again with my recordings"),
-            )
+          ? frozen
+            ? h("p", { class: "small muted" }, `Narration as uploaded: ${human === 1 ? "1 cue is" : `${human} cues are`} your own recording${human === 1 ? "" : "s"}; ${tts === 1 ? "1 cue is" : `${tts} cues are`} draft TTS.`)
+            : h(
+                "div",
+                { class: "banner" },
+                icon("alert"),
+                h("div", { class: "spacer" }, h("strong", null, `Draft voice: ${tts} of ${cues} cues are synthetic.`), h("p", { class: "small" }, "The channel publishes with your voiceover. Record the cues into the episode's voice folder (see VOICEOVER on the right), then render the master again.")),
+                atGate ? h("button", { class: "btn btn--small btn--danger", onclick: () => void rerun(["voice_draft", "render"], RE_RENDER) }, "Render again with my recordings") : null,
+              )
           : h("p", { class: "small muted" }, `Voiceover: all ${human} cues are your own recordings.`)
         : null,
       render.video ? player(render) : null,
+      stalePackage
+        ? h(
+            "div",
+            { class: "banner banner--info" },
+            icon("alert"),
+            h("p", { class: "spacer" }, h("strong", null, "The package is older than this master."), " The film was rendered again after the critic wrote it, so its chapter times may be off."),
+            h(
+              "button",
+              {
+                class: "btn btn--small",
+                onclick: () =>
+                  void send(
+                    "request-changes",
+                    { target: "package", note: "The master was rendered again with a new narration build. Take the chapter times from the current timeline.json, check the description against the film as it is now, and re-audit the extracted frames." },
+                    "The critic is updating the package.",
+                  ),
+              },
+              "Have the critic update it",
+            ),
+          )
+        : null,
       checksTable(render.verification ?? {}),
       render.sheet || render.closing_frame
         ? block(
@@ -1081,7 +1198,7 @@ export function episodeView(main, id, app) {
       "section",
       { class: "pane signoff", "aria-labelledby": "stage-title" },
       h("div", { class: "signoff__head" }, h("div", { class: "spacer" }, h("div", { class: "eyebrow" }, "MASTER SIGNED OFF"), h("h2", titleAttrs, published ? "Uploaded to YouTube" : "Ready for YouTube Studio"), h("p", { class: "muted" }, published ? "This episode is on the channel. Its master, captions and package stay here for the record." : "Upload the film, the captions and the description by hand in YouTube Studio, then mark the episode as uploaded.")), chip(published ? "published" : "approved")),
-      h("div", { class: "signoff__body" }, finalBody(d, byId), block("TO UPLOAD", h("div", { class: "artifacts" }, upload(render.video, "Film"), upload(render.srt, "Captions"), upload(pkg.file, "Package")))),
+      h("div", { class: "signoff__body" }, finalBody(d, byId, { frozen: published }), block("TO UPLOAD", h("div", { class: "artifacts" }, upload(render.video, "Film"), upload(render.srt, "Captions"), upload(pkg.file, "Package")))),
       h(
         "div",
         { class: "signoff__actions" },
@@ -1166,11 +1283,18 @@ export function episodeView(main, id, app) {
     const artifacts = d.artifacts;
     const video = artifacts.find((a) => a.kind === "video");
     const images = artifacts.filter((a) => a.kind === "image");
+    const poster = artifacts.find((a) => a.kind === "image" && a.path.includes("title-frame"));
+    const captions = artifacts.find((a) => a.kind === "captions" && a.path.startsWith("out/"));
     return h(
       "section",
       { class: "pane signoff", "aria-labelledby": "stage-title" },
       h("div", { class: "signoff__head" }, h("div", { class: "spacer" }, h("div", { class: "eyebrow" }, "PRODUCED BEFORE PATCHBAY"), h("h2", titleAttrs, d.episode.title), h("p", { class: "muted" }, "This episode was made before Patchbay existed, so it has no step history. Its files are listed on the right.")), chip("imported")),
-      h("div", { class: "signoff__body stack" }, video ? player({ video: video.path, duration: d.episode.duration, title_frame: artifacts.find((a) => a.path === `${video.path.replace(/\.mp4$/, "")}-title-frame.png`)?.path }) : null, images.length ? h("div", { class: "shots" }, ...images.map((a) => frameButton(a.path, a.path, a.path))) : null),
+      h(
+        "div",
+        { class: "signoff__body stack" },
+        video ? player({ video: video.path, duration: d.episode.duration, title_frame: poster?.path, srt: captions?.path }) : null,
+        images.length ? h("div", { class: "shots" }, ...images.map((a) => frameButton(a.path, a.title, a.path))) : null,
+      ),
     );
   };
 
@@ -1180,7 +1304,7 @@ export function episodeView(main, id, app) {
 
   const stepsTable = (d) => {
     const rows = d.steps.filter((s) => !["pending", "skipped"].includes(s.status));
-    if (!rows.length) return h("span");
+    if (!rows.length) return null;
     const perStep = {};
     for (const run of d.runs) perStep[run.step_id] = (perStep[run.step_id] ?? 0) + Number(run.tokens_in ?? 0) + Number(run.tokens_out ?? 0);
     return h(
@@ -1197,7 +1321,7 @@ export function episodeView(main, id, app) {
 
   const voicePanel = (d, byId) => {
     const v = d.voice;
-    if (!v) return h("span");
+    if (!v) return null;
     const ep = d.episode;
     const built = byId.voice_draft.status === "done" ? byId.voice_draft.output ?? {} : null;
     const pct = v.cues ? Math.round((100 * v.human_cues) / v.cues) : 0;
@@ -1233,31 +1357,35 @@ export function episodeView(main, id, app) {
   };
 
   const filesPanel = (d) => {
-    if (!d.artifacts.length) return h("span");
+    if (!d.artifacts.length) return null;
     const order = Object.fromEntries(d.steps.map((s, i) => [s.id, i]));
     const artifacts = [...d.artifacts].sort((a, b) => (order[a.step_id] ?? 99) - (order[b.step_id] ?? 99) || a.path.localeCompare(b.path));
     return h("section", { class: "pane", "aria-label": "Files" }, paneHead("FILES", h("span", { class: "muted small" }, artifacts.length)), h("div", { class: "pane__body artifacts" }, ...artifacts.map(artifactLink)));
   };
 
-  const logPanel = (d, byId) =>
-    h(
+  const logPanel = (d, byId) => {
+    // The critic's automatic fix rounds are decisions too; their notes are what was sent back.
+    const rows = [
+      ...d.events.map((e) => ({ ts: e.ts, who: e.actor, text: e.message, note: null })),
+      ...d.decisions
+        .filter((x) => x.action === "auto_fix")
+        .map((x) => ({ ts: x.ts, who: "critic", text: `Sent back to ${byId[x.target]?.def.title ?? x.target}`, note: x.note })),
+    ]
+      .sort((x, y) => y.ts - x.ts)
+      .slice(0, 40);
+    return h(
       "section",
       { class: "pane", "aria-label": "Record" },
       paneHead("RECORD"),
-      h(
-        "ol",
-        { class: "decisions" },
-        ...[
-          ...d.events.map((e) => ({ ts: e.ts, who: e.actor, text: e.message, note: null })),
-          ...d.decisions
-            .filter((x) => x.action === "auto_fix")
-            .map((x) => ({ ts: x.ts, who: "critic", text: `Sent back to ${byId[x.target]?.def.title ?? x.target}`, note: x.note })),
-        ]
-          .sort((a, b) => b.ts - a.ts)
-          .slice(0, 40)
-          .map((row) => h("li", null, h("div", { class: "what" }, clock(row.ts), "  ", row.who), h("div", { class: "note" }, row.text), row.note ? h("pre", { class: "pre small muted wrap" }, row.note) : null)),
-      ),
+      rows.length
+        ? h(
+            "ol",
+            { class: "decisions" },
+            ...rows.map((row) => h("li", null, h("div", { class: "what" }, clock(row.ts), "  ", row.who), h("div", { class: "note" }, row.text), row.note ? h("pre", { class: "pre small muted wrap" }, row.note) : null)),
+          )
+        : h("p", { class: "pane__body small muted" }, "Nothing recorded yet. Every sign-off, note and fix round appears here."),
     );
+  };
 
   const stopClock = setIntervalTick(() => ticks.forEach((fn) => fn()), 1000);
   void load();

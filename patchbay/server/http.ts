@@ -168,13 +168,19 @@ export function createApp(cfg: Config, engine: Engine, hub: Hub): http.Server {
       return true;
     }
 
-    if (head === "episodes" && method === "POST") {
+    if (head === "episodes" && parts.length === 1 && method === "POST") {
       const body = await readJsonBody(req);
       const episode = engine.createEpisode({ seed: string(body, "seed"), brief: string(body, "brief"), title: string(body, "title") });
       return sendJson(res, 201, engine.episodeDetail(episode.id));
     }
 
     if (head === "episodes" && ep && parts.length === 2 && method === "GET") return sendJson(res, 200, engine.episodeDetail(ep));
+
+    if (head === "episodes" && ep && third === "brief" && method === "PUT") {
+      const body = await readJsonBody(req);
+      engine.updateBrief(ep, body);
+      return sendJson(res, 200, engine.episodeDetail(ep));
+    }
 
     if (head === "episodes" && ep && third === "trace" && method === "GET") {
       const runId = Number(parts[3]);
@@ -191,7 +197,7 @@ export function createApp(cfg: Config, engine: Engine, hub: Hub): http.Server {
           engine.approve(ep, string(body, "note"));
           return detail();
         case "request-changes":
-          engine.requestChanges(ep, String(body.target ?? ""), string(body, "note") ?? "");
+          engine.requestChanges(ep, String(body.target ?? ""), body.note);
           return detail();
         case "retry":
           engine.retry(ep, string(body, "note"));

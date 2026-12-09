@@ -40,6 +40,19 @@ export const fileUrl = (path) => `/api/files?path=${encodeURIComponent(path)}`;
 /** Live updates. Named events: `event` (activity), `change` (state moved), `trace` (a run's stream). */
 export function subscribe(handlers, { episode } = {}) {
   const source = new EventSource(`/api/events${episode ? `?episode=${encodeURIComponent(episode)}` : ""}`);
-  for (const [name, handler] of Object.entries(handlers)) source.addEventListener(name, (message) => handler(JSON.parse(message.data)));
+  for (const [name, handler] of Object.entries(handlers)) {
+    source.addEventListener(name, (message) => {
+      // A connection that drops while the server restarts can hand over an empty or cut frame. The stream
+      // reconnects and the page refreshes its state, so there is nothing to pass on.
+      if (!message.data) return;
+      let payload;
+      try {
+        payload = JSON.parse(message.data);
+      } catch {
+        return;
+      }
+      handler(payload);
+    });
+  }
   return source;
 }

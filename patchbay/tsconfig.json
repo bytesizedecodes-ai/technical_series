@@ -2,6 +2,8 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true,
+    // A test may import a browser module (web/api.js); its types are read from the source.
+    "allowJs": true,
     "noUnusedLocals": false,
     "rootDir": "..",
     "types": ["node"]

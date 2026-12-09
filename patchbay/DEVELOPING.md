@@ -120,7 +120,7 @@ folder laid over them. That file is written the first time a setting is saved, s
 ## How to verify
 
 ```
-cd patchbay && npm test            # 50 tests: engine, every route, prompts, stream, scope guard, verification
+cd patchbay && npm test            # 51 tests: engine, every route, prompts, stream, live updates, scope guard, verification
 cd patchbay && npm run typecheck
 cd patchbay && npm run rehearse    # http://127.0.0.1:4180 — the real app, scripted agents, a scratch copy
 ```

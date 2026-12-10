@@ -1,7 +1,8 @@
 // The rack: one unit per Hermes profile, with a pre-flight check of everything the pipeline needs.
 import { api } from "../api.js";
 import { elapsed, h, icon, setIntervalTick, timeAgo } from "../dom.js";
-import { chip, errorState, loadingState, STEP_TITLES, tokenNote } from "../ui.js";
+import { Button, Card, CardAction, CardHeader, CardTitle } from "../components.js";
+import { badge, errorState, loadingState, STEP_TITLES, tokenNote } from "../ui.js";
 
 const now = () => Math.floor(Date.now() / 1000);
 
@@ -32,19 +33,21 @@ function unitRow(unit, index, gateways, tick) {
 }
 
 /** A rack rail with one screw per unit. */
-const rail = (units) => h("div", { class: "rail", "aria-hidden": "true" }, ...Array.from({ length: units }, () => h("i")));
+const rail = (units, right = false) => h("div", { class: `rail${right ? " rail--right" : ""}`, "aria-hidden": "true" }, ...Array.from({ length: units }, () => h("i")));
 
 export function rackView(main, app) {
   const gateways = h("span");
-  const env = h("ul", { class: "env" });
-  const rackBody = h("div", { class: "rack" });
+  const envBox = h("div");
+  const rackBody = h("section", { class: "rack", "aria-label": "Agents" });
   const ticks = [];
   const tick = (fn) => ticks.push(fn);
 
   const drawEnv = (result) => {
-    env.replaceChildren(
-      ...result.checks.map((check) =>
-        h("li", { class: check.status }, icon(check.status === "ok" ? "check" : check.status === "warn" ? "alert" : "x"), h("span", null, check.name), h("span", { class: "detail" }, check.detail)),
+    envBox.replaceChildren(
+      h(
+        "ul",
+        { class: "env" },
+        ...result.checks.map((check) => h("li", { class: check.status }, icon(check.status === "ok" ? "check" : check.status === "warn" ? "alert" : "x"), h("span", null, check.name), h("span", { class: "detail" }, check.detail))),
       ),
     );
   };
@@ -55,12 +58,12 @@ export function rackView(main, app) {
       ticks.length = 0;
       rackBody.replaceChildren(
         rail(rack.units.length),
-        h("ol", { class: "units" }, ...rack.units.map((unit, index) => unitRow(unit, index, rack.gateways, tick))),
-        h("div", { class: "rail rail--right", "aria-hidden": "true" }, ...Array.from({ length: rack.units.length }, () => h("i"))),
+        h("div", { class: "rack__body" }, CardHeader({ flush: true }, CardTitle({}, "Units"), CardAction({}, gateways)), h("ol", { class: "units" }, ...rack.units.map((unit, index) => unitRow(unit, index, rack.gateways, tick)))),
+        rail(rack.units.length, true),
       );
       const team = Array.isArray(rack.gateways) ? rack.gateways.filter((gateway) => rack.units.some((unit) => unit.profile === gateway.profile)) : [];
       const down = team.filter((gateway) => !gateway.running).length;
-      gateways.replaceChildren(chip(down ? "failed" : "done", team.length ? (down ? `${down} gateway${down === 1 ? "" : "s"} down` : "all gateways up") : "gateways unreachable"));
+      gateways.replaceChildren(badge(down ? "failed" : "done", team.length ? (down ? `${down} gateway${down === 1 ? "" : "s"} down` : "all gateways up") : "gateways unreachable"));
     } catch (error) {
       rackBody.replaceChildren(h("div", { class: "rack__state" }, errorState(error.message, load)));
       gateways.replaceChildren();
@@ -70,17 +73,17 @@ export function rackView(main, app) {
     try {
       drawEnv(await api.get("/api/environment"));
     } catch (error) {
-      env.replaceChildren(h("li", { class: "fail" }, icon("x"), h("span", null, "Pre-flight"), h("span", { class: "detail" }, error.message)));
+      envBox.replaceChildren(h("ul", { class: "env" }, h("li", { class: "fail" }, icon("x"), h("span", null, "Pre-flight"), h("span", { class: "detail" }, error.message))));
     }
   };
 
-  env.append(loadingState("Running the pre-flight checks…"));
+  envBox.append(loadingState("Running the pre-flight checks…"));
+  rackBody.append(h("div", { class: "rack__state" }, loadingState("Reading the rack…")));
   main.append(
-    h("div", { class: "page-head" }, h("div", null, h("div", { class: "eyebrow" }, "Hermes profiles"), h("h1", null, "Rack"))),
+    h("div", { class: "page-head" }, h("h1", null, "Rack")),
     h("div", { class: "stack" },
-      h("section", { class: "pane", "aria-label": "Agents" }, h("div", { class: "pane__head" }, h("h2", null, "UNITS"), h("span", { class: "spacer" }), gateways), h("div", { class: "pane__body" }, rackBody)),
-      h("section", { class: "pane", "aria-label": "Pre-flight" }, h("div", { class: "pane__head" }, h("h2", { class: "spacer", style: { flex: 1 } }, "PRE-FLIGHT"), h("button", { class: "btn btn--small", onclick: () => void loadEnv() }, icon("refresh"), "Check again")), env),
-    ),
+      rackBody,
+      Card({ as: "section", flush: true, "aria-label": "Pre-flight" }, CardHeader({ flush: true }, CardTitle({}, "Pre-flight"), CardAction({}, Button({ variant: "outline", size: "sm", onclick: () => void loadEnv() }, icon("refresh"), "Check again"))), envBox)),
   );
   const stop = setIntervalTick(() => ticks.forEach((fn) => fn()), 1000);
   void load();

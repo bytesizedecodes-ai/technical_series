@@ -1,0 +1,472 @@
+/*
+   Patchbay — stylesheet source. Built to web/app.css by `npm run build:css` (Tailwind CSS 4).
+
+   The component layer is shadcn/ui (new-york-v4): its base import, its token names and its component
+   classes live in web/components.js, exactly as the registry publishes them. The token VALUES are the
+   channel's DevTools / protocol-inspector palette (src/theme.ts): cool neutral canvas, white panes,
+   hairline borders, IBM Plex, and two signal colours — cobalt for the active path, crimson for what
+   needs Suren or failed. Everything below the base layer is Patchbay's own: the pieces shadcn has no
+   counterpart for (the stage tracker, the rack, the run log), written on the same tokens.
+*/
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@source "./components.js";
+@source "./ui.js";
+@source "./app.js";
+@source "./views";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ── Tokens ────────────────────────────────────────────────────────────────────
+   shadcn's semantic roles, valued from src/theme.ts. `--accent` is shadcn's neutral hover tint;
+   Patchbay's cobalt is `--ring` for focus and `--signal` everywhere else. */
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #0f172a;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f7fa;
+  --secondary-foreground: #0f172a;
+  --muted: #f5f7fa;
+  /* slate-500 is 4.1:1 on the canvas; this neighbouring step passes 4.5:1 on canvas, white and muted alike. */
+  --muted-foreground: #5b6b82;
+  --accent: #f5f7fa;
+  --accent-foreground: #0f172a;
+  --destructive: #c81e1e;
+  --border: #cbd5e1;
+  --input: #cbd5e1;
+  --ring: #1d4ed8;
+  --radius: 0.5rem;
+
+  /* Patchbay's own. */
+  --canvas: #eceff3;
+  --body: #334155;
+  --code: #f8fafc;
+  --divider: #e2e8f0;
+  --signal: #1d4ed8;
+  --signal-ink: #1e3a8a;
+  --signal-tint: #dbeafe;
+  --signal-soft: #eff6ff;
+  --danger-soft: #fef2f2;
+  --danger-tint: #fee2e2;
+  --danger-ink: #991b1b;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-canvas: var(--canvas);
+  --color-body: var(--body);
+  --color-code: var(--code);
+  --color-divider: var(--divider);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-signal-tint: var(--signal-tint);
+  --color-signal-soft: var(--signal-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-tint: var(--danger-tint);
+  --color-danger-ink: var(--danger-ink);
+  --font-sans: "IBM Plex Sans", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────────── */
+
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url("/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 700; font-style: normal; font-display: swap; src: url("/fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html, body { margin: 0; }
+  body {
+    @apply bg-canvas text-foreground font-sans;
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--ring);
+  }
+  a { color: inherit; }
+  h1, h2, h3, p { margin: 0; }
+  img, video { max-width: 100%; display: block; }
+  ::selection { background: var(--signal-tint); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  /* The parts the browser draws: thin, palette-coloured scrollbars wherever a box scrolls. */
+  * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+}
+
+@layer components {
+  /* ── Dialog (native <dialog> with shadcn's DialogContent) ─────────────────── */
+  dialog {
+    @apply m-auto grid gap-4 rounded-lg border bg-background p-6 text-foreground shadow-lg duration-200 animate-in fade-in-0 zoom-in-95;
+    width: 100%;
+    max-width: calc(100% - 2rem);
+  }
+  @media (min-width: 640px) { dialog { max-width: 32rem; } }
+  dialog::backdrop { background: rgb(0 0 0 / 0.5); animation: backdrop-in 150ms var(--ease); }
+  @keyframes backdrop-in { from { opacity: 0; } }
+
+  /* ── Checkbox and Switch on native inputs (shadcn's look) ─────────────────── */
+  .checkbox {
+    @apply appearance-none grid shrink-0 place-content-center rounded-[4px] border border-input bg-card shadow-xs transition-shadow outline-none;
+    @apply checked:border-primary checked:bg-primary checked:text-primary-foreground;
+    @apply focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50;
+    @apply disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20;
+    width: 1rem;
+    height: 1rem;
+    &::before { content: ""; width: 0.875rem; height: 0.875rem; transform: scale(0); transition: transform 100ms; background-color: currentColor;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); }
+    &:checked::before { transform: scale(1); }
+  }
+  .switch {
+    @apply inline-flex shrink-0 items-center rounded-full border border-transparent shadow-xs transition-all cursor-pointer bg-input;
+    width: 2rem;
+    height: 1.15rem;
+  }
+  .peer:checked ~ .switch { @apply bg-primary; }
+  .peer:focus-visible ~ .switch { @apply border-ring ring-[3px] ring-ring/50; }
+  .switch__thumb { @apply pointer-events-none block size-4 rounded-full bg-background transition-transform; translate: 0 0; }
+  .peer:checked ~ .switch .switch__thumb { translate: calc(100% - 2px) 0; }
+  .select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6b82' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+  }
+
+  /* ── Top bar ──────────────────────────────────────────────────────────────── */
+  .topbar { @apply sticky top-0 z-20 grid grid-cols-[auto_1fr_auto] items-center gap-6 border-b bg-card px-6; height: 52px; }
+  .wordmark { @apply flex items-center gap-2.5 no-underline; }
+  .wordmark__mark { @apply size-6 shrink-0; }
+  .wordmark__name { @apply font-mono text-[15px] font-medium tracking-[0.08em]; }
+  .wordmark__sub { @apply pl-2.5 font-mono text-[11px] tracking-[0.06em] text-muted-foreground border-l border-divider; }
+  .topbar__status { @apply flex items-center gap-3 font-mono text-xs text-muted-foreground; }
+  .live { @apply inline-flex items-center gap-1.5; }
+  .live__dot { @apply size-2 rounded-full bg-signal; }
+  .live--off .live__dot { @apply bg-destructive; }
+
+  .main { @apply mx-auto px-6 pt-6 pb-16; max-width: 1480px; }
+  .main:focus, .main:focus-visible, [tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
+  .skip-link { @apply absolute left-[-999px] top-2 z-100 rounded-md bg-primary px-3 py-2 text-primary-foreground; }
+  .skip-link:focus { left: 8px; }
+  .noscript { @apply p-6; }
+
+  /* ── Type and layout helpers ──────────────────────────────────────────────── */
+  h1 { @apply text-2xl font-semibold tracking-tight leading-tight; }
+  h2 { @apply text-base font-semibold leading-snug; }
+  h3 { @apply text-sm font-semibold leading-normal; }
+  .lead { @apply text-body max-w-[68ch]; }
+  .muted { @apply text-muted-foreground; }
+  .small { @apply text-[13px]; }
+  .nowrap { @apply whitespace-nowrap; }
+  .pre { @apply whitespace-pre overflow-x-auto; }
+  .wrap { @apply whitespace-pre-wrap [overflow-wrap:anywhere]; }
+  .mono { @apply font-mono [font-variant-liga:none]; }
+
+  .page-head { @apply mb-4 flex flex-wrap items-end justify-between gap-4; }
+  .page-head h1 { @apply mt-1; }
+  .count { @apply ml-2 text-base font-normal text-muted-foreground; }
+  .split { @apply grid grid-cols-[minmax(0,1fr)_400px] gap-5 items-start; }
+  .stack { @apply grid grid-cols-[minmax(0,1fr)] gap-4; }
+  .row { @apply flex flex-wrap items-center gap-3; }
+  .spacer { @apply flex-1; }
+  .grid-2 { @apply grid grid-cols-2 gap-3; }
+  /* A block is a titled group inside a card: its label is the heading of the group. */
+  .block { @apply grid gap-2 min-w-0; }
+  .block__title { @apply pb-1.5 border-b border-divider font-mono text-xs font-medium uppercase tracking-[0.06em] text-muted-foreground; }
+  .plain { @apply grid gap-1; }
+  .plain li { @apply flex items-start gap-2; }
+  .plain svg { @apply mt-[3px] shrink-0 text-muted-foreground; width: 1rem; height: 1rem; }
+
+  /* ── Tracker: the signal path through the episode ─────────────────────────── */
+  .tracker { @apply grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .stage { @apply relative min-w-0 border-l border-divider py-3 pr-3.5; padding-left: 26px; }
+  .stage:first-child { @apply border-l-0; }
+  .stage__label { @apply flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground; }
+  .stage__note { @apply mt-0.5 truncate text-xs text-muted-foreground; }
+  .stage::before { content: ""; @apply absolute top-[18px] size-2 rounded-full bg-canvas; left: 10px; border: 1.5px solid var(--border); }
+  .stage--done::before { @apply bg-primary; border-color: var(--primary); }
+  .stage--running::before { @apply bg-signal; border-color: var(--signal); }
+  .stage--waiting::before { @apply bg-destructive; border-color: var(--destructive); box-shadow: 0 0 0 3px var(--danger-tint); }
+  .stage--failed::before { @apply bg-destructive; border-color: var(--destructive); }
+  .stage--running .stage__label { @apply text-signal; }
+  .stage--current { @apply bg-code; }
+  .stage--failed .stage__label { @apply text-danger-ink; }
+  .tracker--compact .stage { @apply py-2 pr-2.5; padding-left: 22px; }
+  .tracker--compact .stage::before { top: 13px; left: 8px; }
+  .tracker--imported { grid-template-columns: minmax(0, 1fr); }
+  .tracker--imported .stage__note { @apply whitespace-normal; }
+
+  @keyframes trace-pulse { from { opacity: 1; } to { opacity: 0.35; } }
+  .running-dot { @apply inline-block size-2 rounded-full bg-signal; animation: trace-pulse 1.2s var(--ease) infinite alternate; }
+
+  /* ── Episode list ─────────────────────────────────────────────────────────── */
+  .episode-list { @apply grid gap-2.5; }
+  .episode-row { @apply grid grid-cols-[minmax(280px,1.3fr)_minmax(0,2fr)_auto] items-center gap-5 rounded-xl border bg-card p-4 text-card-foreground no-underline shadow-sm transition-colors hover:bg-muted/50; }
+  .episode-row--waiting { @apply border-destructive bg-destructive/5 hover:bg-destructive/10; }
+  .episode-row__id { @apply font-mono text-[13px] text-muted-foreground; }
+  .episode-row__title { @apply mt-0.5 font-semibold; }
+  .episode-row__thesis { @apply mt-0.5 truncate text-[13px] text-muted-foreground; }
+  .episode-row__meta { @apply grid gap-2 justify-items-end font-mono text-xs text-muted-foreground; }
+
+  /* ── Sign-off and the record ──────────────────────────────────────────────── */
+  .card--destructive > [data-slot="card-header"] { @apply bg-destructive/5 text-destructive border-b border-destructive/20 pt-5 pb-4; }
+  .card--signoff > [data-slot="card-footer"] { @apply border-t border-divider; }
+
+  .checklist { @apply grid gap-2; }
+  .checklist li { @apply grid grid-cols-[18px_minmax(0,1fr)] gap-2 items-start text-sm; }
+  .checklist .checkbox { @apply mt-[3px]; }
+  .sheet { @apply grid grid-cols-[150px_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm; }
+  .sheet dt { @apply font-mono text-[13px] text-muted-foreground; }
+  .sheet dd { @apply m-0; }
+  .kv { @apply grid grid-cols-[160px_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm; }
+  .kv dt { @apply text-muted-foreground; }
+  .kv dd { @apply m-0 min-w-0 [overflow-wrap:anywhere]; }
+  .chapters { @apply grid border-t border-divider; }
+  .chapter { @apply grid grid-cols-[260px_minmax(0,1fr)] gap-4 py-2.5 border-b border-divider text-sm last:border-b-0; }
+  .chapter__name { @apply font-mono text-[13px] leading-normal font-medium; }
+  .chapter__art { @apply text-[13px] text-muted-foreground; }
+  .form { @apply grid gap-4; }
+  .edit-rows { @apply grid gap-2; }
+  .edit-row { @apply grid grid-cols-[150px_minmax(0,1.3fr)_minmax(0,1.5fr)_32px] gap-2 items-center; }
+
+  /* ── Tables ───────────────────────────────────────────────────────────────── */
+  .table--script td.cue { @apply font-mono text-[13px] text-muted-foreground; }
+  .table--script tr.scene-row td { @apply bg-code font-mono text-xs font-medium tracking-[0.04em] text-body py-1.5 px-3; }
+  .table--checks td { @apply py-[7px] px-3; }
+  .table--checks td:nth-child(3), .table--checks td:nth-child(4) { @apply font-mono text-[13px]; }
+  .table--checks td:nth-child(4) { @apply text-muted-foreground; }
+  .table--checks .glyph { @apply size-[18px] p-0; }
+  .table--checks .pass { @apply text-foreground; }
+  .table--checks .fail { @apply text-destructive; }
+  .table--checks tr.fail td { @apply bg-destructive/5; }
+  .table--steps td { @apply py-1.5 pr-2 pl-4; }
+  .table--steps td:first-child { @apply w-full whitespace-normal; }
+  .table-wrap { @apply overflow-x-auto rounded-lg border; }
+
+  /* ── Findings ─────────────────────────────────────────────────────────────── */
+  .findings { @apply grid; }
+  .finding { @apply grid grid-cols-[64px_minmax(0,1fr)] gap-3 py-2.5 text-sm border-b border-divider last:border-b-0; }
+  .finding--blocker, .finding--major { @apply bg-destructive/5; }
+  .sev { @apply font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-muted-foreground leading-[1.8]; }
+  .finding--blocker .sev, .finding--major .sev { @apply text-destructive; }
+  .finding__where { @apply font-mono text-[13px] text-muted-foreground; }
+  .finding__fix { @apply text-body mt-0.5; }
+  .finding__fix b { @apply font-medium text-muted-foreground; }
+  .review__lead { @apply grid grid-cols-[auto_minmax(0,1fr)] gap-3 items-start; }
+
+  /* ── Artifacts: frames, the player, files ─────────────────────────────────── */
+  /* Frames come one after another, each as wide as the column: Suren reads and approves every one. */
+  .shots { @apply grid gap-4; }
+  .sheet-shot { @apply grid m-0 overflow-hidden rounded-lg border bg-card; }
+  /* The box is reserved before a lazy image arrives (every frame is 16:9), so the page never shifts under the reader. */
+  .sheet-shot img { @apply w-full cursor-zoom-in bg-primary object-contain; aspect-ratio: 16 / 9; }
+  .sheet-shot figcaption { @apply flex flex-wrap items-center justify-between gap-2 px-3 py-2 font-mono text-[13px] text-muted-foreground bg-card border-t border-divider; }
+  .player video { @apply w-full bg-primary rounded-t-lg; }
+  .player__bar { @apply flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 font-mono text-[13px]; }
+  /* A truncating flex child needs min-width 0, or it takes its whole text width and pushes the card past its column. */
+  /* Cards sit inside slot() wrappers, so these descend rather than count levels. */
+  .episode-grid [data-slot="card"] > * { @apply min-w-0; }
+  /* A grid's implicit column grows to the widest unbreakable text in any row; a 1fr track that may shrink keeps every list inside its card. */
+  .episode-grid [data-slot="card"] > :is(ul, ol) { @apply grid; grid-template-columns: minmax(0, 1fr); }
+  .file-list { @apply grid min-w-0; }
+  .file-row { @apply flex min-w-0 items-center gap-2.5 px-6 py-2 text-sm no-underline border-b border-divider last:border-b-0 transition-colors hover:bg-muted/50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground; }
+  .file-row__name { @apply min-w-0 truncate font-mono text-[13px]; }
+  .file-row__size { @apply ml-auto font-mono text-xs text-muted-foreground; }
+
+  .markdown { @apply text-sm leading-relaxed; }
+  .markdown h1 { @apply text-base my-1.5; }
+  .markdown h2 { @apply text-[15px] my-1.5; }
+  .markdown h3 { @apply text-sm my-1; }
+  .markdown p, .markdown ul, .markdown ol { @apply mb-2; }
+  .markdown ul { @apply list-disc pl-5; }
+  .markdown ol { @apply list-decimal pl-5; }
+  .markdown a { @apply text-signal underline-offset-4 hover:underline; }
+  .markdown code { @apply rounded-sm bg-code border border-divider px-1.5 py-0.5 font-mono text-[13px]; }
+  .markdown pre { @apply mb-2 overflow-x-auto rounded-md bg-code border border-divider p-2.5 font-mono text-[13px]; }
+  .markdown pre code { @apply border-0 bg-transparent p-0; }
+  .markdown table { @apply w-full mb-2 text-[13px] border-collapse; }
+  .markdown th, .markdown td { @apply border border-divider px-2 py-1.5 text-left align-top; }
+  .markdown th { @apply bg-muted font-mono text-xs font-medium text-muted-foreground; }
+  .doc { @apply max-h-[70vh] overflow-auto; }
+
+  /* ── Run log ──────────────────────────────────────────────────────────────── */
+  .trace { @apply flex flex-col; max-height: 720px; }
+  .trace__meta { @apply flex flex-wrap items-center gap-2.5 px-6 py-2 font-mono text-xs text-muted-foreground border-b border-divider; }
+  .trace__note { @apply block w-full text-center py-2 px-4 text-xs bg-code border-b border-divider; }
+  .trace__list { @apply overflow-y-auto py-2 text-[13px]; min-height: 200px; max-height: 560px; }
+  .ev { @apply grid grid-cols-[14px_minmax(0,1fr)] gap-2.5 px-6 py-[5px] items-start; }
+  .ev svg { @apply mt-[3px] text-muted-foreground; width: 14px; height: 14px; }
+  .ev--tool_use svg, .ev--log svg { @apply text-signal; }
+  .ev--tool_result svg { @apply text-foreground; }
+  .ev--tool_result.is-error svg { @apply text-destructive; }
+  .ev--text { @apply py-[9px]; }
+  .ev--text p { @apply text-body leading-[1.55] whitespace-pre-wrap [overflow-wrap:anywhere]; }
+  .ev--log { @apply py-[3px]; }
+  .ev--log .ev__detail { @apply text-body mt-0; }
+  .ev--fail .ev__detail { @apply text-destructive; }
+  .ev--cmd .ev__detail { @apply text-signal-ink; }
+  .ev__body { @apply min-w-0; }
+  .ev__what { @apply font-mono text-[13px] font-medium leading-normal; }
+  .ev__detail { @apply mt-0.5 font-mono text-xs leading-normal text-muted-foreground [word-break:break-word]; }
+  .ev details { @apply mt-0.5; }
+  .ev summary { @apply cursor-pointer text-xs text-muted-foreground; }
+  .ev pre { @apply mt-1 max-h-[320px] overflow-auto rounded bg-code border border-divider p-2.5 font-mono text-xs leading-normal whitespace-pre-wrap [word-break:break-word]; }
+  .ev--init .ev__what, .ev--log .ev__what { @apply font-normal text-muted-foreground; }
+  .idle-box { @apply grid justify-items-center gap-2 py-7 px-4 text-center text-[13px] text-muted-foreground; }
+  .running { @apply grid grid-cols-[40px_minmax(0,1fr)] gap-4 items-start; }
+  .running > svg { @apply text-signal; width: 40px; height: 40px; stroke-width: 1.2; }
+  .failbox { @apply max-h-[360px] rounded-lg bg-code border border-divider p-3.5 text-[13px]; }
+  .unit__err { @apply text-destructive; }
+
+  /* ── Pitches: a divided grid, not cards inside the card ───────────────────── */
+  .pitches { @apply grid gap-px bg-border border-t border-divider; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); }
+  .pitch { @apply flex flex-col gap-2.5 bg-card p-4 min-w-0 [overflow-wrap:anywhere]; }
+  .pitch h3 { @apply grid grid-cols-[22px_minmax(0,1fr)] gap-2 text-[15px] leading-snug font-semibold; }
+  .pitch__no { @apply font-mono text-xs leading-[1.6] text-signal-ink; }
+  .pitch p { @apply text-sm text-body; }
+  .pitch dl { @apply grid gap-0.5 text-[13px] leading-normal; }
+  .pitch dt { @apply font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-muted-foreground; }
+  .pitch dt:not(:first-child) { @apply mt-2; }
+  .pitch dd { @apply m-0; }
+  .pitch ul { @apply list-disc pl-[18px] text-body; }
+  .pitch ul li + li { @apply mt-1; }
+  .pitch ul.plain { @apply list-none pl-0; }
+  .pitch__more summary { @apply cursor-pointer text-xs text-signal-ink; }
+  .pitch__more[open] > :not(summary) { @apply mt-1.5; }
+  .pitch > [data-slot="button"] { @apply mt-auto self-start; }
+
+  /* ── Rack ─────────────────────────────────────────────────────────────────── */
+  .rack { @apply grid overflow-hidden rounded-xl border bg-muted shadow-sm; grid-template-columns: 28px minmax(0, 1fr) 28px; }
+  .rack__body { @apply grid min-w-0 bg-card; }
+  .rack__state { @apply col-[1/-1] grid place-items-center p-6 bg-card; }
+  .rail { @apply grid [align-content:space-around] [justify-items:center] bg-divider border-r border-border; }
+  .rail--right { @apply border-r-0 border-l border-border; }
+  .rail i { @apply size-3 rounded-full bg-card; box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.25); }
+  .units { @apply grid min-w-0; }
+  .unit { @apply grid grid-cols-[34px_360px_minmax(0,1fr)_auto] items-center gap-4 px-4 py-3.5 bg-card border-b border-divider last:border-b-0; }
+  .unit__n { @apply font-mono text-xs text-muted-foreground; }
+  .unit__name { @apply flex items-center gap-2.5 font-mono text-[15px] font-semibold leading-tight; }
+  .unit__role { @apply text-[13px] text-muted-foreground; }
+  .unit__side { @apply grid gap-1 justify-items-end font-mono text-xs text-muted-foreground; }
+  .unit--down .unit__name { @apply text-danger-ink; }
+  .unit__now { @apply font-mono text-[13px] text-body; }
+  .led { @apply size-2.5 shrink-0 rounded-full bg-border; }
+  .led--running { @apply bg-signal; animation: trace-pulse 1.2s var(--ease) infinite alternate; }
+  .led--failed { @apply bg-destructive; }
+  .env { @apply grid; }
+  .env li { @apply grid grid-cols-[20px_170px_minmax(0,1fr)] gap-2.5 py-2 border-b border-divider text-sm items-start last:border-b-0; }
+  .env svg { @apply mt-[3px]; width: 16px; height: 16px; }
+  .env .ok svg { @apply text-foreground; }
+  .env .warn svg { @apply text-signal; }
+  .env .fail svg { @apply text-destructive; }
+  .env .detail { @apply font-mono text-[13px] leading-normal text-muted-foreground [word-break:break-word]; }
+  .env .fail .detail { @apply text-destructive; }
+
+  /* ── Activity ─────────────────────────────────────────────────────────────── */
+  .feed { @apply grid; }
+  .event { @apply grid grid-cols-[76px_60px_100px_minmax(0,1fr)] gap-3.5 px-6 py-2 border-b border-divider text-sm items-baseline last:border-b-0; }
+  .event time { @apply font-mono text-xs text-muted-foreground; }
+  .event .who { @apply font-mono text-xs font-medium; }
+  .event .msg { @apply text-body; }
+  .event--needs_human .msg, .event--failed .msg { @apply font-medium text-destructive; }
+  .event--approved .who, .event--run_started .who { @apply text-signal; }
+  .decisions li { @apply px-6 py-2 border-b border-divider text-[13px] last:border-b-0; }
+  .decisions .what { @apply font-mono text-xs font-medium; }
+  .decisions .note { @apply mt-0.5 text-body whitespace-pre-wrap; }
+  .decisions .when { @apply font-mono text-xs text-muted-foreground; }
+
+  /* ── Intake: what happens next ────────────────────────────────────────────── */
+  .flow { @apply grid; }
+  .flow__item { @apply grid grid-cols-[28px_minmax(0,1fr)] gap-3 py-3 border-b border-divider first:pt-0 last:border-b-0 last:pb-0; }
+  .flow__n { @apply font-mono text-[13px] leading-normal text-muted-foreground; }
+
+  /* ── Lightbox and toast ───────────────────────────────────────────────────── */
+  .lightbox { @apply fixed inset-0 z-40 grid place-items-center p-6; background: rgb(15 23 42 / 0.92); }
+  .lightbox img { @apply rounded-lg; max-width: 100%; max-height: calc(100vh - 96px); width: auto; height: auto; box-shadow: 0 0 0 1px var(--border); }
+  .lightbox figure { @apply m-0 grid gap-2 justify-items-center; }
+  .lightbox figcaption { @apply font-mono text-[13px] text-canvas; }
+  .lightbox > [data-slot="button"] { @apply absolute top-4 right-4 text-canvas hover:bg-white/10 hover:text-canvas; }
+  .toast-region { @apply fixed right-4 bottom-4 z-50 grid gap-2; width: 356px; max-width: calc(100vw - 2rem); }
+  .toast { @apply flex items-start gap-2.5 rounded-lg border bg-popover p-4 text-sm text-popover-foreground shadow-lg animate-in fade-in-0 slide-in-from-bottom-2; }
+  .toast > svg { @apply mt-0.5 shrink-0; width: 1rem; height: 1rem; }
+  .toast--error > svg { @apply text-destructive; }
+  .toast--info > svg { @apply text-signal; }
+  .toast--success > svg { @apply text-destructive; }
+
+  /* ── Settings ─────────────────────────────────────────────────────────────── */
+  .settings { @apply grid gap-5; max-width: 860px; }
+  .toolsets { @apply grid grid-cols-[150px_minmax(0,1fr)] gap-x-4 gap-y-2 items-center text-sm; }
+  .toolsets label { @apply font-mono text-[13px] font-medium; }
+  .switch-row { @apply flex items-start gap-3 text-sm; }
+  .switch-row .switch { @apply mt-px; }
+
+  /* ── Episode page ─────────────────────────────────────────────────────────── */
+  .episode-grid { @apply grid grid-cols-[minmax(0,1fr)_380px] gap-5 items-start; }
+  .episode-main > *, .episode-aside > * { @apply min-w-0; }
+  .episode-head { @apply grid gap-1.5 mb-4; }
+  .episode-head h1 { @apply text-[28px] max-w-[44ch]; }
+  .episode-meta { @apply flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground; }
+  .audit li svg { @apply mt-[3px] shrink-0 text-muted-foreground; width: 1rem; height: 1rem; }
+}
+
+@media (max-width: 1100px) {
+  .episode-grid, .split { @apply grid-cols-[minmax(0,1fr)]; }
+  .episode-row { @apply grid-cols-[minmax(0,1fr)_auto]; }
+  .episode-row .tracker { @apply col-[1/-1]; }
+  .unit { @apply grid-cols-[34px_minmax(0,1fr)_auto] gap-x-3 gap-y-2; }
+  .unit__now, .unit__role { @apply col-[2/-1]; }
+}
+@media (max-width: 960px) {
+  .topbar { @apply grid-cols-[1fr] px-3 py-2 gap-2 justify-items-center; height: auto; }
+  .topbar__status, .wordmark__sub { @apply hidden; }
+}
+@media (max-width: 760px) {
+  .main { @apply px-3 pt-4 pb-12; }
+  .tracker { @apply grid-cols-1; }
+  .stage { @apply border-l-0 border-t border-divider; }
+  .event { @apply grid-cols-[64px_auto_minmax(0,1fr)] gap-2.5; }
+  .event .who { @apply hidden; }
+  .chapter, .sheet dl, .kv, .review__lead, .grid-2 { @apply grid-cols-1; }
+  .trace__select { @apply max-w-full flex-[1_1_150px]; }
+  .edit-row { @apply grid-cols-[minmax(0,1fr)_32px]; }
+  .edit-row .input:not(:first-of-type) { @apply col-start-1; }
+  [data-slot="card-header"], [data-slot="card-content"], [data-slot="card-footer"] { @apply px-4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}

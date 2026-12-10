@@ -10,6 +10,7 @@ import type { Hub } from "./events.ts";
 import { ROLES } from "./pipeline.ts";
 
 const WEB_DIR = fileURLToPath(new URL("../web/", import.meta.url));
+const VENDOR_DIR = fileURLToPath(new URL("../node_modules/", import.meta.url));
 const MAX_BODY = 1024 * 1024;
 
 /** Repository folders the browser may be shown. Nothing else is reachable through /api/files. */
@@ -271,6 +272,12 @@ export function createApp(cfg: Config, engine: Engine, hub: Hub): http.Server {
       if (url.pathname.startsWith("/api/")) {
         if (await api(url, req, res)) return;
         throw new HttpError(404, "No such API route.");
+      }
+      // shadcn's `cn` is twMerge(clsx()): the browser imports it as a plain ES module, served from
+      // node_modules rather than copied into the tree.
+      if (url.pathname === "/vendor/tailwind-merge.js") {
+        serveFile(req, res, path.join(VENDOR_DIR, "tailwind-merge", "dist", "bundle-mjs.mjs"));
+        return;
       }
       if (url.pathname.startsWith("/fonts/")) {
         serveFile(req, res, path.join(cfg.root, "public", "fonts", path.basename(url.pathname)));

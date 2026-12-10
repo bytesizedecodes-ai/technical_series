@@ -9,8 +9,9 @@ cd patchbay && npm start          → http://127.0.0.1:4173  (opens in your brow
 ```
 
 Node 22.18 or newer (Patchbay runs its TypeScript on Node's own type stripping), the repository's existing
-`ffmpeg`, and the Hermes CLI with its gateways running. There is nothing to install: Patchbay uses Node's own
-`http`, `node:sqlite` and TypeScript support.
+`ffmpeg`, and the Hermes CLI with its gateways running. Run `npm install` in `patchbay/` once: the console's
+interface is built on shadcn/ui, and that installs the tools that compile its stylesheet. The server itself
+uses Node's own `http`, `node:sqlite` and TypeScript support, and `npm start` rebuilds the stylesheet first.
 
 ## What you do, and what the agents do
 
@@ -45,7 +46,8 @@ involving you; after the fix rounds run out (two by default, see Settings) the f
   Episodes that were already in the repository (ep01) are imported with their files and are never re-rendered.
 - **Episode** — the stage panel (what is running, what to sign off), the run log (every tool call and
   result of the selected run, live), and beside it the step log, voiceover coverage, files and the record
-  of every decision.
+  of every decision. The review frames come one after another, each as wide as the column, so you can read
+  and approve each in place; the full size is one click away.
 - **New episode** — a rough idea for pitches, or a paragraph used directly as the brief.
 - **Rack** — the four profiles, what each is doing, and a pre-flight of everything the pipeline needs.
 - **Activity** — everything that happened, across episodes.

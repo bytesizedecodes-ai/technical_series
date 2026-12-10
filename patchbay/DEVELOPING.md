@@ -4,15 +4,20 @@ For whoever changes Patchbay — a person, or the `patchbay` profile in Hermes. 
 rules that must not be broken, and how to verify a change without spending Suren's tokens. Read this first,
 then `README.md`, the repository's `AGENTS.md`, and `.agents/skills/technical-video/SKILL.md`.
 
-Patchbay is one Node process with no dependencies: an HTTP server with a SQLite database that runs the
-episode pipeline, and a single-page app of plain ES modules. It is about nine thousand lines. Everything it
-needs is in Node itself (`node:http`, `node:sqlite`, `node:test`) plus the repository's own `ffmpeg`,
-Remotion and Kokoro setup.
+Patchbay is one Node process: an HTTP server with a SQLite database that runs the episode pipeline, and a
+single-page app of plain ES modules. It is about nine thousand lines. The server and the tests need nothing
+beyond Node itself (`node:http`, `node:sqlite`, `node:test`) plus the repository's own `ffmpeg`, Remotion and
+Kokoro setup. The one place with npm packages is the interface's stylesheet, which is built with Tailwind CSS
+from shadcn/ui's base (see the first rule).
 
 ## Rules of the house
 
-- **No dependencies.** `package.json` has none and `npm install` installs nothing. Keep it that way; adding
-  one needs Suren's agreement. The same goes for global packages and Homebrew formulas.
+- **Dependencies: none for the server, a short list for the stylesheet.** The server and the tests use only
+  Node's own modules; do not add a package to them. The interface is compiled from `web/styles.css` with
+  Tailwind CSS 4, which is where `package.json` has its packages: `tailwindcss`, `@tailwindcss/cli`,
+  `tw-animate-css` and `shadcn` are build tools, and `tailwind-merge` is the one module the browser loads
+  (it is shadcn's `cn`). Suren agreed to exactly these. Any other package, global package or Homebrew
+  formula needs his agreement again.
 - **TypeScript runs on Node's own type stripping.** That rules out syntax that needs a transform: no
   parameter properties, no enums (a test checks this). Imports in `server/` and `test/` spell out the `.ts`
   extension; modules in `web/` spell out `.js`. Type checking is `npm run typecheck`, using the repository's
@@ -30,6 +35,15 @@ Remotion and Kokoro setup.
   neutral canvas, white panes, hairline borders, IBM Plex Sans and Mono, and only two accents (cobalt for
   the active path, crimson for what needs attention or failed). Icons are drawn as SVG in `web/dom.js`, never
   emoji. Motion only where it explains something, and none under `prefers-reduced-motion`.
+- **The components are shadcn/ui's.** A button, badge, card, tab, dialog, alert, field, table or panel on
+  a page comes from `web/components.js`: never a hand-rolled one, and never a string of utilities written in
+  a view. Those functions carry the class strings of shadcn's registry verbatim (the `new-york-v4` style,
+  `https://ui.shadcn.com/r/styles/new-york-v4/<component>.json`), so to change a component, take the
+  registry's current text rather than paraphrasing it. Their token *values* are the channel's palette,
+  declared once in `:root` at the top of `web/styles.css`. Radix is replaced by the platform's own elements
+  (`<dialog>`, `<details>`, native inputs), which is what those components render down to. A piece that is
+  Patchbay's own (the stage tracker, the rack, the run log) is a semantic class in `web/styles.css`, written
+  on the tokens with `@apply`.
 
 ## Map of the code
 
@@ -45,13 +59,14 @@ Remotion and Kokoro setup.
 | `server/scopeGuard.ts` | Hashes the repository's source files before and after an agent run and reports what changed outside the step's scope. |
 | `server/jobs.ts`, `server/jobs/stills-worker.ts` | The work Patchbay does itself: narration and timeline, review stills, the final render. |
 | `server/verify.ts` | Measures an encoded master: `ffprobe`, loudness, caption windows, frames extracted from the file. |
-| `server/http.ts` | Routes under `/api/`, the event stream (SSE), and serving `web/` and episode files. |
+| `server/http.ts` | Routes under `/api/`, the event stream (SSE), and serving `web/`, the fonts and episode files; `/vendor/tailwind-merge.js` serves that one module out of `node_modules`. |
 | `server/envcheck.ts` | The pre-flight on the Rack page. |
 | `server/events.ts`, `server/exec.ts` | The publish/subscribe hub behind the event stream; a small wrapper around `child_process`. |
 | `server/rehearsal.ts` | `npm run rehearse`: the whole app in a scratch copy of the repository with scripted agents. |
-| `web/app.js`, `web/api.js`, `web/dom.js`, `web/ui.js` | Routing and refresh, API calls, element and icon helpers, shared pieces (chips, tracker, dialogs, lightbox, markdown). |
+| `web/app.js`, `web/api.js`, `web/dom.js`, `web/ui.js` | Routing and refresh, API calls, element and icon helpers, shared pieces (badges, the tracker, dialogs, the lightbox, state panels, markdown). |
+| `web/components.js` | shadcn/ui's components as functions over `h()`: Button, Badge, Card, Tabs, Dialog, Alert, Field with Input/Textarea/Select, Checkbox and Switch, Table, Breadcrumb, Empty, Accordion, Progress, Separator — and `cn`. |
 | `web/views/*.js` | One module per page: `episodes`, `episode` (by far the largest), `intake`, `rack`, `activity`, `settings`. |
-| `web/app.css` | All styles, with spacing, colour and type as custom properties at the top. |
+| `web/styles.css` → `web/app.css` | The stylesheet source: the tokens, Tailwind, shadcn's base, and Patchbay's own pieces. `npm run build:css` compiles it; `app.css` is committed so the server also works when started directly, and `npm start` rebuilds it first. |
 | `test/*.test.ts` | `node:test` files. `helpers.ts` holds `FakeRunner`, a scripted stand-in for Hermes, and fixtures for a fake repository. |
 
 ## How an episode moves
@@ -113,9 +128,11 @@ folder laid over them. That file is written the first time a setting is saved, s
   match the create route (it checks the path length for that reason).
 - **A setting.** Add it to `DEFAULT_SETTINGS` with a comment, validate it where `PUT /api/settings` is
   handled, and add the field in `web/views/settings.js`.
-- **Something on screen.** Add it to the right view module. Views are rebuilt from data by a `refresh`
-  function; re-rendering a whole page loses scroll position and open dialogs, so `episode.js` splits the page
-  into `slot()`s that redraw only when their key changes.
+- **Something on screen.** Add it to the right view module, built from the components in `web/components.js`.
+  Views are rebuilt from data by a `refresh` function; re-rendering a whole page loses scroll position and
+  open dialogs, so `episode.js` splits the page into `slot()`s that redraw only when their key changes.
+  Tailwind only emits the classes it can find in `web/`, so after changing a class run `npm run build:css`
+  (or keep `npm run watch:css` running) before looking at a server that was started directly.
 
 ## How to verify
 
@@ -125,6 +142,9 @@ cd patchbay && npm run typecheck
 cd patchbay && npm run rehearse    # http://127.0.0.1:4180 — the real app, scripted agents, a scratch copy
 ```
 
+`npm install` in `patchbay/` is needed once, for the stylesheet's build tools; `npm start` and
+`npm run rehearse` build the stylesheet before they start.
+
 - **Tests** run in temporary folders with `FakeRunner`. The verification tests measure the real
   `out/ep01-session-cookie.mp4` when it is there, and skip that part when it is not.
 - **The rehearsal** copies the repository to a scratch folder, symlinks `node_modules` and the narration
@@ -132,7 +152,16 @@ cd patchbay && npm run rehearse    # http://127.0.0.1:4180 — the real app, scr
   It walks a whole episode to "uploaded" in a few minutes and touches nothing real. Use it for anything
   visual or anything in the jobs.
 - **The browser.** Look at the change at 1440, 768 and 390 pixels wide. The pages must not scroll sideways,
-  and the five states matter: loading, empty, populated, waiting for a sign-off, and failed.
+  and the five states matter: loading, empty, populated, waiting for a sign-off, and failed. Two checks the
+  rehearsal makes easy: every class on a page has a rule in `app.css` (a component that lost its classes
+  still renders, as bare text), and muted text on the canvas keeps a contrast of 4.5:1 or better.
+- **A name used without importing it** (a component forgotten from an import list) is not caught by
+  `npm run typecheck`, which reads `server/` and `test/` only. The repository's `tsc` finds it in `web/`
+  without becoming part of the build — from the repository root, and the answer must be empty:
+
+  ```
+  npx tsc --noEmit --allowJs --checkJs --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --skipLibCheck patchbay/web/app.js patchbay/web/views/*.js | grep TS2304
+  ```
 - **What neither can tell you.** How a real profile behaves, and what the CLI really prints. Only a real run
   shows that, and it costs tokens, so leave it to Suren unless he asks. When he runs one, read the trace
   (`trace` table, or the run log) before changing anything.
@@ -144,5 +173,8 @@ cd patchbay && npm run rehearse    # http://127.0.0.1:4180 — the real app, scr
 - A step's agent has the toolsets named in Settings and nothing else: no kanban, delegation or browser tools.
 - A run is stopped after `maxRunMinutes` and can be continued with Retry.
 - The run log shows the last 400 rows of a run as drawn (prose joined into paragraphs), with a button to load the rest.
+- The interface is shadcn/ui's components on the platform's own elements, not React and Radix: a dialog is
+  a native `<dialog>`, a select is a native `<select>`, and there is no focus-trapping library or custom
+  listbox. Where that ceiling is hit, the honest step is a Vite and React migration of `web/`, not a patch.
 
 Ideas and open items live in `ROADMAP.md`.

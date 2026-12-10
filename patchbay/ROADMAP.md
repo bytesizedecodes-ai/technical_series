@@ -56,3 +56,5 @@ and what would be worth doing. Keep it short and true — remove what is done, a
   Clicking a chapter would make the final watch-through faster.
 - **Keyboard on the sign-offs.** The checklists are the one place where four clicks stand between Suren and
   the next stage.
+- **Keyboard in the lightbox.** Left and right would move between the frames of the scenes sign-off, so
+  they can be reviewed at full size without going back to the page after each one.

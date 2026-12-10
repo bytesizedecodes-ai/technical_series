@@ -1,7 +1,8 @@
 // One episode: where it stands, what the agents are doing about it, and the sign-off when it is your turn.
 import { api, fileUrl } from "../api.js";
 import { bytes, clock, elapsed, h, icon, kindIcon, mmss, num, setIntervalTick, timeAgo, tokens } from "../dom.js";
-import { agentChip, chip, confirmDialog, dialog, errorState, lightbox, loadingState, markdown, runTokenNote, STEP_TITLES, toast, tokenNote, tracker } from "../ui.js";
+import { agentBadge, badge, confirmDialog, dialog, errorState, lightbox, loadingState, markdown, runTokenNote, STEP_TITLES, toast, tokenNote, tracker } from "../ui.js";
+import { AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Field, FieldDescription, FieldError, Input, Label, Progress, ProgressIndicator, Select, Separator, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea, cn } from "../components.js";
 
 const GATES = {
   brief: { n: 1, heading: "Sign off the brief", blurb: "Research starts from this page. Correct anything here first, or send it back with a note." },
@@ -54,7 +55,7 @@ const slot = (initialKey) => {
   };
 };
 
-const block = (label, ...children) => h("div", { class: "block" }, h("div", { class: "eyebrow" }, label), ...children);
+const block = (label, ...children) => h("div", { class: "block" }, h("div", { class: "block__title" }, label), ...children);
 const list = (items) => (Array.isArray(items) && items.length ? h("ul", { class: "plain" }, ...items.map((item) => h("li", null, item))) : null);
 const row = (term, value) => [h("dt", null, term), h("dd", null, value ?? "—")];
 
@@ -125,27 +126,30 @@ function openArtifact(artifact) {
   window.open(url, "_blank", "noopener");
 }
 
+const open = (artifact) => (event) => { event.preventDefault(); openArtifact(artifact); };
+const fileIcon = (artifact) => icon(kindIcon(artifact.kind));
+
+/** A file as a quiet button, for the one or two files a panel mentions. */
 function artifactLink(artifact) {
-  return h(
-    "a",
-    { class: `artifact artifact--${artifact.kind}`, href: fileUrl(artifact.path), title: artifact.path, onclick: (event) => { event.preventDefault(); openArtifact(artifact); } },
-    icon(kindIcon(artifact.kind)),
-    h("span", null, artifact.title),
-    artifact.size ? h("span", { class: "muted" }, bytes(artifact.size)) : null,
-  );
+  return Button({ as: "a", variant: "outline", size: "sm", class: "font-mono", href: fileUrl(artifact.path), title: artifact.path, onclick: open(artifact) }, fileIcon(artifact), h("span", { class: "truncate" }, artifact.title), artifact.size ? h("span", { class: "muted" }, bytes(artifact.size)) : null);
+}
+
+/** A file as a row of the Files card: icon, name, and the size in a column of its own. */
+function fileRow(artifact) {
+  return h("li", null, h("a", { class: "file-row", href: fileUrl(artifact.path), title: artifact.path, onclick: open(artifact) }, fileIcon(artifact), h("span", { class: "file-row__name" }, artifact.title), artifact.size ? h("span", { class: "file-row__size" }, bytes(artifact.size)) : null));
 }
 
 /** A note the operator writes before an action. Resolves with the text, or null when cancelled. */
 async function noteDialog({ title, label, hint, confirmLabel, rows = 5, required = true }) {
-  const input = h("textarea", { class: "textarea", id: "dialog-note", rows });
-  const error = h("p", { class: "field-error", role: "alert" });
+  const input = Textarea({ id: "dialog-note", rows });
+  const error = FieldError({});
   input.addEventListener("input", () => {
     input.removeAttribute("aria-invalid");
     error.textContent = "";
   });
   const value = await dialog({
     title,
-    body: h("div", { class: "field" }, h("label", { for: "dialog-note" }, label), input, h("p", { class: "hint" }, hint), error),
+    body: Field({}, Label({ for: "dialog-note" }, label), input, FieldDescription({}, hint), error),
     actions: [{ label: "Cancel", value: null }, { label: confirmLabel, value: true, primary: true }],
     validate: () => {
       if (required && !input.value.trim()) {
@@ -235,10 +239,10 @@ const HOME = 400;
 /** The stream of one agent run: what it said, every tool call and result, and the output of Patchbay's own jobs. */
 function tracePanel(episodeId) {
   const list = h("div", { class: "trace__list", role: "log", "aria-label": "Run log" });
-  const select = h("select", { class: "select trace__select", "aria-label": "Run to show" });
+  const select = Select({ class: "trace__select", "aria-label": "Run to show" });
   const meta = h("div", { class: "trace__meta" });
-  const followBtn = h("button", { class: "btn btn--small", onclick: () => { follow = true; if (runs[0]) void open(runs[0]); } }, "Follow the latest run");
-  const note = h("button", { class: "link trace__note", onclick: () => { limit = Math.max(limit * 4, shown + 1); void open(run); } });
+  const followBtn = Button({ variant: "outline", size: "sm", onclick: () => { follow = true; if (runs[0]) void open(runs[0]); } }, "Follow the latest run");
+  const note = Button({ variant: "link", class: "trace__note", onclick: () => { limit = Math.max(limit * 4, shown + 1); void open(run); } });
   let runs = [];
   let run = null;
   let seq = 0;
@@ -251,7 +255,7 @@ function tracePanel(episodeId) {
   let paragraph = null;
   const pending = [];
 
-  const el = h("section", { class: "pane trace", "aria-labelledby": "trace-title" }, h("div", { class: "pane__head" }, h("h2", { id: "trace-title" }, "RUN LOG"), h("span", { class: "spacer" }), select, followBtn), meta, list);
+  const el = Card({ as: "section", flush: true, class: "trace", "aria-labelledby": "trace-title" }, CardHeader({ flush: true }, CardTitle({ id: "trace-title" }, "Run log"), CardAction({}, select, followBtn)), meta, list);
   list.addEventListener("scroll", () => {
     stick = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
   });
@@ -265,9 +269,9 @@ function tracePanel(episodeId) {
     // The native method prints a null argument as the word "null", so the list is filtered here.
     meta.replaceChildren(
       ...[
-        run.profile ? agentChip(run.profile) : h("span", { class: "chip" }, "patchbay job"),
+        run.profile ? agentBadge(run.profile) : Badge({ variant: "outline" }, "patchbay job"),
         h("span", null, STEP_TITLES[run.step_id] ?? run.step_id ?? ""),
-        h("span", { class: `muted${run.status === "failed" ? " unit__err" : ""}` }, run.status ?? ""),
+        h("span", { class: cn("muted", run.status === "failed" && "unit__err") }, run.status ?? ""),
         run.id ? h("span", { class: "muted" }, `run #${run.id}`) : null,
         span ? h("span", { class: "muted" }, span) : null,
         run.tokens_in || run.tokens_out ? h("span", { class: "muted" }, runTokenNote(run)) : null,
@@ -477,7 +481,6 @@ export function episodeView(main, id, app) {
 
   main.append(
     notice.el,
-    h("a", { class: "back", href: "/" }, icon("arrowLeft"), "All episodes"),
     head.el,
     track.el,
     h(
@@ -535,7 +538,7 @@ export function episodeView(main, id, app) {
         app.navigate("/");
         toast(`There is no episode called ${id} any more.`);
       } else {
-        notice.draw("down", () => [h("p", { class: "banner", role: "alert" }, icon("alert"), h("span", { class: "spacer" }), error.message, h("button", { class: "btn btn--small", onclick: () => void load() }, "Try again"))]);
+        notice.draw("down", () => [Alert({ variant: "destructive" }, icon("alert"), AlertDescription({}, error.message, Button({ variant: "outline", size: "sm", onclick: () => void load() }, "Try again")))]);
       }
     } finally {
       loading = false;
@@ -585,43 +588,44 @@ export function episodeView(main, id, app) {
 
   const header = (d, index, waiting) => {
     const ep = d.episode;
-    const menu = h("div", { class: "row episode-menu" });
+    const menu = h("div", { class: "row" });
     if (ep.origin !== "imported") {
       // An episode on YouTube keeps its master: a restart would end in a render that overwrites it.
-      if (ep.status !== "published") menu.append(h("button", { class: "btn btn--small", onclick: () => void restartFlow(d, index) }, icon("refresh"), "Restart from a step…"));
-      if (ep.status !== "archived") menu.append(h("button", { class: "btn btn--small", onclick: () => void archive() }, icon("archive"), "Archive"));
-      if (["pitch", "spec", "brief"].includes(ep.current_step) && !d.inflight.length && !d.artifacts.length) menu.append(h("button", { class: "btn btn--small btn--danger", onclick: () => void remove() }, icon("trash"), "Delete draft"));
+      if (ep.status !== "published") menu.append(Button({ variant: "outline", size: "sm", onclick: () => void restartFlow(d, index) }, icon("refresh"), "Restart from a step…"));
+      if (ep.status !== "archived") menu.append(Button({ variant: "outline", size: "sm", onclick: () => void archive() }, icon("archive"), "Archive"));
+      if (["pitch", "spec", "brief"].includes(ep.current_step) && !d.inflight.length && !d.artifacts.length) menu.append(Button({ variant: "destructive", size: "sm", onclick: () => void remove() }, icon("trash"), "Delete draft"));
     }
     return h(
       "header",
       { class: "episode-head" },
-      h("div", { class: "row" }, h("span", { class: "eyebrow" }, d.stage ? `${ep.id.toUpperCase()} · ${STAGE_LABEL[d.stage]}` : ep.id.toUpperCase()), waiting ? chip("needs_human") : chip(ep.status, ep.status === "approved" ? "Master signed off" : undefined)),
+      Breadcrumb({}, BreadcrumbList({}, BreadcrumbItem({}, BreadcrumbLink({ href: "/" }, "Episodes")), BreadcrumbSeparator(), BreadcrumbItem({}, BreadcrumbPage({}, ep.id.toUpperCase())))),
+      h("div", { class: "row" }, waiting ? badge("needs_human") : badge(ep.status, ep.status === "approved" ? "Master signed off" : undefined), h("span", { class: "spacer" }), menu),
       h("h1", null, ep.title),
       ep.thesis ? h("p", { class: "lead" }, ep.thesis) : ep.seed ? h("p", { class: "lead muted" }, ep.seed) : null,
       h(
         "div",
         { class: "episode-meta" },
+        d.stage ? h("span", null, STAGE_LABEL[d.stage]) : null,
         ep.composition_id ? h("span", null, `composition ${ep.composition_id}`) : null,
         ep.duration ? h("span", null, mmss(ep.duration)) : null,
         d.tokens ? tokenNote(d, "Tokens used by the agents so far") : null,
         h("span", { title: new Date(ep.updated_at * 1000).toLocaleString() }, `updated ${timeAgo(ep.updated_at)}`),
       ),
-      menu,
     );
   };
 
   const restartFlow = async (d, index) => {
     const choices = d.steps.slice(0, index < 0 ? d.steps.length : index + 1);
-    const select = h("select", { class: "select", id: "restart-step" }, ...choices.map((s) => h("option", { value: s.id }, s.def.title)));
-    const reason = h("textarea", { class: "textarea", id: "restart-reason", rows: 3, placeholder: "Optional: what should come out differently this time" });
+    const select = Select({ id: "restart-step" }, ...choices.map((s) => h("option", { value: s.id }, s.def.title)));
+    const reason = Textarea({ id: "restart-reason", rows: 3, placeholder: "Optional: what should come out differently this time" });
     const value = await dialog({
       title: "Restart from an earlier step",
       body: h(
         "div",
         { class: "stack" },
         h("p", { class: "small" }, "Everything from this step on is done again, from scratch. Files already on disk are rewritten by the agents, and the sign-offs after it are cleared. The reason is handed to the agent as a note."),
-        h("div", { class: "field" }, h("label", { for: "restart-step" }, "Step"), select),
-        h("div", { class: "field" }, h("label", { for: "restart-reason" }, "Reason"), reason),
+        Field({}, Label({ for: "restart-step" }, "Step"), select),
+        Field({}, Label({ for: "restart-reason" }, "Reason"), reason),
       ),
       actions: [{ label: "Cancel", value: null }, { label: "Restart", value: true, danger: true }],
     });
@@ -679,17 +683,11 @@ export function episodeView(main, id, app) {
       live.textContent = elapsed(now() - since);
     });
     const text = d.adhoc ? ADHOC_TEXT[d.adhoc] : RUNNING_TEXT[step?.id] ?? "";
-    return h(
-      "section",
-      { class: "pane", "aria-labelledby": "stage-title" },
-      h("div", { class: "pane__head" }, h("h2", titleAttrs, step?.def.title ?? "PATCHBAY JOB"), h("span", { class: "spacer" }), profile ? agentChip(profile) : null, chip("running")),
-      h("div", { class: "pane__body running" }, icon(profile ? "bot" : "tool"), h("div", null, h("p", { class: "lead" }, text), h("p", { class: "small muted" }, "Running for ", live, " · every tool call and result appears in the run log below."))),
-      h(
-        "div",
-        { class: "signoff__actions" },
-        h("button", { class: "btn", onclick: () => void stop() }, icon("stop"), "Stop this run"),
-        h("span", { class: "muted small" }, "Stopping keeps the agent's thread; Retry continues it."),
-      ),
+    return Card(
+      { as: "section", "aria-labelledby": "stage-title" },
+      CardHeader({}, CardTitle(titleAttrs, step ? (STEP_TITLES[step.id] ?? step.def.title) : "Patchbay job"), step ? CardDescription({ class: "font-mono text-xs uppercase tracking-[0.04em]" }, step.def.title) : null, CardAction({}, profile ? agentBadge(profile) : null, badge("running"))),
+      CardContent({ class: "running" }, icon(profile ? "bot" : "tool"), h("div", null, h("p", { class: "lead" }, text), h("p", { class: "small muted" }, "Running for ", live, " · every tool call and result appears in the run log below."))),
+      CardFooter({ class: "border-t" }, Button({ variant: "outline", onclick: () => void stop() }, icon("stop"), "Stop this run"), h("span", { class: "muted small" }, "Stopping keeps the agent's thread; Retry continues it.")),
     );
   };
 
@@ -736,7 +734,7 @@ export function episodeView(main, id, app) {
         pitch.risk ? [h("dt", null, "Risk"), h("dd", null, pitch.risk)] : null,
       ),
       sources.length ? h("details", { class: "pitch__more" }, h("summary", null, `${sources.length} primary ${sources.length === 1 ? "source" : "sources"}`), h("ul", { class: "plain" }, ...sources.map((source) => h("li", null, sourceLink(source))))) : null,
-      h("button", { class: "btn btn--primary", onclick: () => void send("select-pitch", { index }, `Topic chosen: ${pitch.title}. The orchestrator is drafting the brief.`) }, "Use this topic"),
+      Button({ onclick: () => void send("select-pitch", { index }, `Topic chosen: ${pitch.title}. The orchestrator is drafting the brief.`) }, "Use this topic"),
     );
   };
 
@@ -744,24 +742,20 @@ export function episodeView(main, id, app) {
     const step = s.step;
     const pitches = Array.isArray(step.output.pitches) ? step.output.pitches : [];
     const report = step.output.report ?? {};
-    return h(
-      "section",
-      { class: "pane signoff", "aria-labelledby": "stage-title" },
-      h("div", { class: "signoff__head" }, h("div", { class: "spacer" }, h("div", { class: "eyebrow" }, "00 / TOPIC PITCHES"), h("h2", titleAttrs, "Choose a topic"), h("p", { class: "muted" }, "Pick one and the orchestrator drafts the brief from it, or start from a brief of your own.")), agentChip("researcher")),
-      h(
-        "div",
-        { class: "signoff__body" },
-        step.input.seed ? block("YOUR REQUEST", h("p", null, step.input.seed)) : null,
+    // The pitches run edge to edge across the card, divided by hairlines: options to compare, not cards inside the card.
+    return Card(
+      { as: "section", signoff: true, "aria-labelledby": "stage-title" },
+      CardHeader({}, CardTitle({ class: "text-lg", ...titleAttrs }, "Choose a topic"), CardDescription({}, "Pick one and the orchestrator drafts the brief from it, or start from a brief of your own."), CardAction({}, Badge({ variant: "secondary" }, "00 · Topic pitches"), agentBadge("researcher"))),
+      CardContent({ class: "grid gap-4" },
+        step.input.seed ? block("Your request", h("p", null, step.input.seed)) : null,
         report.summary ? h("p", { class: "small muted" }, report.summary) : null,
-        pitches.length ? h("div", { class: "pitches" }, ...pitches.map(pitchCard)) : errorState("The researcher finished without a usable list of topics. Ask it for new pitches below.", null, "No topics came back"),
+        pitches.length ? null : errorState("The researcher finished without a usable list of topics. Ask it for new pitches below.", null, "No topics came back"),
       ),
-      h(
-        "div",
-        { class: "signoff__actions" },
-        h(
-          "button",
+      pitches.length ? h("div", { class: "pitches" }, ...pitches.map(pitchCard)) : null,
+      CardFooter({},
+        Button(
           {
-            class: "btn",
+            variant: "outline",
             onclick: async () => {
               const note = await noteDialog({ title: "Ask for different topics", label: "What should the pitches get right?", hint: "For example: too broad, already covered, no primary sources behind them, or a direction to aim for instead.", confirmLabel: "Ask the researcher" });
               if (note) await send("new-pitches", { note }, "Asked the researcher for new pitches.");
@@ -770,10 +764,9 @@ export function episodeView(main, id, app) {
           icon("refresh"),
           "Ask for different topics",
         ),
-        h(
-          "button",
+        Button(
           {
-            class: "btn",
+            variant: "outline",
             onclick: async () => {
               const brief = await noteDialog({ title: "Write the brief yourself", label: "The brief", hint: "A paragraph is enough: the mechanism to explain, who it is for, and roughly how long it should run. The orchestrator turns it into the full brief.", confirmLabel: "Draft from my brief", rows: 7 });
               if (brief) await send("own-brief", { brief }, "The orchestrator is drafting the brief from your text.");
@@ -801,7 +794,7 @@ export function episodeView(main, id, app) {
     if (!Array.isArray(saved)) saved = [];
     const boxes = [];
     const hint = h("span", { class: "muted small" }, "Tick every item to enable the sign-off.");
-    const signOff = h("button", { class: "btn btn--primary", onclick: () => void send("approve", { note: note.value.trim() || undefined }, "Signed off. The next step has started.") }, icon("check"), "Sign off");
+    const signOff = Button({ onclick: () => void send("approve", { note: note.value.trim() || undefined }, "Signed off. The next step has started.") }, icon("check"), "Sign off");
     signOff.setAttribute("aria-describedby", `signoff-hint-${step.id}`);
     const sync = () => {
       signOff.disabled = !boxes.every((box) => box.checked);
@@ -811,43 +804,35 @@ export function episodeView(main, id, app) {
       "ul",
       { class: "checklist" },
       ...def.checklist.map((text, i) => {
-        const input = h("input", { type: "checkbox", id: `check-${step.id}-${i}`, checked: saved.includes(i) });
+        const input = Checkbox({ id: `check-${step.id}-${i}`, checked: saved.includes(i) });
         input.addEventListener("change", () => {
           saved = boxes.flatMap((box, n) => (box.checked ? [n] : []));
           writeStore(key, saved);
           sync();
         });
         boxes.push(input);
-        return h("li", null, input, h("label", { for: input.id }, text));
+        return h("li", null, input, h("label", { for: input.id, class: "text-sm leading-snug" }, text));
       }),
     );
     sync();
-    const note = h("input", { class: "input signoff__note", id: `note-${step.id}`, placeholder: "Note for the record (optional)", value: ui.notes[step.id] ?? "" });
+    const note = Input({ id: `note-${step.id}`, placeholder: "Note for the record (optional)", value: ui.notes[step.id] ?? "" });
     note.addEventListener("input", () => {
       ui.notes[step.id] = note.value;
     });
 
     const body = { brief: briefBody, script_signoff: scriptBody, visuals_signoff: visualsBody, final_signoff: (detail, steps) => finalBody(detail, steps, { atGate: true }) }[step.id](d, byId);
-    return h(
-      "section",
-      { class: "pane signoff", "aria-labelledby": "stage-title" },
-      h(
-        "div",
-        { class: "signoff__head" },
-        h("div", { class: "spacer" }, h("div", { class: "eyebrow" }, `SIGN-OFF ${meta.n} OF 4`), h("h2", titleAttrs, meta.heading), h("p", { class: "muted" }, meta.blurb)),
-        producer ? agentChip(producer) : null,
-        verdictChip(review),
-      ),
-      h("div", { class: "signoff__body" }, body, block("BEFORE YOU SIGN", checklist)),
-      h("div", { class: "signoff__actions" }, signOff, hint, h("span", { class: "signoff__sep" }), note, ...def.fixTargets.map(fixButton(byId))),
+    return Card(
+      { as: "section", signoff: true, "aria-labelledby": "stage-title" },
+      CardHeader({}, CardTitle({ class: "text-lg", ...titleAttrs }, meta.heading), CardDescription({}, meta.blurb), CardAction({}, Badge({ variant: "secondary" }, `Sign-off ${meta.n} of 4`), producer ? agentBadge(producer) : null, verdictBadge(review))),
+      CardContent({ class: "grid gap-4" }, body, block("Before you sign", checklist)),
+      CardFooter({}, signOff, hint, Separator({ orientation: "vertical", class: "h-5 self-center" }), h("div", { class: "min-w-[200px] flex-[1_1_260px]" }, note), ...def.fixTargets.map(fixButton(byId))),
     );
   };
 
   const fixButton = (byId) => (target) =>
-    h(
-      "button",
+    Button(
       {
-        class: "btn",
+        variant: "outline",
         onclick: async () => {
           const who = byId[target.step]?.def.profile;
           const note = await noteDialog({ title: target.label, label: "What should change?", hint: `Your note goes to the ${who ?? "agent"} as it is. Be specific: name the chapter, cue or frame.`, confirmLabel: "Send it back" });
@@ -859,16 +844,18 @@ export function episodeView(main, id, app) {
 
   // ── What each sign-off shows ──────────────────────────────────────────────────
 
-  const verdictChip = (review) => (review?.output?.review?.verdict === "changes_requested" ? chip("failed", "Critic: changes requested") : review?.output?.review ? chip("done", "Critic: pass") : null);
+  const verdictBadge = (review) => (review?.output?.review?.verdict === "changes_requested" ? badge("failed", "Critic: changes requested") : review?.output?.review ? badge("done", "Critic: pass") : null);
 
   const findings = (items, label) =>
     items.length
-      ? h(
-          "div",
-          { class: "findings" },
-          h("div", { class: "eyebrow" }, label),
-          ...items.map((f) =>
-            h("li", { class: `finding finding--${["blocker", "major"].includes(f.severity) ? f.severity : "minor"}` }, h("span", { class: "sev" }, f.severity), h("div", null, f.where ? h("div", { class: "finding__where" }, f.where) : null, h("div", null, f.issue), f.fix ? h("div", { class: "finding__fix" }, h("b", null, "Fix: "), f.fix) : null)),
+      ? block(
+          label,
+          h(
+            "ul",
+            { class: "findings" },
+            ...items.map((f) =>
+              h("li", { class: cn("finding", `finding--${["blocker", "major"].includes(f.severity) ? f.severity : "minor"}`) }, h("span", { class: "sev" }, f.severity), h("div", { class: "min-w-0" }, f.where ? h("div", { class: "finding__where" }, f.where) : null, h("div", null, f.issue), f.fix ? h("div", { class: "finding__fix" }, h("b", null, "Fix: "), f.fix) : null)),
+            ),
           ),
         )
       : null;
@@ -881,13 +868,13 @@ export function episodeView(main, id, app) {
     const max = app.settings?.maxFixRounds ?? 2;
     const minors = open ? verdict.findings.filter((f) => f.severity === "minor") : minor.length ? minor : verdict.findings;
     return block(
-      "CRITIC REVIEW",
-      h("div", { class: "review__lead" }, verdictChip(review), verdict.summary ? h("p", { class: "lead" }, verdict.summary) : null),
+      "Critic review",
+      h("div", { class: "review__lead" }, verdictBadge(review), verdict.summary ? h("p", { class: "lead" }, verdict.summary) : null),
       rounds && !open ? h("p", { class: "small muted" }, `The critic sent this back ${rounds} time${rounds === 1 ? "" : "s"}; the findings were fixed before the final review.`) : null,
-      images_viewed === false ? h("div", { class: "banner banner--info" }, icon("alert"), h("p", null, "The critic could not view the images, so its verdict covers the code only. Look at every frame yourself.")) : null,
+      images_viewed === false ? Alert({ variant: "info" }, icon("info"), AlertDescription({}, "The critic could not view the images, so its verdict covers the code only. Look at every frame yourself.")) : null,
       open ? h("p", { class: "small" }, `The critic still has ${unresolved.length} unresolved finding${unresolved.length === 1 ? "" : "s"} after ${max} fix round${max === 1 ? "" : "s"}. Send the work back with a note, or sign off if you disagree with it.`) : null,
-      findings(unresolved, "STILL OPEN"),
-      findings(minors, "MINOR NOTES"),
+      findings(unresolved, "Still open"),
+      findings(minors, "Minor notes"),
     );
   };
 
@@ -897,7 +884,7 @@ export function episodeView(main, id, app) {
     const files = Array.isArray(report.files) ? report.files : [];
     if (!report.summary && !report.notes?.length && !report.open_questions?.length && !files.length) return null;
     return block(
-      `THE ${step.def.profile.toUpperCase()}'S REPORT`,
+      `The ${step.def.profile}'s report`,
       report.summary ? h("p", null, report.summary) : null,
       files.length
         ? h("p", { class: "small wrap" }, h("span", { class: "muted" }, "Files: "), files.flatMap((file) => [h("a", { class: "mono", href: fileUrl(file), onclick: (event) => { event.preventDefault(); openArtifact({ path: file, kind: "file", title: file.split("/").pop() }); } }, file), "  "]))
@@ -928,7 +915,7 @@ export function episodeView(main, id, app) {
         row("Differs from earlier episodes", spec.repetition_check),
       ),
       block(
-        "CHAPTERS",
+        "Chapters",
         h(
           "ol",
           { class: "chapters" },
@@ -937,26 +924,26 @@ export function episodeView(main, id, app) {
           ),
         ),
       ),
-      input.selected_pitch ? block("TOPIC CHOSEN", h("p", null, h("strong", null, input.selected_pitch.title), input.selected_pitch.why_now ? ` — ${input.selected_pitch.why_now}` : "")) : null,
-      input.brief ? block("FROM YOUR BRIEF", h("p", { class: "wrap" }, input.brief)) : null,
-      report.notes?.length || report.open_questions?.length ? block("THE ORCHESTRATOR NOTED", list(report.open_questions), list(report.notes)) : null,
-      h("div", { class: "row" }, h("button", { class: "btn", onclick: () => { ui.briefEditing = true; draw(); } }, icon("edit"), "Edit the brief")),
+      input.selected_pitch ? block("Topic chosen", h("p", null, h("strong", null, input.selected_pitch.title), input.selected_pitch.why_now ? ` — ${input.selected_pitch.why_now}` : "")) : null,
+      input.brief ? block("From your brief", h("p", { class: "wrap" }, input.brief)) : null,
+      report.notes?.length || report.open_questions?.length ? block("The orchestrator noted", list(report.open_questions), list(report.notes)) : null,
+      h("div", { class: "row" }, Button({ variant: "outline", onclick: () => { ui.briefEditing = true; draw(); } }, icon("edit"), "Edit the brief")),
     );
   };
 
   const briefForm = (d, spec) => {
-    const field = (control, label, hint) => h("div", { class: "field" }, h("label", { for: control.id }, label), control, hint ? h("p", { class: "hint" }, hint) : null);
-    const input = (name, value, props = {}) => h("input", { class: "input", id: `brief-${name}`, value: value ?? "", ...props });
+    const field = (control, label, hint) => Field({}, Label({ for: control.id }, label), control, hint ? FieldDescription({}, hint) : null);
+    const input = (name, value, props = {}) => Input({ id: `brief-${name}`, value: value ?? "", ...props });
     const rows = h("div", { class: "edit-rows" });
     let added = 0;
     const addRow = (chapter = {}) => {
       const row = h(
         "div",
         { class: "edit-row", dataset: { id: chapter.id || `chapter-${++added}` } },
-        h("input", { class: "input", value: chapter.chapter ?? "", placeholder: "03 / NAME", "aria-label": "Chapter label" }),
-        h("input", { class: "input", value: chapter.purpose ?? "", placeholder: "What this chapter establishes", "aria-label": "Chapter purpose" }),
-        h("input", { class: "input", value: (chapter.artifacts ?? []).join(", "), placeholder: "What is on screen, comma-separated", "aria-label": "What is on screen" }),
-        h("button", { class: "iconbtn", type: "button", "aria-label": "Remove this chapter", onclick: () => row.remove() }, icon("x")),
+        Input({ value: chapter.chapter ?? "", placeholder: "03 / NAME", "aria-label": "Chapter label" }),
+        Input({ value: chapter.purpose ?? "", placeholder: "What this chapter establishes", "aria-label": "Chapter purpose" }),
+        Input({ value: (chapter.artifacts ?? []).join(", "), placeholder: "What is on screen, comma-separated", "aria-label": "What is on screen" }),
+        Button({ variant: "ghost", size: "icon-sm", type: "button", "aria-label": "Remove this chapter", onclick: () => row.remove() }, icon("x")),
       );
       rows.append(row);
     };
@@ -964,7 +951,7 @@ export function episodeView(main, id, app) {
     const form = h(
       "form",
       {
-        class: "edit-form",
+        class: "form",
         onsubmit: async (event) => {
           event.preventDefault();
           const value = (name) => form.querySelector(`#brief-${name}`).value.trim();
@@ -993,13 +980,13 @@ export function episodeView(main, id, app) {
         },
       },
       field(input("title", spec.title), "Title"),
-      field(h("textarea", { class: "textarea", id: "brief-thesis", rows: 2 }, spec.thesis ?? ""), "Thesis", "One sentence about the mechanism the viewer will understand."),
+      field(Textarea({ id: "brief-thesis", rows: 2 }, spec.thesis ?? ""), "Thesis", "One sentence about the mechanism the viewer will understand."),
       field(input("audience", spec.audience), "Audience"),
       h("div", { class: "grid-2" }, field(input("seconds", spec.target_seconds, { type: "number", min: 60, max: 3600, step: 1 }), "Target length (seconds)"), field(input("slug", d.episode.slug.replace(new RegExp(`^${id}-`), "")), "Slug for the output files")),
       field(rows, "Chapters", "Labels follow the house style 01 / NAME."),
-      h("button", { class: "btn btn--small", type: "button", onclick: () => addRow() }, icon("plus"), "Add a chapter"),
-      field(h("textarea", { class: "textarea", id: "brief-art", rows: 3 }, (spec.signature_artifacts ?? []).join("\n")), "Signature artifacts", "One per line."),
-      h("div", { class: "row" }, h("button", { class: "btn btn--primary", type: "submit" }, icon("check"), "Save the brief"), h("button", { class: "btn", type: "button", onclick: () => { ui.briefEditing = false; draw(); } }, "Cancel")),
+      Button({ variant: "outline", size: "sm", type: "button", onclick: () => addRow() }, icon("plus"), "Add a chapter"),
+      field(Textarea({ id: "brief-art", rows: 3 }, (spec.signature_artifacts ?? []).join("\n")), "Signature artifacts", "One per line."),
+      h("div", { class: "row" }, Button({ type: "submit" }, icon("check"), "Save the brief"), Button({ variant: "outline", type: "button", onclick: () => { ui.briefEditing = false; draw(); } }, "Cancel")),
     );
     return form;
   };
@@ -1011,24 +998,23 @@ export function episodeView(main, id, app) {
     const same = "Same text as the caption";
     return h(
       "div",
-      { class: "tablewrap" },
-      h(
-        "table",
-        { class: "script" },
-        h("thead", null, h("tr", null, h("th", null, "Cue"), h("th", null, "Narration — what you record"), h("th", null, "Caption (.srt)"))),
-        h(
-          "tbody",
-          null,
-          ...scenes.flatMap((scene) => [
-            h("tr", { class: "scene-row" }, h("td", { colspan: 3 }, scene.chapter ?? scene.id, h("span", { class: "muted" }, `   ${scene.id} · ${(scene.captions ?? []).length} cues`))),
-            ...(scene.captions ?? []).map((c) => {
-              cues += 1;
-              words += String(c.say ?? c.show ?? "").split(/\s+/).filter(Boolean).length;
-              return h("tr", null, h("td", { class: "cue" }, c.cue), h("td", null, c.say || c.show), h("td", { class: c.say && c.show && c.say !== c.show ? "" : "muted small" }, c.say && c.show && c.say !== c.show ? c.show : same));
-            }),
-          ]),
-        ),
-      ),
+      { class: "grid gap-2" },
+      h("div", { class: "table-wrap" },
+        Table(
+          { class: "table--script" },
+          TableHeader({}, TableRow({}, TableHead({}, "Cue"), TableHead({}, "Narration — what you record"), TableHead({}, "Caption (.srt)"))),
+          TableBody(
+            {},
+            ...scenes.flatMap((scene) => [
+              TableRow({ class: "scene-row" }, TableCell({ colspan: 3 }, scene.chapter ?? scene.id, h("span", { class: "muted" }, `   ${scene.id} · ${(scene.captions ?? []).length} cues`))),
+              ...(scene.captions ?? []).map((c) => {
+                cues += 1;
+                words += String(c.say ?? c.show ?? "").split(/\s+/).filter(Boolean).length;
+                return TableRow({}, TableCell({ class: "cue" }, c.cue), TableCell({}, c.say || c.show), TableCell({ class: c.say && c.show && c.say !== c.show ? "" : "muted small" }, c.say && c.show && c.say !== c.show ? c.show : same));
+              }),
+            ]),
+          ),
+        )),
       h("p", { class: "small muted" }, `${scenes.length} scene${scenes.length === 1 ? "" : "s"} · ${cues} cues · about ${num(words)} words`),
     );
   };
@@ -1038,21 +1024,21 @@ export function episodeView(main, id, app) {
       "div",
       { class: "stack" },
       reviewBlock(byId.script_review, byId.script),
-      block("THE SCRIPT", lazy(() => fetchText(`src/episodes/${id}/script.json`), (text) => scriptTable(JSON.parse(text)), "Reading the script…", "The script could not be read")),
-      block("PRIMARY SOURCES", lazy(() => fetchText(`build/${id}/sources.md`), (text) => markdown(text), "Reading sources.md…", "sources.md is missing")),
+      block("The script", lazy(() => fetchText(`src/episodes/${id}/script.json`), (text) => scriptTable(JSON.parse(text)), "Reading the script…", "The script could not be read")),
+      block("Primary sources", lazy(() => fetchText(`build/${id}/sources.md`), (text) => markdown(text), "Reading sources.md…", "sources.md is missing")),
       agentReport(byId.script),
     );
 
-  const frameButton = (src, caption, alt) =>
-    h("button", { class: "shot", type: "button", "aria-label": `Enlarge: ${alt}`, onclick: () => lightbox(fileUrl(src), alt) }, h("img", { src: fileUrl(src), alt, loading: "lazy" }), h("span", { class: "shot__cap" }, caption, h("span", { class: "muted" }, "enlarge")));
-
-  const sheet = (src, caption) =>
+  /** One frame as wide as the column, to be read in place: its name beneath, the full size one click away. */
+  const frame = (src, caption, alt) =>
     h(
       "figure",
       { class: "sheet-shot" },
-      h("img", { src: fileUrl(src), alt: caption, onclick: () => lightbox(fileUrl(src), caption) }),
-      h("figcaption", null, caption, h("span", { class: "muted" }, "click to enlarge")),
+      h("img", { src: fileUrl(src), alt, loading: "lazy", onclick: () => lightbox(fileUrl(src), alt) }),
+      h("figcaption", null, h("span", null, caption), Button({ variant: "link", size: "xs", "aria-label": `Open ${alt} full size`, onclick: () => lightbox(fileUrl(src), alt) }, icon("external"), "Open full size")),
     );
+  const frameButton = (src, caption, alt) => frame(src, caption, alt);
+  const sheet = (src, caption) => frame(src, caption, caption);
 
   const visualsBody = (d, byId) => {
     const stills = byId.stills.output ?? {};
@@ -1063,12 +1049,12 @@ export function episodeView(main, id, app) {
       h(
         "div",
         { class: "row small mono muted" },
-        stills.typecheck === "pass" ? chip("done", "Typecheck: pass") : chip("failed", "Typecheck: not passed"),
+        stills.typecheck === "pass" ? badge("done", "Typecheck: pass") : badge("failed", "Typecheck: not passed"),
         stills.composition_id ? h("span", null, `composition ${stills.composition_id}`) : null,
         h("span", null, `${samples.length} scene${samples.length === 1 ? "" : "s"} · ${mmss(stills.duration)}`),
       ),
       stills.sheet ? sheet(stills.sheet, `Contact sheet: one frame per scene, late in each scene`) : null,
-      samples.length ? h("div", { class: "shots" }, ...samples.map((sample) => frameButton(sample.frame, `${sample.scene ?? ""}  ${sample.t != null ? mmss(sample.t) : ""}`, `${sample.chapter ?? sample.scene ?? "Scene"} at ${mmss(sample.t)}`))) : null,
+      samples.length ? h("div", { class: "shots" }, ...samples.map((sample, i) => frameButton(sample.frame, `${i + 1} of ${samples.length}  ·  ${sample.chapter ?? sample.scene ?? "Scene"}${sample.chapter && sample.scene ? "  ·  " + sample.scene : ""}  ·  ${sample.t != null ? mmss(sample.t) : ""}`, `${sample.chapter ?? sample.scene ?? "Scene"} at ${mmss(sample.t)}`))) : null,
       reviewBlock(byId.scenes_review, byId.scenes),
       agentReport(byId.scenes),
     );
@@ -1084,8 +1070,8 @@ export function episodeView(main, id, app) {
         { class: "player__bar" },
         h("span", null, `${mmss(render.duration)} · 1920 × 1080 · 30 fps`),
         h("span", { class: "spacer" }),
-        render.srt ? h("a", { class: "btn btn--small", href: fileUrl(render.srt) }, icon("doc"), "Captions (.srt)") : null,
-        h("a", { class: "btn btn--small", href: fileUrl(render.video), target: "_blank", rel: "noopener" }, icon("external"), "Open the file"),
+        render.srt ? Button({ as: "a", variant: "outline", size: "sm", href: fileUrl(render.srt) }, icon("doc"), "Captions (.srt)") : null,
+        Button({ as: "a", variant: "outline", size: "sm", href: fileUrl(render.video), target: "_blank", rel: "noopener" }, icon("external"), "Open the file"),
       ),
     );
 
@@ -1094,22 +1080,19 @@ export function episodeView(main, id, app) {
     const loud = verification.loudness ?? {};
 
     return block(
-      "MEASURED ON THE ENCODED FILE",
+      "Measured on the encoded file",
       checks.length
-        ? h(
-            "table",
-            { class: "checks" },
-            h(
-              "tbody",
-              null,
+        ? Table(
+            { class: "table--checks" },
+            TableBody(
+              {},
               ...checks.map((c) =>
-                h(
-                  "tr",
+                TableRow(
                   { class: c.pass ? "pass" : "fail" },
-                  h("td", { class: c.pass ? "pass" : "fail" }, icon(c.pass ? "check" : "x")),
-                  h("td", null, c.name),
-                  h("td", null, c.actual),
-                  h("td", null, c.expected),
+                  TableCell({ class: cn("glyph", c.pass ? "pass" : "fail") }, icon(c.pass ? "check" : "x")),
+                  TableCell({}, c.name),
+                  TableCell({}, c.actual),
+                  TableCell({}, c.expected),
                 ),
               ),
             ),
@@ -1136,48 +1119,54 @@ export function episodeView(main, id, app) {
         ? tts > 0
           ? frozen
             ? h("p", { class: "small muted" }, `Narration as uploaded: ${human === 1 ? "1 cue is" : `${human} cues are`} your own recording${human === 1 ? "" : "s"}; ${tts === 1 ? "1 cue is" : `${tts} cues are`} draft TTS.`)
-            : h(
-                "div",
-                { class: "banner" },
+            : Alert(
+                { variant: "destructive" },
                 icon("alert"),
-                h("div", { class: "spacer" }, h("strong", null, `Draft voice: ${tts} of ${cues} cues are synthetic.`), h("p", { class: "small" }, "The channel publishes with your voiceover. Record the cues into the episode's voice folder (see VOICEOVER on the right), then render the master again.")),
-                atGate ? h("button", { class: "btn btn--small btn--danger", onclick: () => void rerun(["voice_draft", "render"], RE_RENDER) }, "Render again with my recordings") : null,
+                AlertTitle({}, `Draft voice: ${tts} of ${cues} cues are synthetic.`),
+                AlertDescription(
+                  {},
+                  h("p", null, "The channel publishes with your voiceover. Record the cues into the episode's voice folder (see Voiceover on the right), then render the master again."),
+                  atGate ? Button({ variant: "outline", size: "sm", onclick: () => void rerun(["voice_draft", "render"], RE_RENDER) }, "Render again with my recordings") : null,
+                ),
               )
           : h("p", { class: "small muted" }, `Voiceover: all ${human} cues are your own recordings.`)
         : null,
       render.video ? player(render) : null,
       stalePackage
-        ? h(
-            "div",
-            { class: "banner banner--info" },
-            icon("alert"),
-            h("p", { class: "spacer" }, h("strong", null, "The package is older than this master."), " The film was rendered again after the critic wrote it, so its chapter times may be off."),
-            h(
-              "button",
-              {
-                class: "btn btn--small",
-                onclick: () =>
+        ? Alert(
+            { variant: "info" },
+            icon("info"),
+            AlertTitle({}, "The package is older than this master."),
+            AlertDescription(
+              {},
+              h("p", null, "The film was rendered again after the critic wrote it, so its chapter times may be off."),
+              Button(
+                {
+                  variant: "outline",
+                  size: "sm",
+                  onclick: () =>
                   void send(
                     "request-changes",
                     { target: "package", note: "The master was rendered again with a new narration build. Take the chapter times from the current timeline.json, check the description against the film as it is now, and re-audit the extracted frames." },
                     "The critic is updating the package.",
                   ),
-              },
-              "Have the critic update it",
+                },
+                "Have the critic update it",
+              ),
             ),
           )
         : null,
       checksTable(render.verification ?? {}),
       render.sheet || render.closing_frame
         ? block(
-            "FRAMES FROM THE ENCODED FILE",
-            h("div", { class: "shots shots--wide" }, ...(render.sheet ? [sheet(render.sheet, "2 × 2 verification sheet")] : []), ...(render.closing_frame ? [sheet(render.closing_frame, "Closing frame: primary sources")] : []), ...(render.title_frame ? [sheet(render.title_frame, "Title frame")] : [])),
+            "Frames from the encoded file",
+            h("div", { class: "shots" }, ...(render.sheet ? [sheet(render.sheet, "2 × 2 verification sheet")] : []), ...(render.closing_frame ? [sheet(render.closing_frame, "Closing frame: primary sources")] : []), ...(render.title_frame ? [sheet(render.title_frame, "Title frame")] : [])),
             render.frames?.length ? h("div", { class: "shots" }, ...render.frames.map((frame, i) => frameButton(frame, `Sample ${i + 1}`, `Sampled frame ${i + 1} from the master`))) : null,
           )
         : null,
       byId.package.status === "done"
         ? block(
-            "YOUTUBE PACKAGE",
+            "YouTube package",
             report.recommended_title ? h("p", null, h("span", { class: "muted" }, "Recommended title: "), h("strong", null, report.recommended_title)) : null,
             report.tags?.length ? h("p", { class: "small" }, h("span", { class: "muted" }, "Tags: "), report.tags.join(", ")) : null,
             lazy(() => fetchText(report.file ?? `build/${id}/youtube/package.md`), (text) => markdown(text), "Reading the package…", "package.md is missing"),
@@ -1193,29 +1182,26 @@ export function episodeView(main, id, app) {
     const published = kind === "published";
     const render = byId.render.output ?? {};
     const pkg = byId.package.output.report ?? {};
-    const upload = (path, label) => (path ? h("a", { class: "artifact", href: fileUrl(path), download: "" }, icon("download"), h("span", null, label), h("span", { class: "muted" }, path.split("/").pop())) : null);
-    return h(
-      "section",
-      { class: "pane signoff", "aria-labelledby": "stage-title" },
-      h("div", { class: "signoff__head" }, h("div", { class: "spacer" }, h("div", { class: "eyebrow" }, "MASTER SIGNED OFF"), h("h2", titleAttrs, published ? "Uploaded to YouTube" : "Ready for YouTube Studio"), h("p", { class: "muted" }, published ? "This episode is on the channel. Its master, captions and package stay here for the record." : "Upload the film, the captions and the description by hand in YouTube Studio, then mark the episode as uploaded.")), chip(published ? "published" : "approved")),
-      h("div", { class: "signoff__body" }, finalBody(d, byId, { frozen: published }), block("TO UPLOAD", h("div", { class: "artifacts" }, upload(render.video, "Film"), upload(render.srt, "Captions"), upload(pkg.file, "Package")))),
-      h(
-        "div",
-        { class: "signoff__actions" },
+    const upload = (path, label) => (path ? Button({ as: "a", variant: "outline", size: "sm", href: fileUrl(path), download: "" }, icon("download"), label, h("span", { class: "muted" }, path.split("/").pop())) : null);
+    return Card(
+      { as: "section", signoff: true, "aria-labelledby": "stage-title" },
+      CardHeader({}, CardTitle({ class: "text-lg", ...titleAttrs }, published ? "Uploaded to YouTube" : "Ready for YouTube Studio"), CardDescription({}, published ? "This episode is on the channel. Its master, captions and package stay here for the record." : "Upload the film, the captions and the description by hand in YouTube Studio, then mark the episode as uploaded."), CardAction({}, badge(published ? "published" : "approved"))),
+      CardContent({ class: "grid gap-4" }, finalBody(d, byId, { frozen: published }), block("To upload", h("div", { class: "flex flex-wrap gap-2" }, upload(render.video, "Film"), upload(render.srt, "Captions"), upload(pkg.file, "Package")))),
+      CardFooter({},
         published
-          ? ep.youtube_url ? h("a", { class: "btn", href: ep.youtube_url, target: "_blank", rel: "noopener noreferrer" }, icon("external"), "Watch it on YouTube") : null
-          : h("button", { class: "btn btn--primary", onclick: () => void markUploaded() }, icon("check"), "Mark as uploaded"),
-        !published && d.voice?.human_cues ? h("button", { class: "btn", onclick: () => void rerun(["voice_draft", "render"], RE_RENDER) }, icon("refresh"), "Render again with the recordings in the voice folder") : null,
+          ? ep.youtube_url ? Button({ as: "a", variant: "outline", href: ep.youtube_url, target: "_blank", rel: "noopener noreferrer" }, icon("external"), "Watch it on YouTube") : null
+          : Button({ onclick: () => void markUploaded() }, icon("check"), "Mark as uploaded"),
+        !published && d.voice?.human_cues ? Button({ variant: "outline", onclick: () => void rerun(["voice_draft", "render"], RE_RENDER) }, icon("refresh"), "Render again with the recordings in the voice folder") : null,
       ),
     );
   };
 
   const markUploaded = async () => {
-    const input = h("input", { class: "input", id: "upload-url", placeholder: "https://www.youtube.com/watch?v=… (optional)" });
-    const error = h("p", { class: "field-error", role: "alert" });
+    const input = Input({ id: "upload-url", placeholder: "https://www.youtube.com/watch?v=… (optional)" });
+    const error = FieldError({});
     const value = await dialog({
       title: `Mark ${id} as uploaded`,
-      body: h("div", { class: "field" }, h("label", { for: "upload-url" }, "Video URL"), input, h("p", { class: "hint" }, "Paste the link if you have it; Patchbay keeps it with the episode."), error),
+      body: Field({}, Label({ for: "upload-url" }, "Video URL"), input, FieldDescription({}, "Paste the link if you have it; Patchbay keeps it with the episode."), error),
       actions: [{ label: "Not yet", value: null }, { label: "Mark as uploaded", value: true, primary: true }],
       validate: () => {
         if (input.value.trim() && !/^https?:\/\/\S+$/.test(input.value.trim())) {
@@ -1233,24 +1219,19 @@ export function episodeView(main, id, app) {
     const step = s.step;
     const what = { failed: "failed", cancelled: "was stopped", interrupted: "was interrupted" }[step.status] ?? "failed";
     const who = step.def.profile;
-    return h(
-      "section",
-      { class: "pane pane--alert", "aria-labelledby": "stage-title" },
-      h("div", { class: "pane__head" }, h("h2", titleAttrs, step.def.title), h("span", { class: "spacer" }), who ? agentChip(who) : null, chip(step.status)),
-      h(
-        "div",
-        { class: "pane__body stack" },
+    return Card(
+      { as: "section", destructive: true, "aria-labelledby": "stage-title" },
+      CardHeader({}, CardTitle(titleAttrs, STEP_TITLES[step.id] ?? step.def.title), CardDescription({ class: "font-mono text-xs uppercase tracking-[0.04em]" }, step.def.title), CardAction({}, who ? agentBadge(who) : null, badge(step.status))),
+      CardContent(
+        { class: "grid gap-4" },
         h("p", { class: "lead" }, who ? `${who[0].toUpperCase()}${who.slice(1)} ${what} during this step. Its thread is kept: a retry continues the same conversation, so nothing it has read is lost.` : `This step ${what}.`),
         h("pre", { class: "pre failbox" }, step.error ?? "No error was recorded."),
         who ? h("p", { class: "small muted" }, "If it stopped with a question, answer it in the note. The note is read before it continues.") : null,
       ),
-      h(
-        "div",
-        { class: "signoff__actions" },
-        h(
-          "button",
+      CardFooter(
+        { class: "border-t" },
+        Button(
           {
-            class: "btn btn--primary",
             onclick: async () => {
               const note = who ? await noteDialog({ title: "Retry", label: "Note for the agent", hint: "Optional. Answer its questions or say what it should do differently.", confirmLabel: "Retry", required: false }) : "";
               if (note !== null) await send("retry", { note: note || undefined }, "Retrying.");
@@ -1264,19 +1245,17 @@ export function episodeView(main, id, app) {
   };
 
   const queuedPanel = (d, s) =>
-    h(
-      "section",
-      { class: "pane", "aria-labelledby": "stage-title" },
-      h("div", { class: "pane__head" }, h("h2", titleAttrs, s.step.def.title), h("span", { class: "spacer" }), chip("ready")),
-      h("div", { class: "pane__body" }, h("p", { class: "lead" }, RUNNING_TEXT[s.step.id] ?? "This step is next."), h("p", { class: "small muted" }, "It starts as soon as a run slot is free.")),
+    Card(
+      { as: "section", "aria-labelledby": "stage-title" },
+      CardHeader({}, CardTitle(titleAttrs, STEP_TITLES[s.step.id] ?? s.step.def.title), CardDescription({ class: "font-mono text-xs uppercase tracking-[0.04em]" }, s.step.def.title), CardAction({}, badge("ready"))),
+      CardContent({ class: "grid gap-2" }, h("p", { class: "lead" }, RUNNING_TEXT[s.step.id] ?? "This step is next."), h("p", { class: "small muted" }, "It starts as soon as a run slot is free.")),
     );
 
   const archivedPanel = (d) =>
-    h(
-      "section",
-      { class: "pane", "aria-labelledby": "stage-title" },
-      h("div", { class: "pane__head" }, h("h2", titleAttrs, "ARCHIVED"), h("span", { class: "spacer" }), chip("archived")),
-      h("div", { class: "pane__body stack" }, h("p", { class: "lead" }, "This episode is archived. Nothing runs for it until you restart it from a step."), h("button", { class: "btn", onclick: () => void restartFlow(d, d.steps.findIndex((x) => x.id === d.episode.current_step)) }, icon("refresh"), "Restart from a step…")),
+    Card(
+      { as: "section", "aria-labelledby": "stage-title" },
+      CardHeader({}, CardTitle(titleAttrs, "Archived"), CardAction({}, badge("archived"))),
+      CardContent({ class: "grid gap-4" }, h("p", { class: "lead" }, "This episode is archived. Nothing runs for it until you restart it from a step."), Button({ variant: "outline", onclick: () => void restartFlow(d, d.steps.findIndex((x) => x.id === d.episode.current_step)) }, icon("refresh"), "Restart from a step…")),
     );
 
   const importedPanel = (d) => {
@@ -1285,13 +1264,12 @@ export function episodeView(main, id, app) {
     const images = artifacts.filter((a) => a.kind === "image");
     const poster = artifacts.find((a) => a.kind === "image" && a.path.includes("title-frame"));
     const captions = artifacts.find((a) => a.kind === "captions" && a.path.startsWith("out/"));
-    return h(
-      "section",
-      { class: "pane signoff", "aria-labelledby": "stage-title" },
-      h("div", { class: "signoff__head" }, h("div", { class: "spacer" }, h("div", { class: "eyebrow" }, "PRODUCED BEFORE PATCHBAY"), h("h2", titleAttrs, d.episode.title), h("p", { class: "muted" }, "This episode was made before Patchbay existed, so it has no step history. Its files are listed on the right.")), chip("imported")),
-      h(
-        "div",
-        { class: "signoff__body stack" },
+    // The page header and the tracker already say this episode predates Patchbay; the card shows what it has.
+    return Card(
+      { as: "section", "aria-labelledby": "stage-title" },
+      CardHeader({}, CardTitle({ class: "text-lg", ...titleAttrs }, "The master and its frames"), CardDescription({}, "This episode was made before Patchbay existed, so it has no step history. Its files are listed on the right."), CardAction({}, badge("imported"))),
+      CardContent(
+        { class: "grid gap-4" },
         video ? player({ video: video.path, duration: d.episode.duration, title_frame: poster?.path, srt: captions?.path }) : null,
         images.length ? h("div", { class: "shots" }, ...images.map((a) => frameButton(a.path, a.title, a.path))) : null,
       ),
@@ -1300,21 +1278,17 @@ export function episodeView(main, id, app) {
 
   // ── The record beside the stage ───────────────────────────────────────────────
 
-  const paneHead = (title, ...extra) => h("div", { class: "pane__head" }, h("h2", null, title), ...extra);
-
   const stepsTable = (d) => {
     const rows = d.steps.filter((s) => !["pending", "skipped"].includes(s.status));
     if (!rows.length) return null;
     const perStep = {};
     for (const run of d.runs) perStep[run.step_id] = (perStep[run.step_id] ?? 0) + Number(run.tokens_in ?? 0) + Number(run.tokens_out ?? 0);
-    return h(
-      "section",
-      { class: "pane", "aria-label": "Step log" },
-      paneHead("STEP LOG"),
-      h(
-        "table",
-        { class: "steps" },
-        h("tbody", null, ...rows.map((s) => h("tr", null, h("td", null, h("div", { class: "mono small" }, s.def.title), s.fix_rounds ? h("div", { class: "muted small" }, `fix round ${s.fix_rounds}`) : null), h("td", null, chip(s.status)), h("td", { class: "mono small muted nowrap" }, s.def.profile ? tokens(perStep[s.id] ?? 0) : ""), h("td", null, d.runs.some((r) => r.step_id === s.id) ? h("button", { class: "iconbtn", "aria-label": `Show the run log of ${s.def.title}`, onclick: () => trace.show(s.id) }, icon("list")) : null)))),
+    return Card(
+      { as: "section", flush: true, "aria-label": "Step log" },
+      CardHeader({ flush: true }, CardTitle({}, "Step log")),
+      Table(
+        { class: "table--steps" },
+        TableBody({}, ...rows.map((s) => TableRow({}, TableCell({}, h("div", { class: "mono small" }, s.def.title), s.fix_rounds ? h("div", { class: "muted small" }, `fix round ${s.fix_rounds}`) : null), TableCell({}, badge(s.status)), TableCell({ class: "mono small muted nowrap" }, s.def.profile ? tokens(perStep[s.id] ?? 0) : ""), TableCell({ class: "w-10" }, d.runs.some((r) => r.step_id === s.id) ? Button({ variant: "ghost", size: "icon-sm", "aria-label": `Show the run log of ${s.def.title}`, onclick: () => trace.show(s.id) }, icon("list")) : null)))),
       ),
     );
   };
@@ -1333,22 +1307,20 @@ export function episodeView(main, id, app) {
       !v.recorded.length || busy || byId.scenes.status !== "done" || ["published", "archived"].includes(ep.status)
         ? null
         : current >= at("scenes") && current <= at("visuals_signoff")
-          ? h("button", { class: "btn", onclick: () => void rerun(["voice_draft", "stills"], { title: "Use your recordings?", message: "Patchbay rebuilds the narration from the recordings now in the voice folder and renders a fresh review frame for every scene, because scene timings follow the narration. It takes a few minutes.", confirmLabel: "Rebuild narration and frames" }) }, icon("refresh"), "Apply to narration and frames")
+          ? Button({ variant: "outline", onclick: () => void rerun(["voice_draft", "stills"], { title: "Use your recordings?", message: "Patchbay rebuilds the narration from the recordings now in the voice folder and renders a fresh review frame for every scene, because scene timings follow the narration. It takes a few minutes.", confirmLabel: "Rebuild narration and frames" }) }, icon("refresh"), "Apply to narration and frames")
           : current >= at("render")
-            ? h("button", { class: "btn", onclick: () => void rerun(["voice_draft", "render"], RE_RENDER) }, icon("refresh"), "Render again with these")
+            ? Button({ variant: "outline", onclick: () => void rerun(["voice_draft", "render"], RE_RENDER) }, icon("refresh"), "Render again with these")
             : null;
-    return h(
-      "section",
-      { class: "pane", "aria-label": "Voiceover" },
-      paneHead("VOICEOVER", v.complete ? chip("done", "complete") : v.human_cues ? chip("running", `${v.human_cues} / ${v.cues}`) : null),
-      h(
-        "div",
-        { class: "pane__body stack" },
+    return Card(
+      { as: "section", "aria-label": "Voiceover" },
+      CardHeader({}, CardTitle({}, "Voiceover"), CardAction({}, v.complete ? badge("done", "complete") : v.human_cues ? badge("running", `${v.human_cues} / ${v.cues}`) : null)),
+      CardContent(
+        { class: "grid gap-3" },
         h("p", { class: "small" }, h("span", { class: "mono" }, `voice/${id}/`), h("br"), h("span", { class: "muted" }, "One file per cue named after the cue, or a whole scene as scene-<id>.")),
-        h("div", { class: "bar", role: "img", "aria-label": `${v.human_cues} of ${v.cues} cues recorded` }, h("i", { style: { width: `${pct}%` } }), pct < 100 ? h("i", { class: "tts", style: { width: `${100 - pct}%` } }) : null),
+        Progress({ role: "img", "aria-label": `${v.human_cues} of ${v.cues} cues recorded` }, ProgressIndicator({ width: `${pct}%` }), pct < 100 ? ProgressIndicator({ tone: "tts", width: `${100 - pct}%` }) : null),
         h("p", { class: "small" }, v.complete ? `All ${v.cues} cues have your recording.` : v.human_cues ? `${v.human_cues} of ${v.cues} cues recorded; the other ${v.cues - v.human_cues} are draft TTS.` : `No recordings yet. All ${v.cues} cues are draft TTS for now.`),
         v.scene_takes.length ? h("p", { class: "small muted" }, "Whole-scene takes: ", v.scene_takes.join(", ")) : null,
-        v.missing.length ? h("details", { class: "small" }, h("summary", null, `${v.missing.length} cues without a recording`), h("p", { class: "mono muted wrap" }, v.missing.join(", "))) : null,
+        v.missing.length ? AccordionItem({ class: "-my-1" }, AccordionTrigger({ class: "py-2 text-[13px]" }, `${v.missing.length} cues without a recording`), AccordionContent({ class: "pb-2" }, h("p", { class: "mono muted wrap" }, v.missing.join(", ")))) : null,
         sheet ? h("p", null, artifactLink(sheet)) : null,
         built ? h("p", { class: "small muted" }, `Last narration build: ${built.human_cues} human, ${built.tts_cues} draft TTS · ${mmss(built.duration)}`) : null,
         apply,
@@ -1360,7 +1332,7 @@ export function episodeView(main, id, app) {
     if (!d.artifacts.length) return null;
     const order = Object.fromEntries(d.steps.map((s, i) => [s.id, i]));
     const artifacts = [...d.artifacts].sort((a, b) => (order[a.step_id] ?? 99) - (order[b.step_id] ?? 99) || a.path.localeCompare(b.path));
-    return h("section", { class: "pane", "aria-label": "Files" }, paneHead("FILES", h("span", { class: "muted small" }, artifacts.length)), h("div", { class: "pane__body artifacts" }, ...artifacts.map(artifactLink)));
+    return Card({ as: "section", flush: true, "aria-label": "Files" }, CardHeader({ flush: true }, CardTitle({}, "Files"), CardAction({}, h("span", { class: "small muted" }, artifacts.length))), h("ul", { class: "file-list" }, ...artifacts.map(fileRow)));
   };
 
   const logPanel = (d, byId) => {
@@ -1373,17 +1345,16 @@ export function episodeView(main, id, app) {
     ]
       .sort((x, y) => y.ts - x.ts)
       .slice(0, 40);
-    return h(
-      "section",
-      { class: "pane", "aria-label": "Record" },
-      paneHead("RECORD"),
+    return Card(
+      { as: "section", flush: true, "aria-label": "Record" },
+      CardHeader({ flush: true }, CardTitle({}, "Record")),
       rows.length
         ? h(
             "ol",
             { class: "decisions" },
             ...rows.map((row) => h("li", null, h("div", { class: "what" }, clock(row.ts), "  ", row.who), h("div", { class: "note" }, row.text), row.note ? h("pre", { class: "pre small muted wrap" }, row.note) : null)),
           )
-        : h("p", { class: "pane__body small muted" }, "Nothing recorded yet. Every sign-off, note and fix round appears here."),
+        : h("p", { class: "px-6 py-4 text-[13px] text-muted-foreground" }, "Nothing recorded yet. Every sign-off, note and fix round appears here."),
     );
   };
 

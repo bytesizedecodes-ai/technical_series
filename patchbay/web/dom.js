@@ -37,6 +37,8 @@ const ICONS = {
   stop: "M7 7h10v10H7z",
   arrowRight: "M5 12h14M13 6l6 6-6 6",
   arrowLeft: "M19 12H5M11 6l-6 6 6 6",
+  chevronRight: "M9 6l6 6-6 6",
+  chevronDown: "M6 9l6 6 6-6",
   file: "M7 3h7l5 5v13H7zM14 3v5h5",
   image: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.5v.5",
   film: "M4 5h16v14H4zM4 9.5h16M4 14.5h16M8.5 5v14M15.5 5v14",
@@ -58,10 +60,12 @@ const ICONS = {
   edit: "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4",
   archive: "M3 4h18v5H3zM5 9h14v11H5zM10 13h4",
   trash: "M5 7h14M10 7V4.5h4V7M7 7l1 13.5h8L17 7M10 11v6M14 11v6",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.5v.5",
+  loader: "M21 12a9 9 0 1 1-9-9",
 };
 
-/** 1.6px monoline icon drawn in the current text colour. */
-export function icon(name, label = "") {
+/** 1.6px monoline icon drawn in the current text colour. `attrs` are set on the svg (a class sizes it). */
+export function icon(name, label = "", attrs = {}) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   // A definite size, so the icon takes its place in a flex row instead of collapsing or wrapping its label.
@@ -78,6 +82,14 @@ export function icon(name, label = "") {
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("d", ICONS[name] ?? ICONS.file);
   svg.append(path);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value == null || value === false) continue;
+    if (key === "class") svg.setAttribute("class", value);
+    else if (key === "style" && typeof value === "object") Object.assign(svg.style, value);
+    else svg.setAttribute(key, String(value));
+  }
+  // A named icon is shown to assistive technology; an unlabelled one is decoration.
+  if (attrs["aria-label"] && !("aria-hidden" in attrs)) svg.removeAttribute("aria-hidden");
   return svg;
 }
 

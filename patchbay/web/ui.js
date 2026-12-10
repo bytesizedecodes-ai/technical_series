@@ -1,5 +1,6 @@
-// Shared interface pieces: chips, the tracker, dialogs, lightbox, state panels, a safe markdown renderer.
-import { h, icon, tokens } from "../dom.js";
+// Shared interface pieces: badges, the tracker, dialogs, the lightbox, state panels, a safe markdown renderer.
+import { h, icon, tokens } from "./dom.js";
+import { Alert, AlertDescription, Badge, Button, DialogClose, DialogFooter, DialogHeader, DialogTitle, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Skeleton } from "./components.js";
 
 export const STAGES = [
   { id: "brief", label: "Brief", steps: ["pitch", "spec", "brief"] },
@@ -26,33 +27,32 @@ export const STEP_TITLES = {
   final_signoff: "Master sign-off",
 };
 
+/** Step and episode statuses: the badge variant, and what it says. */
 const STATUS = {
-  pending: ["", "Not started"],
+  pending: ["outline", "Not started"],
   ready: ["running", "Queued"],
   running: ["running", "Running"],
   needs_human: ["waiting", "Needs you"],
   waiting: ["waiting", "Needs you"],
-  failed: ["failed", "Failed"],
-  cancelled: ["failed", "Cancelled"],
-  interrupted: ["failed", "Interrupted"],
-  done: ["done", "Done"],
-  approved: ["done", "Signed off"],
-  published: ["done", "Uploaded"],
-  draft: ["", "Draft"],
-  imported: ["", "Imported"],
-  archived: ["", "Archived"],
-  skipped: ["", "Skipped"],
+  failed: ["destructive", "Failed"],
+  cancelled: ["destructive", "Cancelled"],
+  interrupted: ["destructive", "Interrupted"],
+  done: ["default", "Done"],
+  approved: ["default", "Signed off"],
+  published: ["default", "Uploaded"],
+  draft: ["outline", "Draft"],
+  imported: ["outline", "Imported"],
+  archived: ["outline", "Archived"],
+  skipped: ["outline", "Skipped"],
 };
 
-/** A status chip: cobalt while something runs, crimson when it needs you, solid ink when it is done. */
-export function chip(status, label) {
-  const [tone, text] = STATUS[status] ?? ["", status];
-  return h("span", { class: `chip${tone ? ` chip--${tone}` : ""}` }, text === "Needs you" ? icon("diamond") : text === "Running" || text === "Queued" ? icon("clock") : null, label ?? text);
+/** A status badge: cobalt while something runs, crimson when it needs you, solid ink when it is done. */
+export function badge(status, label) {
+  const [variant, text] = STATUS[status] ?? ["outline", status];
+  return Badge({ variant }, text === "Needs you" ? icon("diamond") : text === "Running" || text === "Queued" ? icon("clock") : null, label ?? text);
 }
 
-export function agentChip(profile) {
-  return h("span", { class: "chip chip--agent" }, profile);
-}
+export const agentBadge = (profile) => Badge({ variant: "secondary", class: "font-mono" }, profile);
 
 /** Tokens used, and the share of them that came back from the model's prompt cache, which is billed far lower. */
 export function tokenNote(use, title = "Tokens used by the agents") {
@@ -121,7 +121,7 @@ export function debounce(fn, ms = 160) {
 
 export function toast(message, kind = "info") {
   const region = document.getElementById("toast-region");
-  const el = h("div", { class: `toast${kind === "error" ? " toast--error" : ""}` }, icon(kind === "error" ? "alert" : "check"), message);
+  const el = h("div", { class: `toast toast--${kind}` }, icon(kind === "error" ? "alert" : kind === "info" ? "info" : "check"), message);
   region.append(el);
   setTimeout(() => el.remove(), kind === "error" ? 9000 : 4500);
 }
@@ -142,7 +142,7 @@ export function lightbox(src, caption = "") {
       "aria-label": caption || "Image",
       onclick: (event) => event.target === overlay && close(),
     },
-    h("button", { class: "iconbtn", "aria-label": "Close image", onclick: close }, icon("x")),
+    Button({ variant: "ghost", size: "icon-sm", "aria-label": "Close image", onclick: close }, icon("x")),
     h("figure", null, h("img", { src, alt: caption || "", onclick: (event) => event.stopPropagation() }), caption ? h("figcaption", null, caption) : null),
   );
   const onKey = (event) => {
@@ -156,32 +156,21 @@ export function lightbox(src, caption = "") {
 /** A modal dialog. `body` is a node; `actions` are [{label, value, primary, danger}]. Resolves with the clicked value. */
 export function dialog({ title, body, actions = [{ label: "Close", value: null }], validate }) {
   return new Promise((resolve) => {
-    const el = h("dialog", { "aria-label": title });
     const close = (value) => {
       el.close();
       el.remove();
       resolve(value);
     };
-    el.append(
-      h("div", { class: "dialog__head" }, h("h2", null, title), h("button", { class: "iconbtn", "aria-label": "Close dialog", onclick: () => close(null) }, icon("x"))),
-      h("div", { class: "dialog__body" }, body),
-      h(
-        "div",
-        { class: "dialog__foot" },
-        actions.map((action) =>
-          h(
-            "button",
-            {
-              class: `btn${action.primary ? " btn--primary" : ""}${action.danger ? " btn--danger" : ""}`,
-              onclick: () => {
-                if (validate && !validate()) return;
-                close(action.value);
-              },
-            },
-            action.label,
-          ),
-        ),
-      ),
+    const el = h(
+      "dialog",
+      { "aria-label": title },
+      DialogClose({ onclick: () => close(null) }),
+      DialogHeader({}, DialogTitle({}, title)),
+      body,
+      DialogFooter({}, actions.map((action) => Button({ variant: action.danger ? "destructive" : action.primary ? "default" : "outline", onclick: () => {
+        if (validate && !validate()) return;
+        close(action.value);
+      } }, action.label))),
     );
     el.addEventListener("cancel", (event) => {
       event.preventDefault();
@@ -189,7 +178,7 @@ export function dialog({ title, body, actions = [{ label: "Close", value: null }
     });
     document.getElementById("modal-root").append(el);
     el.showModal();
-    el.querySelector("input, textarea, select, button.btn")?.focus();
+    el.querySelector("input, textarea, select, [data-slot=dialog-footer] button")?.focus();
   });
 }
 
@@ -198,11 +187,11 @@ export async function confirmDialog({ title, message, confirmLabel = "Confirm", 
   return value === true;
 }
 
-// ── State panels ─────────────────────────────────────────────────────────────
+// ── State panels: empty, loading, error ───────────────────────────────────────
 
 const RACK_ART = h(
   "svg",
-  { class: "state__art", viewBox: "0 0 180 72", fill: "none", stroke: "currentColor", "stroke-width": 1.5, "aria-hidden": "true" },
+  { class: "h-[72px] w-[180px] text-border", viewBox: "0 0 180 72", fill: "none", stroke: "currentColor", "stroke-width": 1.5, "aria-hidden": "true" },
   ...[
     "M2 6h176v60H2z",
     "M2 26h176",
@@ -217,20 +206,22 @@ const RACK_ART = h(
 );
 
 export function emptyState({ title, text, action }) {
-  return h("div", { class: "state" }, RACK_ART, h("h2", null, title), text ? h("p", null, text) : null, action ?? null);
+  return Empty(
+    { class: "md:p-6" },
+    EmptyHeader({}, EmptyMedia({}, RACK_ART), EmptyTitle({}, title), text ? EmptyDescription({}, text) : null),
+    action ? EmptyContent({}, action) : null,
+  );
 }
 
 export function loadingState(label = "Loading…") {
-  return h("div", { class: "state", role: "status" }, h("span", { class: "skeleton", "aria-hidden": "true" }, "loading"), h("span", { class: "small muted" }, label));
+  return Empty({ role: "status", class: "md:p-6" }, EmptyHeader({}, Skeleton({ class: "h-3 w-40", "aria-hidden": "true" }), h("span", { class: "small muted" }, label)));
 }
 
 export function errorState(message, onRetry, title = "That did not load") {
-  return h(
-    "div",
-    { class: "state", role: "alert" },
-    h("h2", null, title),
-    h("p", null, message),
-    onRetry ? h("button", { class: "btn", onclick: onRetry }, icon("refresh"), "Try again") : null,
+  return Empty(
+    { role: "alert", class: "md:p-6" },
+    EmptyHeader({}, EmptyTitle({}, title), EmptyDescription({}, message)),
+    onRetry ? EmptyContent({}, Button({ variant: "outline", size: "sm", onclick: onRetry }, icon("refresh"), "Try again")) : null,
   );
 }
 

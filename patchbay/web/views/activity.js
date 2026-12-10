@@ -1,6 +1,7 @@
 // Everything that happened, newest first, across every episode.
 import { api } from "../api.js";
 import { clock, h, timeAgo } from "../dom.js";
+import { Card, CardContent, Field, Label, Select, cn } from "../components.js";
 import { emptyState, errorState, loadingState } from "../ui.js";
 
 const ACTOR = { patchbay: "Patchbay", you: "You" };
@@ -8,7 +9,7 @@ const ACTOR = { patchbay: "Patchbay", you: "You" };
 export function eventRow(event) {
   return h(
     "li",
-    { class: `event${event.type ? ` event--${event.type}` : ""}` },
+    { class: cn("event", event.type && `event--${event.type}`) },
     h("time", { datetime: new Date(event.ts * 1000).toISOString(), title: new Date(event.ts * 1000).toLocaleString() }, clock(event.ts)),
     h("span", { class: "who" }, ACTOR[event.actor] ?? event.actor),
     event.episode_id ? h("a", { class: "mono small", href: `/episodes/${event.episode_id}` }, event.episode_id) : h("span", null),
@@ -21,8 +22,8 @@ export function activityView(main, app) {
   let episodes = [];
   let filter = "";
   const list = h("ol", { class: "feed", "aria-label": "Activity" });
-  const select = h("select", { class: "select", id: "activity-filter", onchange: () => { filter = select.value; draw(); } });
-  const body = h("div", { class: "pane__body pane__body--flush" });
+  const select = Select({ id: "activity-filter", onchange: () => { filter = select.value; draw(); } });
+  const body = CardContent({ flush: true });
 
   const draw = () => {
     select.replaceChildren(h("option", { value: "" }, "All episodes"), ...episodes.map((episode) => h("option", { value: episode.id, selected: filter === episode.id }, `${episode.id} · ${episode.title}`)));
@@ -46,8 +47,8 @@ export function activityView(main, app) {
 
   body.append(loadingState());
   main.append(
-    h("div", { class: "page-head" }, h("div", null, h("div", { class: "eyebrow" }, "Audit trail"), h("h1", null, "Activity")), h("div", { class: "field" }, h("label", { for: "activity-filter" }, "Episode"), select)),
-    h("section", { class: "pane", "aria-label": "Recent activity" }, body),
+    h("div", { class: "page-head" }, h("h1", null, "Activity"), Field({ class: "w-72" }, Label({ for: "activity-filter" }, "Episode"), select)),
+    Card({ as: "section", flush: true, "aria-label": "Recent activity" }, body),
   );
   return {
     refresh: load,

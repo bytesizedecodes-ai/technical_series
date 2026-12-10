@@ -1,6 +1,7 @@
 // Patchbay — browser app. Path routing, one live event stream, and views that refetch on change.
 import { api, subscribe } from "./api.js";
 import { h } from "./dom.js";
+import { Badge, TabsList, TabsTrigger } from "./components.js";
 import { debounce, errorState } from "./ui.js";
 import { activityView } from "./views/activity.js";
 import { episodesView } from "./views/episodes.js";
@@ -43,17 +44,16 @@ const app = {
 
 function topbar(active) {
   const tab = (href, id, label, count) =>
-    h(
-      "a",
-      { class: "tab", href, "aria-current": active === id ? "page" : undefined },
+    TabsTrigger(
+      { as: "a", href, active: active === id, "aria-current": active === id ? "page" : undefined },
       label,
-      count ? h("span", { class: "tab__count", "aria-label": `${count} need you` }, count) : null,
+      count ? Badge({ variant: "destructive", class: "h-4 min-w-4 px-1 tabular-nums", "aria-label": `${count} need you` }, count) : null,
     );
   return h(
     "header",
     { class: "topbar", id: "topbar" },
     h("a", { class: "wordmark", href: "/", "aria-label": "Patchbay, episodes" }, MARK, h("span", { class: "wordmark__name" }, "PATCHBAY"), h("span", { class: "wordmark__sub" }, "TECHNICAL SERIES")),
-    h("nav", { class: "tabs", "aria-label": "Sections" }, tab("/", "episodes", "Episodes", app.needs), tab("/rack", "rack", "Rack"), tab("/activity", "activity", "Activity"), tab("/settings", "settings", "Settings")),
+    h("nav", { "aria-label": "Sections" }, TabsList({}, tab("/", "episodes", "Episodes", app.needs), tab("/rack", "rack", "Rack"), tab("/activity", "activity", "Activity"), tab("/settings", "settings", "Settings"))),
     h("div", { class: `topbar__status${app.live ? "" : " live--off"}`, role: "status" }, h("span", { class: "live" }, h("i", { class: "live__dot", "aria-hidden": "true" }), app.live ? "server connected" : "reconnecting…"), app.needs ? h("span", null, `${app.needs} waiting on you`) : null),
   );
 }
@@ -62,7 +62,7 @@ function drawTopbar() {
   const bar = document.getElementById("topbar");
   const focused = bar.contains(document.activeElement) ? document.activeElement.getAttribute("href") : null;
   bar.replaceWith(topbar(VIEWS.find((view) => view.pattern.test(app.path))?.tab));
-  if (focused) [...document.querySelectorAll(".tab")].find((tab) => tab.getAttribute("href") === focused)?.focus();
+  if (focused) [...document.querySelectorAll("[data-slot=tabs-trigger]")].find((tab) => tab.getAttribute("href") === focused)?.focus();
 }
 
 async function refreshCounts() {

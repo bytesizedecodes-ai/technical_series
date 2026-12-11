@@ -9,6 +9,7 @@ export const FLAGS = [
   ["scenes", "Scenes"],
   ["frames", "Frames"],
   ["video", "Video"],
+  ["thumbnail", "Thumbnail"],
   ["package", "Package"],
   ["published", "Published"],
 ];

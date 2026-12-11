@@ -1,5 +1,6 @@
 {
   "course": "cryptography",
   "level": 1,
-  "number": 1
+  "number": 1,
+  "thumbnail": ["WHAT IS", "CRYPTOGRAPHY?"]
 }

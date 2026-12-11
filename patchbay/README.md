@@ -22,7 +22,7 @@ Node's own modules, and `npm start` rebuilds the stylesheet first.
 | **Home** | Progress per course (planned, started, rendered, published), what changed recently, what is next. |
 | **Courses** | The curriculum: every course, its levels and modules as tables — title, hook, on-screen artifact, terms, and a status column that links to the episode. |
 | **Episodes** | Every `epXX` on disk, including research-only folders. |
-| **Episode** | A large viewport with an inspector rail beside it. Tabs: **Screens** (review frames by scene, with captions, a full-size viewer with zoom and per-frame notes), **Video** (a player with cue timeline, chapters, captions toggle, keyboard shortcuts, frame stepping and A–B loop, plus the delivery checks), **Script** (scenes and cues, with pronunciation and human coverage), **Sources**, **Voiceover** (your recordings, playback, what they cover), **Package** (the YouTube package with copy buttons), **Files** (everything else, including research artifacts). |
+| **Episode** | A large viewport with an inspector rail beside it. Tabs: **Screens** (review frames by scene, with captions, a full-size viewer with zoom and per-frame notes), **Video** (a player with cue timeline, chapters, captions toggle, keyboard shortcuts, frame stepping and A–B loop, plus the delivery checks), **Script** (scenes and cues, with pronunciation and human coverage), **Sources**, **Voiceover** (your recordings, playback, what they cover), **Package** (the YouTube thumbnail and the package with copy buttons), **Files** (everything else, including research artifacts). |
 | **Method** | `docs/curriculum/README.md`, the teaching and production method. |
 | **Pitches** | Every pitch set with the chosen pitch marked. |
 | **Activity** | Recent file changes, grouped by episode. |
@@ -52,7 +52,7 @@ The verification tests measure the real `out/ep01-session-cookie.mp4` when it is
 - The repository is the whole record: `src/episodes/<ep>/` (script, scenes, timeline, meta),
   `build/<ep>/` (sources, captions, recording sheet, narration, YouTube package),
   `public/audio/<ep>/narration.wav`, `out/stills/<ep>/<tag>/` (review frames per render, with
-  `manifest.json`), `out/` (the master `<ep>-<slug>.mp4` and its `.srt`), `docs/` (curriculum, pitches).
+  `manifest.json`), `out/` (the master `<ep>-<slug>.mp4`, its `.srt` and its YouTube thumbnail `<ep>-thumbnail.png`), `docs/` (curriculum, pitches).
 - `patchbay/data/` — Patchbay's own log. The old production database stays there as a record; the viewer
   no longer opens it. Not committed.
 

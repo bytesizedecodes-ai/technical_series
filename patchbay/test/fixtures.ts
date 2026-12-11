@@ -6,13 +6,24 @@ import path from "node:path";
 
 export type Fixture = {
   root: string;
-  write: (rel: string, content: string) => void;
+  write: (rel: string, content: string | Uint8Array) => void;
   /** Move a file's modification time forward, so the next scan sees a change (mtimes are counted in seconds). */
   touch: (rel: string, seconds?: number) => void;
   cleanup: () => void;
 };
 
 export const EP01_TITLE = "What Is Cryptography? Locking a Message in Plain Sight";
+
+/** The first bytes of a PNG of this size: enough for its dimensions to be read, not enough to display it. */
+export const PNG_HEADER = (width: number, height: number) => {
+  const head = Buffer.alloc(33);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(head, 0);
+  head.writeUInt32BE(13, 8);
+  head.write("IHDR", 12, "latin1");
+  head.writeUInt32BE(width, 16);
+  head.writeUInt32BE(height, 20);
+  return head;
+};
 
 export const SCRIPT = {
   id: "ep01",
@@ -88,7 +99,7 @@ export const PITCHES = {
 export function repository(): Fixture {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "patchbay-repo-"));
   let clock = Math.floor(Date.now() / 1000) - 3600;
-  const write = (rel: string, content: string) => {
+  const write = (rel: string, content: string | Uint8Array) => {
     const file = path.join(root, rel);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, content);
@@ -121,6 +132,7 @@ export function repository(): Fixture {
   write("out/ep01-session-cookie.mp4", "....mp4");
   write("out/ep01-session-cookie.srt", "1\n00:00:01,000 --> 00:00:04,500\nAfter you log in.\n");
   write("out/ep01-title-frame.png", "....png");
+  write("out/ep01-thumbnail.png", PNG_HEADER(3840, 2160));
   json("out/stills/ep01/v1/manifest.json", {
     ep: "ep01",
     composition: "Explainer",

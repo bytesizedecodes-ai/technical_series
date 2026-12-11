@@ -43,7 +43,8 @@ const AUDIO_EXTS = [".wav", ".m4a", ".mp3", ".aac", ".flac", ".ogg"];
 
 const epDir = path.join(ROOT, "src/episodes", EP);
 const script = JSON.parse(await fsp.readFile(path.join(epDir, "script.json"), "utf8"));
-// The cloned voice speaks at its natural pace; `speed` in script.json applies only when set.
+// The cloned voice speaks at its natural pace; `speed` in script.json applies only when set. It is a
+// time-stretch laid over cached speech, so changing it re-times the narration without speaking again.
 const SPEED = script.speed ?? 1;
 const REF_AUDIO = path.join(ROOT, "voice/reference/suren-reference.wav");
 const REF_TEXT = path.join(ROOT, "voice/reference/suren-reference.txt");
@@ -157,11 +158,8 @@ const speakUncached = async (jobs, reference) => {
   }
   for (const job of jobs) {
     if (!fs.existsSync(job.out)) throw new Error(`The engine wrote no file for ${JSON.stringify(job.text.slice(0, 40))}`);
-    // The engine writes raw 24 kHz float32; trim and pad here so the cache holds the final form.
-    const buf = await fsp.readFile(job.out);
-    const samples = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
-    const trimmed = trimPad(applySpeed(samples));
-    await fsp.writeFile(job.out, Buffer.from(trimmed.buffer));
+    // The engine writes raw 24 kHz float32, and that is what the cache holds: trimming and pace
+    // come later, per build (see cueChunk).
   }
 };
 
@@ -205,10 +203,11 @@ if (SCRIPT_ONLY) {
     }
   }
 } else {
-  const chunkPath = (text) => {
-    const key = createHash("sha256").update(`qwen3-1.7b|${refTag}|${SPEED}|${text}`).digest("hex").slice(0, 12);
-    return path.join(buildDir, "chunks", `${key}.f32`);
-  };
+  const hash = (key) => createHash("sha256").update(key).digest("hex").slice(0, 12);
+  // The engine's own output for a line: keyed by voice and text only, never by speed.
+  const rawPath = (text) => path.join(buildDir, "chunks", `${hash(`qwen3-1.7b|${refTag}|raw|${text}`)}.f32`);
+  // Clips cached before pace was separated from the cache, keyed with the speed they were finished at.
+  const oldPath = (text, speed) => path.join(buildDir, "chunks", `${hash(`qwen3-1.7b|${refTag}|${speed}|${text}`)}.f32`);
 
   const readChunk = async (file) =>
     fsp
@@ -219,6 +218,17 @@ if (SCRIPT_ONLY) {
         return buf.byteLength % 4 === 0 && seconds > 0.2 && seconds < 30 ? samples : null;
       })
       .catch(() => null);
+
+  /** The finished clip for one cloned line at this script's pace; null until the engine has spoken it. */
+  const cueChunk = async (text) => {
+    const raw = await readChunk(rawPath(text));
+    if (raw) return trimPad(applySpeed(raw));
+    const finished = await readChunk(oldPath(text, SPEED));
+    if (finished) return finished;
+    // An older clip at natural pace is as good a starting point for the stretch as the raw output.
+    const natural = SPEED === 1 ? null : await readChunk(oldPath(text, 1));
+    return natural ? trimPad(applySpeed(natural)) : null;
+  };
 
   const build = async () => {
     const reference = readReference();
@@ -231,8 +241,8 @@ if (SCRIPT_ONLY) {
       for (const cap of scene.captions) {
         if (findRecording(cap.cue)) continue;
         const text = cap.say ?? cap.show;
-        if (await readChunk(chunkPath(text))) continue;
-        jobs.push({ text, out: chunkPath(text) });
+        if (await cueChunk(text)) continue;
+        jobs.push({ text, out: rawPath(text) });
       }
     }
 
@@ -269,7 +279,7 @@ if (SCRIPT_ONLY) {
       } else {
         for (const [i, cap] of scene.captions.entries()) {
           const cueRec = findRecording(cap.cue);
-          const samples = cueRec ? loadAudio(cueRec) : await readChunk(chunkPath(cap.say ?? cap.show));
+          const samples = cueRec ? loadAudio(cueRec) : await cueChunk(cap.say ?? cap.show);
           const sourceTag = cueRec ? "HUMAN" : "CLONE";
           if (cueRec) humanCount++;
           else cloneCount++;

@@ -2,10 +2,11 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildThumbnail, thumbnailSpec } from "./thumbnail.mjs";
 
-// Renders one episode's master and puts its captions beside it:
+// Renders one episode's master and puts its captions and its YouTube thumbnail beside it:
 //
-//   node scripts/render.mjs ep03                  → out/ep03-<slug>.mp4 and out/ep03-<slug>.srt
+//   node scripts/render.mjs ep03                  → out/ep03-<slug>.mp4, out/ep03-<slug>.srt and out/ep03-thumbnail.png
 //   node scripts/render.mjs ep03 --slug my-name
 //
 // The slug comes from --slug, then the episode's meta.json, then its title in script.json. ep01 keeps
@@ -44,6 +45,9 @@ const script = readJson(path.join(episodeDir, "script.json"));
 const slug = slugify(option("--slug") ?? readJson(path.join(episodeDir, "meta.json"))?.slug ?? script?.title) || (epId === "ep01" ? "session-cookie" : "episode");
 const video = path.join(ROOT, "out", `${epId}-${slug}.mp4`);
 
+// The thumbnail is checked before the long render, so an episode without a thumbnail title stops here.
+const thumbnailProps = thumbnailSpec(epId);
+
 execFileSync(path.join(ROOT, "node_modules", ".bin", "remotion"), ["render", "src/index.ts", composition, video, "--overwrite"], { cwd: ROOT, stdio: "inherit" });
 
 let captions = null;
@@ -55,3 +59,4 @@ if (fs.existsSync(srt)) {
 
 const relative = (file) => path.relative(ROOT, file).split(path.sep).join("/");
 console.log(JSON.stringify({ ep: epId, composition, video: relative(video), srt: captions ? relative(captions) : null }));
+console.log(JSON.stringify({ ep: epId, thumbnail: await buildThumbnail(epId, thumbnailProps) }));

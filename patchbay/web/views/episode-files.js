@@ -1,6 +1,6 @@
 // The Sources, Voiceover, Package and Files tabs: the documents around an episode, read from the repository.
 import { fileUrl } from "../api.js";
-import { Card, CardDescription, CardHeader, CardTitle, Progress, ProgressIndicator } from "../components.js";
+import { Badge, Card, CardDescription, CardHeader, CardTitle, Progress, ProgressIndicator } from "../components.js";
 import { bytes, by, h, icon, kindOf, timeAgo } from "../dom.js";
 import { suggestions } from "../prompts.js";
 import { copyButton, emptyState, fetchText, fileButton, fileRow, lazy, markdown, tag } from "../ui.js";
@@ -120,14 +120,55 @@ const seconds = (stamp) => {
   return parts.reduce((total, part) => total * 60 + part, 0);
 };
 
+/** The YouTube thumbnail: the picture, what it measures, and whether YouTube takes it. */
+function thumbnailPane(episode) {
+  const thumbnail = episode.thumbnail;
+  if (!thumbnail) {
+    return pane(
+      "Thumbnail",
+      "The picture viewers see before they choose the video. It is typeset from the series template in real text, never drawn by an image model.",
+      h("div", { class: "pane-actions" }, copyButton(suggestions(episode).find((item) => /thumbnail/i.test(item.label))?.prompt ?? "", "Copy the request", "Copied. Paste it into ZCode.")),
+    );
+  }
+  const measured = thumbnail.width != null ? `${thumbnail.width} × ${thumbnail.height}` : "not a readable PNG";
+  return pane(
+    "Thumbnail",
+    "The picture viewers see before they choose the video. Click it to see it full size.",
+    h(
+      "div",
+      { class: "thumbnail" },
+      h(
+        "button",
+        {
+          type: "button",
+          class: "thumbnail__shot",
+          "aria-haspopup": "dialog",
+          "aria-label": `Open the thumbnail of ${episode.id} full size`,
+          onclick: () => openViewer({ items: [{ src: fileUrl(thumbnail.path), alt: `${episode.id} thumbnail` }], title: `${episode.id} · thumbnail` }),
+        },
+        h("img", { src: fileUrl(thumbnail.path), alt: "", loading: "lazy", decoding: "async" }),
+      ),
+      h(
+        "div",
+        { class: "thumbnail__meta" },
+        thumbnail.ready ? Badge({ variant: "default" }, icon("check"), "Ready for YouTube") : Badge({ variant: "destructive" }, icon("x"), "Not what YouTube takes"),
+        h("span", { class: "muted small" }, [measured, bytes(thumbnail.size), thumbnail.ready ? "" : "YouTube takes 16:9, at least 640 px wide, under 50 MB"].filter(Boolean).join(" · ")),
+      ),
+      h("p", { class: "mono small muted wrap" }, thumbnail.path, ` · changed ${timeAgo(thumbnail.mtime)}`),
+    ),
+  );
+}
+
 export function buildPackage(episode, { goTo }) {
+  // The thumbnail is part of what goes to YouTube Studio, so it is shown before the package document exists.
+  const thumbnail = thumbnailPane(episode);
   if (!episode.package) {
     return {
-      el: emptyState({
+      el: h("div", { class: "stack" }, thumbnail, emptyState({
         title: "No YouTube package yet",
         text: "Titles, a description with the primary sources, one chapter per scene, and tags.",
         action: copyButton(suggestions(episode).find((item) => /package/i.test(item.label))?.prompt ?? "", "Copy the request", "Copied. Paste it into ZCode."),
-      }),
+      })),
       cleanup() {},
     };
   }
@@ -149,6 +190,7 @@ export function buildPackage(episode, { goTo }) {
   const el = h(
     "div",
     { class: "stack" },
+    thumbnail,
     episode.videos.length ? pane("Chapters", "Click one to watch that scene.", chapters) : null,
     documentCard("package.md", "What goes into YouTube Studio.", episode.package, body.el),
     episode.meta?.youtube_url ? pane("On YouTube", null, h("a", { class: "linkish", href: episode.meta.youtube_url, target: "_blank", rel: "noopener noreferrer" }, icon("external"), episode.meta.youtube_url)) : null,
@@ -165,7 +207,7 @@ export function buildFiles(episode) {
     ["Script and narration", existing([episode.script, episode.timeline, episode.captions, episode.recording_sheet, ...(episode.narration ?? [])])],
     ["Sources", existing([episode.sources])],
     ["Scenes", episode.scenes?.files ?? []],
-    ["Video and captions", episode.videos.flatMap((video) => existing([video, video.srt]))],
+    ["Video, captions and thumbnail", [...episode.videos.flatMap((video) => existing([video, video.srt])), ...existing([episode.thumbnail])]],
     ["Voice recordings", episode.voice?.files ?? []],
     ["YouTube package", existing([episode.package])],
     ["Frames", episode.frames.flatMap((set) => [...set.frames, ...set.sheets])],

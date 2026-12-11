@@ -56,10 +56,16 @@ export function suggestions(episode) {
       prompt: `My recordings for ${id} are in voice/${id}/. Build the narration with npm run voice -- ${id} and confirm that every cue is my own recording, then render the frames again with npm run still -- ${id} --tag ${nextTag(episode.frames[0]?.tag)} and the master with npm run render -- ${id}. Run every check in the pre-delivery checklist of AGENTS.md and report the measurements. ${approve}`,
     });
   }
+  if (status.script && !status.thumbnail) {
+    out.push({
+      label: "Design the thumbnail",
+      prompt: `Write the thumbnail title of ${id} in src/episodes/${id}/meta.json as "thumbnail" — one to three short lines of about 14 characters, the last one blue — and render it with npm run thumbnail -- ${id}, following the thumbnail template of the technical-video skill. Show it to me full size and at the size it appears in YouTube search. ${approve}`,
+    });
+  }
   if (status.video && !status.package) {
     out.push({
       label: "Write the YouTube package",
-      prompt: `Watch the rendered master of ${id} and write its YouTube package to build/${id}/youtube/package.md: three titles under 60 characters, a description of 120 to 180 words ending with the primary sources, one chapter per scene with times from timeline.json, and 8 to 12 tags.`,
+      prompt: `Watch the rendered master of ${id} and write its YouTube package to build/${id}/youtube/package.md, following the technical-video skill: three titles under 60 characters, a description of 120 to 180 words ending with the primary sources, one chapter per scene with times from timeline.json, 8 to 12 tags, and the upload checklist — the film, its captions and the thumbnail out/${id}-thumbnail.png.`,
     });
   }
   if (status.video && status.package && !status.published) {

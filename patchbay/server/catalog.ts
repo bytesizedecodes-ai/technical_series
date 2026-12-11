@@ -17,11 +17,13 @@ export type Frame = FileRef & { file: string; t: number | null; scene: string | 
 export type FrameSet = { tag: string; dir: string; created_at: number; every: string | null; composition: string | null; duration: number | null; frames: Frame[]; sheets: FileRef[]; manifest: FileRef | null };
 
 export type EpisodeMeta = { title?: string; thesis?: string; course?: string; level?: number; number?: number; youtube_url?: string };
-export type Status = { research: boolean; script: boolean; timeline: boolean; scenes: boolean; frames: boolean; video: boolean; package: boolean; published: boolean };
+export type Status = { research: boolean; script: boolean; timeline: boolean; scenes: boolean; frames: boolean; video: boolean; thumbnail: boolean; package: boolean; published: boolean };
 export type CourseLink = { id: string; title: string; level: number; number: number };
 export type VoiceFile = FileRef & { name: string; cue: string | null; scene: string | null };
 export type Voice = { files: VoiceFile[]; cues: number; human_cues: number; recorded: string[]; missing: string[]; scene_takes: string[] };
 export type Video = FileRef & { slug: string; srt: FileRef | null };
+/** The episode's YouTube thumbnail, `out/<ep>-thumbnail.png`. `ready` is whether it is what YouTube takes. */
+export type Thumbnail = FileRef & { width: number | null; height: number | null; ready: boolean };
 
 export type Episode = {
   id: string;
@@ -39,6 +41,7 @@ export type Episode = {
   scenes: { files: FileRef[]; registered: boolean } | null;
   frames: FrameSet[];
   videos: Video[];
+  thumbnail: Thumbnail | null;
   voice: Voice | null;
   package: FileRef | null;
   /** Research material under build/<ep>/ besides sources.md: saved PDFs, page scans, transcripts. */
@@ -81,6 +84,9 @@ export type EpisodeSummary = {
 
 const EP_DIR = /^ep\d+$/;
 const EP_FILE = /^ep\d+-/;
+/** The episode's YouTube thumbnail, which `npm run thumbnail` writes beside its film. */
+const THUMBNAIL = "thumbnail.png";
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const AUDIO = /\.(wav|m4a|mp3|aac|flac|ogg)$/i;
 /** Files `npm run voice` writes beside the sources: the draft track and the phoneme check. */
 const NARRATION_FILE = /^(narration|phoneme-check)/i;
@@ -128,6 +134,27 @@ const isDir = (root: string, rel: string) => {
     return false;
   }
 };
+
+/** Width and height of a PNG, read from the first bytes of its header and nothing else. */
+function pngSize(root: string, rel: string): { width: number; height: number } | null {
+  let fd: number | null = null;
+  try {
+    fd = fs.openSync(path.join(root, rel), "r");
+    const head = Buffer.alloc(24);
+    return fs.readSync(fd, head, 0, 24, 0) === 24 && head.subarray(0, 8).equals(PNG_SIGNATURE) ? { width: head.readUInt32BE(16), height: head.readUInt32BE(20) } : null;
+  } catch {
+    return null;
+  } finally {
+    if (fd !== null) fs.closeSync(fd);
+  }
+}
+
+/** YouTube takes a custom thumbnail at 16:9, at least 640 px wide and under 50 MB from a desktop (support.google.com/youtube/answer/72431). */
+function readThumbnail(root: string, file: FileRef): Thumbnail {
+  const size = pngSize(root, file.path);
+  const ready = size != null && size.width >= 640 && Math.abs(size.width / size.height - 16 / 9) < 0.01 && file.size < 50 * 1024 * 1024;
+  return { ...file, width: size?.width ?? null, height: size?.height ?? null, ready };
+}
 
 /** Every file under a folder, depth first, without the folders that hold hundreds of working files. */
 function walk(root: string, rel: string, out: FileRef[] = []): FileRef[] {
@@ -205,9 +232,9 @@ function frameSets(root: string, id: string): FrameSet[] {
       sets.push({ tag, dir, created_at: newest([...frames, ...sheetRefs]), every: manifest?.every ?? null, composition: manifest?.composition ?? null, duration: manifest?.duration ?? null, frames, sheets: sheetRefs, manifest: manifestRef });
     }
   }
-  // Frames cut from the encoded film itself, and any image named after the episode at the root of out/.
+  // Frames cut from the encoded film itself, and any image named after the episode at the root of out/ — the thumbnail aside, which is its own thing.
   const loose = listDir(root, "out").flatMap((name) => {
-    const ref = EP_FILE.test(name) && name.startsWith(`${id}-`) && /\.png$/i.test(name) ? stat(root, `out/${name}`) : null;
+    const ref = EP_FILE.test(name) && name.startsWith(`${id}-`) && !name.endsWith(THUMBNAIL) && /\.png$/i.test(name) ? stat(root, `out/${name}`) : null;
     return ref ? [ref] : [];
   });
   const fromMaster = [...walk(root, `out/verify/${id}`), ...loose].filter((file) => /\.png$/i.test(file.path));
@@ -255,10 +282,12 @@ function readEpisode(root: string, id: string, outFiles: FileRef[], rootSource: 
     .filter((file) => EP_FILE.test(path.posix.basename(file.path)) && /\.(mp4|webm)$/i.test(file.path) && path.posix.basename(file.path).startsWith(`${id}-`))
     .map((file) => ({ ...file, slug: path.posix.basename(file.path, path.posix.extname(file.path)).slice(id.length + 1), srt: stat(root, file.path.replace(/\.(mp4|webm)$/i, ".srt")) }))
     .sort((a, b) => a.path.localeCompare(b.path));
+  const thumbnailRef = outFiles.find((file) => file.path === `out/${id}-${THUMBNAIL}`);
+  const thumbnail = thumbnailRef ? readThumbnail(root, thumbnailRef) : null;
   const voice = voiceCoverage(root, id, scriptData);
   const registered = rootSource != null && sceneFiles.length === 2 && new RegExp(`id\\s*=\\s*["']${compositionId(id)}["']`).test(rootSource);
   const sourcesText = sources ? (readText(root, sources.path)?.split("\n").slice(0, 8).join("\n") ?? null) : null;
-  const files = present(scriptRef, timelineRef, sources, recordingSheet, captions, packageRef, ...sceneFiles, ...narration, ...extras, ...frames.flatMap((set) => [...set.frames, ...set.sheets]), ...videos, ...(voice?.files ?? []));
+  const files = present(scriptRef, timelineRef, sources, recordingSheet, captions, packageRef, thumbnail, ...sceneFiles, ...narration, ...extras, ...frames.flatMap((set) => [...set.frames, ...set.sheets]), ...videos, ...(voice?.files ?? []));
   return {
     id,
     title: meta?.title ?? scriptData?.title ?? id,
@@ -270,6 +299,7 @@ function readEpisode(root: string, id: string, outFiles: FileRef[], rootSource: 
       scenes: sceneFiles.length === 2,
       frames: frames.some((set) => set.frames.length > 0),
       video: videos.length > 0,
+      thumbnail: thumbnail != null,
       package: packageRef != null,
       published: Boolean(meta?.youtube_url),
     },
@@ -281,6 +311,7 @@ function readEpisode(root: string, id: string, outFiles: FileRef[], rootSource: 
     scenes: sceneFiles.length ? { files: sceneFiles, registered } : null,
     frames,
     videos,
+    thumbnail,
     voice,
     package: packageRef,
     extras,
@@ -394,6 +425,7 @@ export function episodeSummary(episode: Episode): EpisodeSummary {
       scenes: episode.scenes ? (episode.scenes.registered ? "registered" : "not registered in Root.tsx") : "",
       frames: latest ? `${latest.tag} · ${count(latest.frames.length, "frame")}` : "",
       video: episode.videos.length ? `${episode.videos.length} rendered` : "",
+      thumbnail: episode.thumbnail ? (episode.thumbnail.width != null ? `${episode.thumbnail.width} × ${episode.thumbnail.height}` : "not a readable PNG") : "",
       package: "",
       published: episode.meta?.youtube_url ?? "",
     },
@@ -451,7 +483,8 @@ export function scan(root: string): Catalog {
       ["sources", present(episode.sources)],
       ["scenes", episode.scenes?.files ?? []],
       ["voice", episode.voice?.files ?? []],
-      ["package", present(episode.package)],
+      // What goes to YouTube: the package document and the thumbnail.
+      ["package", present(episode.package, episode.thumbnail)],
       ["research", episode.extras],
       ["video", [...episode.videos, ...episode.videos.flatMap((video) => present(video.srt))]],
       ["frames", episode.frames.flatMap((set) => [...present(set.manifest), ...set.frames, ...set.sheets])],

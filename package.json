@@ -8,6 +8,7 @@
     "voice": "node scripts/build-voice.mjs",
     "studio": "remotion studio src/index.ts",
     "still": "node scripts/stills.mjs",
+    "thumbnail": "node scripts/thumbnail.mjs",
     "render": "node scripts/render.mjs",
     "typecheck": "tsc --noEmit"
   },
@@ -20,6 +21,7 @@
   "devDependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.1",
     "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/urbanist": "^5.3.1",
     "@remotion/bundler": "4.0.548",
     "@remotion/renderer": "4.0.548",
     "@types/node": "^24.0.0",

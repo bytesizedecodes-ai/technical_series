@@ -487,6 +487,11 @@
   .thumb { @apply overflow-hidden rounded-md border bg-card p-0 text-left transition-[border-color] hover:border-ring/60; }
   .thumb img { @apply w-full bg-muted object-cover object-top; aspect-ratio: 4 / 3; }
   .thumb__name { @apply block truncate border-t border-divider px-1.5 py-1 text-[11px] text-muted-foreground; }
+  /* The YouTube thumbnail: the picture at a glance, then what it measures. */
+  .thumbnail { @apply grid gap-3 px-5 py-4; }
+  .thumbnail__shot { @apply block w-full max-w-xl overflow-hidden rounded-md border bg-card p-0 transition-[border-color] hover:border-ring/60; }
+  .thumbnail__shot img { @apply block w-full; aspect-ratio: 16 / 9; }
+  .thumbnail__meta { @apply flex flex-wrap items-center gap-x-3 gap-y-1.5; }
   .coverage { @apply grid gap-2.5 px-5 py-4 text-sm; }
   .coverage__numbers { @apply text-[15px]; }
   .file-list { @apply grid min-w-0 m-0 p-0 list-none; }

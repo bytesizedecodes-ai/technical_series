@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { courseProgress, episodeSummary, scan, summaries, voiceCoverage, type Catalog, type Episode } from "../server/catalog.ts";
-import { EP01_TITLE, PITCHES, SCRIPT, repository } from "./fixtures.ts";
+import { EP01_TITLE, PITCHES, PNG_HEADER, SCRIPT, repository } from "./fixtures.ts";
 
 const episodeOf = (catalog: Catalog, id: string): Episode => {
   const episode = catalog.episodes.find((item) => item.id === id);
@@ -22,13 +22,14 @@ test("what exists for an episode is read from its files", (t) => {
   const fx = repository();
   t.after(fx.cleanup);
   const episode = episodeOf(scan(fx.root), "ep01");
-  assert.deepEqual(episode.status, { research: true, script: true, timeline: true, scenes: true, frames: true, video: true, package: true, published: false });
+  assert.deepEqual(episode.status, { research: true, script: true, timeline: true, scenes: true, frames: true, video: true, thumbnail: true, package: true, published: false });
   assert.equal(episode.title, EP01_TITLE, "the title comes from the script while there is no meta.json");
   assert.deepEqual([episode.script?.scenes, episode.script?.cues, episode.script?.words], [2, 3, 12], "words are counted on what is said");
   assert.equal(episode.timeline?.data.duration, 12.5);
   assert.equal(episode.scenes?.registered, true, "ep01 plays through the Explainer composition of Root.tsx");
   assert.deepEqual([episode.sources?.path, episode.recording_sheet?.path, episode.captions?.path, episode.package?.path], ["build/ep01/sources.md", "build/ep01/voiceover-script.md", "build/ep01/captions.srt", "build/ep01/youtube/package.md"]);
   assert.deepEqual(episode.videos.map((video) => [video.path, video.slug, video.srt?.path]), [["out/ep01-session-cookie.mp4", "session-cookie", "out/ep01-session-cookie.srt"]]);
+  assert.deepEqual([episode.thumbnail?.path, episode.thumbnail?.width, episode.thumbnail?.height, episode.thumbnail?.ready], ["out/ep01-thumbnail.png", 3840, 2160, true], "the thumbnail is measured from its header and is what YouTube takes");
   assert.equal(episode.meta, null);
   assert.equal(episode.updated_at, episode.frames[0]?.created_at, "the episode changed last when its newest file did — the newest frame set");
 });
@@ -41,8 +42,23 @@ test("the draft track is narration; the research is what is left under build/", 
   assert.deepEqual(episodeOf(catalog, "ep01").extras, [], "nothing of ep01 is research material");
   const research = episodeOf(catalog, "ep04");
   assert.deepEqual(research.extras.map((file) => file.path), ["build/ep04/artifacts/scan.png", "build/ep04/notes.txt"]);
-  assert.deepEqual(research.status, { research: true, script: false, timeline: false, scenes: false, frames: false, video: false, package: false, published: false }, "a composition in Root.tsx is not a scene build");
+  assert.deepEqual(research.status, { research: true, script: false, timeline: false, scenes: false, frames: false, video: false, thumbnail: false, package: false, published: false }, "a composition in Root.tsx is not a scene build");
   assert.equal(episodeOf(catalog, "ep09").status.video, true, "a film on its own makes an episode");
+});
+
+test("a thumbnail is counted, and only called ready when it is what YouTube takes", (t) => {
+  const fx = repository();
+  t.after(fx.cleanup);
+  assert.equal(episodeOf(scan(fx.root), "ep04").thumbnail, null, "no file, no thumbnail");
+  fx.write("out/ep04-thumbnail.png", PNG_HEADER(3840, 2160));
+  let thumbnail = episodeOf(scan(fx.root), "ep04").thumbnail;
+  assert.deepEqual([thumbnail?.width, thumbnail?.height, thumbnail?.ready, thumbnail?.size], [3840, 2160, true, 33], "16:9 and at least 640 px wide");
+  fx.write("out/ep04-thumbnail.png", PNG_HEADER(480, 270));
+  thumbnail = episodeOf(scan(fx.root), "ep04").thumbnail;
+  assert.deepEqual([thumbnail?.ready, episodeOf(scan(fx.root), "ep04").status.thumbnail], [false, true], "too narrow for YouTube, but still a thumbnail on disk");
+  fx.write("out/ep04-thumbnail.png", "....png");
+  thumbnail = episodeOf(scan(fx.root), "ep04").thumbnail;
+  assert.deepEqual([thumbnail?.width, thumbnail?.height, thumbnail?.ready], [null, null, false], "a file that is not a PNG cannot be measured");
 });
 
 test("a script that is not JSON is no script", (t) => {
@@ -90,7 +106,7 @@ test("review frames come from the manifest of each render, newest set first", (t
   );
   assert.deepEqual(v1.sheets.map((sheet) => sheet.path), ["out/stills/ep01/v1/sheet-01.png"]);
   const master = episode.frames[1];
-  assert.deepEqual([master?.every, master?.frames.map((frame) => frame.file), master?.manifest], ["master", ["ep01-title-frame.png"], null]);
+  assert.deepEqual([master?.every, master?.frames.map((frame) => frame.file), master?.manifest], ["master", ["ep01-title-frame.png"], null], "the thumbnail is named after the episode too, but it is not a review frame");
 });
 
 test("frames without a manifest are still shown, by their file names", (t) => {
@@ -170,6 +186,7 @@ test("what changed is one list, newest first, with the kind of file and the epis
     "out/ep01-session-cookie.srt": "video:ep01",
     "out/ep01-session-cookie.mp4": "video:ep01",
     "build/ep01/youtube/package.md": "package:ep01",
+    "out/ep01-thumbnail.png": "package:ep01",
     "build/ep01/voiceover-script.md": "timeline:ep01",
     "build/ep01/captions.srt": "timeline:ep01",
     "build/ep01/phoneme-check.txt": "timeline:ep01",
@@ -214,6 +231,7 @@ test("the one-line summary carries the same flags and a few words on each", (t) 
     scenes: "registered",
     frames: "v1 · 3 frames",
     video: "1 rendered",
+    thumbnail: "3840 × 2160",
     package: "",
     published: "",
   });

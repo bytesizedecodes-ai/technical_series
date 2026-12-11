@@ -2,11 +2,14 @@
 
 Code-rendered 1080p YouTube technical explainer videos on AI and cybersecurity, built with Remotion 4,
 local **Qwen3-TTS 1.7B narration in Suren's own cloned voice** (the reference recording lives in
-`voice/reference/`, private), and `ffmpeg`.
+`voice/reference/`, private), and `ffmpeg`. Every episode is delivered with its whole YouTube upload
+set: the film, its captions, a thumbnail typeset from the series template, and the package.
 
 Before researching, scripting, designing scenes, or rendering an episode, read and follow:
 - `.agents/skills/technical-video/SKILL.md` (also linked as the `technical-video` skill)
 - `.agents/skills/technical-video/references/youtube-monetization.md`
+- `.agents/skills/technical-video/references/thumbnail-template.md` (the one thumbnail frame every episode uses)
+- `.agents/skills/technical-video/references/youtube-upload.md` (what each episode needs for YouTube Studio)
 - `docs/curriculum/README.md` (the teaching method; `cryptography.md` is the episode slate)
 
 ## Style Boundary (Do Not Mix Legacy Brand Rules)
@@ -28,6 +31,12 @@ Use this repo's DevTools / protocol-inspector visual system (`src/theme.ts`, `sr
   boxes (upload `.srt` to YouTube CC instead).
 - **Anti-repetition:** vary scene geometry and real subject artifacts across scenes and episodes so
   YouTube never flags episodes as generic or template-based.
+- **Thumbnails are typography only** (Suren's template, 2026-12-11: `docs/artwork/thumbnail-template.png`):
+  near-white `#F4F5F7` paper, navy `#09203C` and blue `#043174` capitals in **Urbanist** (thumbnails only
+  — episodes keep IBM Plex), two rules, two badges. No illustrations, faces, icons, glow, gradients,
+  logos or backgrounds, and never an image model: it is typeset in code (`src/Thumbnail.tsx`) and only
+  the course number, the title lines and the episode number change. Anti-repetition is for scenes; the
+  thumbnail frame stays identical.
 
 ## Repo Layout
 
@@ -37,6 +46,11 @@ Use this repo's DevTools / protocol-inspector visual system (`src/theme.ts`, `sr
   `timeline.json`.
 - `src/Root.tsx` — Remotion composition registration (`1920x1080`, `30 fps`); every episode registers
   its composition here under its own id when its scenes are built.
+- `src/episodes/<ep>/meta.json` — where the episode sits (`course`, `level`, `number`) and its thumbnail
+  title (`thumbnail`: one to three short lines).
+- `src/Thumbnail.tsx` — the series thumbnail, the one composition every episode shares (`Thumbnail` in
+  `src/Root.tsx`); `scripts/thumbnail.mjs` feeds it from `meta.json`. Fonts are listed in
+  `src/fonts.json` and copied into `public/fonts` by `npm run fonts`.
 - `src/components/Inspector.tsx`, `src/components/Overlay.tsx`, `src/theme.ts`, `src/anim.ts` — shared
   protocol-inspector primitives and motion helpers. The retired ep01 (archived 2026-12-11 to
   `~/Documents/technical-series-archive/` and in git history) remains the pattern reference for
@@ -46,7 +60,9 @@ Use this repo's DevTools / protocol-inspector visual system (`src/theme.ts`, `sr
   per-cue `<cue>.m4a` or per-scene `scene-<sceneId>.m4a`); a take replaces the clone for its cue.
 - `build/<ep>/` — `sources.md`, `voiceover-script.md`, `captions.srt`, `youtube/package.md`; narration
   chunks and the draft track are regenerated and not committed.
-- `out/` — rendered `.mp4`, `.srt`, and `stills/` review frames per render (`<ep>/<tag>/manifest.json`).
+- `out/` — what is uploaded to YouTube (`<ep>-<slug>.mp4`, `<ep>-<slug>.srt`, `<ep>-thumbnail.png`) and
+  `stills/` review frames per render (`<ep>/<tag>/manifest.json`).
+- `docs/artwork/` — the thumbnail template every episode's thumbnail follows, and artwork plates.
 - `patchbay/` — Patchbay, the local read-only viewer for everything this repo makes (screens, videos,
   courses, pitches; see `patchbay/README.md`, `patchbay/DEVELOPING.md` is the map of its code). It never
   starts work and never writes to the repository; `patchbay/data/` is not committed.
@@ -63,7 +79,8 @@ Use this repo's DevTools / protocol-inspector visual system (`src/theme.ts`, `sr
 | Render one review frame per cue + contact sheets + manifest | `npm run still -- <ep> --tag <tag>` |
 | Open interactive Remotion preview | `npm run studio` |
 | TypeScript check | `npm run typecheck` |
-| Render final MP4 + copy `.srt` | `npm run render -- <ep>` |
+| Render the YouTube thumbnail (`out/<ep>-thumbnail.png`, 3840x2160 PNG) | `npm run thumbnail -- <ep>` |
+| Render final MP4 + copy `.srt` + make the thumbnail | `npm run render -- <ep>` |
 | Start Patchbay (the viewer) | `cd patchbay && npm start` → `http://127.0.0.1:4173` |
 | Patchbay tests and type check | `cd patchbay && npm test` · `cd patchbay && npm run typecheck` |
 
@@ -92,8 +109,11 @@ Use this repo's DevTools / protocol-inspector visual system (`src/theme.ts`, `sr
    - `ffmpeg -af ebur128`: integrated loudness near `-16 LUFS`.
    - Audio-vs-timeline RMS check confirming every caption window has active audio energy.
    - 2x2 frame sheet extracted directly from the final MP4 and visually inspected.
-5. Report exact file paths, verification metrics, the narration source (cloned voice or human takes),
-   and primary sources.
+5. Thumbnail `out/<ep>-thumbnail.png`: 3840x2160 PNG under 50 MB; differs from
+   `docs/artwork/thumbnail-template.png` only in the course number, the title lines and the episode
+   number; its title is legible at about 320 px wide.
+6. Report exact file paths (film, captions, thumbnail, package), verification metrics, the narration
+   source (cloned voice or human takes), and primary sources.
 
 ## How Episodes Get Made — the ZCode workflow
 
@@ -102,14 +122,18 @@ viewer. An episode moves through **three passes** with a gate after each, and ev
 chat, from Suren — never from a file state, a step being next, or ZCode's own judgement:
 
 1. **Research pass** — verify primary sources, write `build/<ep>/sources.md` +
-   `src/episodes/<ep>/script.json`, run `npm run voice -- <ep> --check`. The review checklist audits
-   claims against sources, the term check, and the hook chain. **Gate: Suren approves the script.**
+   `src/episodes/<ep>/script.json` and the thumbnail title in `src/episodes/<ep>/meta.json`, run
+   `npm run voice -- <ep> --check` and `npm run thumbnail -- <ep>`. The review checklist audits
+   claims against sources, the term check, the hook chain, and the thumbnail. **Gate: Suren approves
+   the script and the thumbnail.**
 2. **Build pass** — `npm run voice -- <ep>`, write scenes, `npm run typecheck`, `npm run still -- <ep>
    --tag <N>`, and present the frames. **Gate: Suren approves the scenes** (and drops real takes into
    `voice/<ep>/` whenever ready — every build merges what is there).
 3. **Render pass** — `npm run render -- <ep>`, the full verification (ffprobe / ebur128 / caption-window
-   energy / 2×2 sheet), and the YouTube package. **Gate: Suren watches the master and approves**; he
-   uploads `.mp4` + `.srt` + description to YouTube Studio himself.
+   energy / 2×2 sheet / thumbnail), and the YouTube upload package (film, captions, thumbnail,
+   `build/<ep>/youtube/package.md` — the checklist is in the skill). **Gate: Suren watches the master
+   and approves**; he uploads the `.mp4`, the `.srt`, the thumbnail and the package's text to YouTube
+   Studio himself.
 
 The full per-pass checklists, the evidence-classification rules, the hook chain and the term check live
 in `.agents/skills/technical-video/SKILL.md`; the teaching rules live in `docs/curriculum/README.md`.

@@ -48,7 +48,7 @@ browser also loads `tailwind-merge` out of `node_modules` as `/vendor/tailwind-m
 | --- | --- |
 | `server/index.ts` | Entry point: loads config, starts the watcher and the server, opens the browser. |
 | `server/config.ts` | Resolves the repository root and host/port from the environment (`PATCHBAY_ROOT`, `PATCHBAY_HOST`, `PATCHBAY_PORT`, `PATCHBAY_NO_OPEN`). |
-| `server/catalog.ts` | The read model. Scans courses, pitches and every episode: what exists, its status flags, frames, videos, voice coverage, research extras, changes list, signature. |
+| `server/catalog.ts` | The read model. Scans courses, pitches and every episode: what exists, its status flags, frames, videos, the thumbnail (its size read from the PNG header, checked against what YouTube takes), voice coverage, research extras, changes list, signature. |
 | `server/curriculum.ts` | Parses `docs/curriculum/*.md` into course → levels → modules → episode rows (the `# / Title / Hook / On-screen artifact / Introduces` tables). |
 | `server/watch.ts` | Re-scans about every 2 s; publishes through `onChange` when the signature changed. |
 | `server/http.ts` | The read-only API (`/api/state`, `/api/episodes`, `/api/courses`, `/api/pitches`, `/api/activity`, `/api/files` with byte ranges, `/api/events`), localhost-only; serves the web folder and `/vendor/tailwind-merge.js`; tests substitute a scripted `Measure`. |
@@ -84,7 +84,7 @@ seconds and pushes a `change` event, so a page redraws while ZCode is still writ
 ## How to verify
 
 ```
-cd patchbay && npm test            # 43 tests: catalog, curriculum, the API, syntax guards, verification
+cd patchbay && npm test            # 44 tests: catalog, curriculum, the API, syntax guards, verification
 cd patchbay && npm run typecheck
 ```
 

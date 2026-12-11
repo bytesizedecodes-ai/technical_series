@@ -1,7 +1,7 @@
 ---
 name: technical-video
-description: Create, revise, voiceover-merge, and render monetizable YouTube technical explainer videos in this Remotion project without AI slop.
-when_to_use: Use whenever the user asks to create a new video/episode, write a technical video script, generate narration with the cloned voice, merge human voiceover recordings, redesign scenes, or render/verify a YouTube video in this repository.
+description: Create, revise, voiceover-merge, and render monetizable YouTube technical explainer videos in this Remotion project without AI slop, each delivered with its typeset thumbnail and its YouTube upload package.
+when_to_use: Use whenever the user asks to create a new video/episode, write a technical video script, generate narration with the cloned voice, merge human voiceover recordings, redesign scenes, make or change an episode's thumbnail, write the YouTube package, or render/verify a YouTube video in this repository.
 ---
 
 # Technical Video Production (YouTube-Ready, Anti-Slop)
@@ -67,6 +67,12 @@ a pass must satisfy before it reports done.
 - **Commands may run ahead of the teaching:** a real command may use terms not yet defined (the first
   `openssl` line of episode 1 names AES, CBC and PBKDF2 before any is taught) — say so on screen,
   and revisit every such term in its own episode.
+- **The thumbnail title is written with the script**, in `src/episodes/<ep>/meta.json`:
+  `"thumbnail": ["WHAT IS", "CRYPTOGRAPHY?"]` — one to three short lines of about 14 characters, the
+  last one the keyword. It is a thumbnail title, not the episode title (those are too long for the
+  frame): the two or three words a viewer should take away from a picture 320 px wide. Rules and review:
+  [references/thumbnail-template.md](references/thumbnail-template.md). Render it with
+  `npm run thumbnail -- <ep>` and show it beside the script.
 
 ## Pass 2 — Build: narration, scenes, stills
 
@@ -94,15 +100,28 @@ a pass must satisfy before it reports done.
 - Vary scene geometry across beats and episodes so YouTube never flags the series as templated. Extend
   the final scene to `Math.ceil(EP.duration * fps)` so the sources screen holds to the fade.
 
+### Thumbnail (typeset from the series template)
+- Every episode's thumbnail is the same typography-only frame — Suren's template,
+  `docs/artwork/thumbnail-template.png` — with three things changed: the course number, the title lines
+  and the episode number, all read from `src/episodes/<ep>/meta.json`. `npm run thumbnail -- <ep>` writes
+  `out/<ep>-thumbnail.png` (3840×2160 PNG, what YouTube asks for); `npm run render` makes it again with
+  the film and refuses to start while the title is missing. Patchbay shows it in the Package tab.
+- It is typeset in code (`src/Thumbnail.tsx`), never made with an image model and never by pasting text
+  on the reference PNG. No illustrations, faces, icons, glow, gradients, logos or backgrounds. Scenes
+  must vary from episode to episode; the thumbnail frame must not. The whole rule, the frame's
+  measurements and the review checklist: [references/thumbnail-template.md](references/thumbnail-template.md).
+
 ### Stills, render, verify
 1. `npm run typecheck`.
 2. `npm run still -- <ep> --tag v<N>` renders one review frame per cue plus contact sheets into
    `out/stills/<ep>/<tag>/` with a `manifest.json`; look at every frame at a fresh filename before
    any full render. Fix clipping, indentation (`whiteSpace: "pre"`), alignment, dead whitespace.
-3. `npm run render -- <ep>` produces `out/<ep>-<slug>.mp4` + `.srt`.
+3. `npm run render -- <ep>` produces `out/<ep>-<slug>.mp4` + `.srt` + `out/<ep>-thumbnail.png`.
 4. Verify the encoded master: `ffprobe` (1920×1080 h264 yuv420p 30fps, aac 48 kHz stereo), ebur128
    near −16 LUFS, every caption window has audio energy, and a 2×2 sheet from the MP4 at a fresh
    filename. Patchbay re-runs the same checks on demand from `server/verify.ts`.
+5. Verify the thumbnail: a 3840×2160 PNG under 50 MB, nothing different from the template but the three
+   variable fields, and the title legible at about 320 px wide.
 
 ## Pass 3 — Review (the checklists)
 
@@ -111,15 +130,16 @@ Run as an independent pass before each gate; findings go back to the pass that m
 **Script review** — every claim traced to a source in `sources.md` with dates; evidence
 classification honest; term check passes; hooks (opener + closing hook to the next episode) present;
 cue budget inside 10–15 minutes; audience level respected; nothing promised that the episode does
-not deliver.
+not deliver; the thumbnail title is short, true to the episode and spelled as the captions spell it.
 
 **Screens review** — every frame inspected: no clipping, no misaligned arrows, palette compliant,
 geometry varied from previous episodes, artifacts real (no mock-ups), captions match `show`.
 
 **Master review** — verification numbers green; the closing frame is the primary-sources block; the
-audio is what it claims (cloned voice or human); then the YouTube package (`build/<ep>/youtube/package.md`):
-title, description with sources, chapters from the timeline, thumbnail still — and the disclosure
-question is Suren's, not ZCode's.
+audio is what it claims (cloned voice or human); then the YouTube upload package, complete against
+[references/youtube-upload.md](references/youtube-upload.md): the film, its captions, its thumbnail and
+`build/<ep>/youtube/package.md` (title, description with sources and chapters, tags, the Studio settings)
+— and the disclosure question is Suren's, not ZCode's.
 
 ## Adding a New Episode (`ep02`, `ep03`, …)
 1. Create `src/episodes/<ep>/script.json`, `Scenes.tsx`, and `Explainer.tsx`.
@@ -127,5 +147,6 @@ question is Suren's, not ZCode's.
 3. The retired ep01 (archived in git history and `~/Documents/technical-series-archive/`) remains the
    pattern reference for protocol scenes; share UI primitives through `src/components/Inspector.tsx`
    and `src/theme.ts`.
-4. Optional `src/episodes/<ep>/meta.json` places the episode in a course exactly (course, level,
-   number, youtube_url); otherwise the script's title is matched against the curriculum tables.
+4. `src/episodes/<ep>/meta.json` places the episode in a course exactly (course, level, number,
+   youtube_url) and carries the thumbnail title (`thumbnail`); `npm run thumbnail` and `npm run render`
+   both stop without it. Without meta.json the script's title is matched against the curriculum tables.

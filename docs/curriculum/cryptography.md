@@ -242,6 +242,7 @@ row's episode or without a row.
 | Term | First episode |
 |---|---|
 | threat model, data at rest, data in transit | C1 · 0 |
+| cryptography (named), encryption (named), TLS (named), HTTPS (named) — the course's title word, the law's own word, and two names inside a web address; not taught | C1 · 0 |
 | cryptography, plaintext, ciphertext, key, encryption, decryption | C1 · 1 |
 | AES (named), CBC (named), PBKDF2 (named) — appear only inside the `openssl enc` command line; not taught | C1 · 1 |
 | algorithm, Kerckhoffs's principle, security through obscurity, NIST, FIPS | C1 · 2 |

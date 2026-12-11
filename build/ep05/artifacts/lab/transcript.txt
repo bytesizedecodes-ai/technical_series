@@ -1,0 +1,47 @@
+# Course 1 · Episode 0 — transcript
+# recorded 2026-12-11 12:10 UTC on Darwin 27.2.0 arm64 · node v25.8.1 · OpenSSL 3.6.2 7 Apr 2026 (Library: OpenSSL 3.6.2 7 Apr 2026) · curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+
+$ node login-server.mjs cert.pem key.pem        # the login page: http://127.0.0.1:8081 and https://127.0.0.1:8443
+
+$ node relay.mjs 8080 8081 wiretap-plain.log    # the wiretap in front of the plain address
+
+$ node relay.mjs 8442 8443 wiretap-secure.log   # the wiretap in front of the secure address
+
+$ curl -s -d 'user=asha&password=river-lantern-77' http://127.0.0.1:8080/login
+signed in as asha
+
+$ grep -c 'password=river-lantern-77' wiretap-plain.log
+1
+
+$ curl -sk -d 'user=asha&password=river-lantern-77' https://127.0.0.1:8442/login
+signed in as asha
+
+$ grep -c 'password=river-lantern-77' wiretap-secure.log
+0
+
+$ curl -skv https://127.0.0.1:8442/login -d 'user=asha&password=river-lantern-77' -o /dev/null 2>&1 | grep -i -E 'SSL connection|subject:|issuer:'
+* SSL connection using TLSv1.3 / AEAD-AES256-GCM-SHA384 / [blank] / UNDEF
+*  subject: CN=localhost
+*  issuer: CN=localhost
+
+$ curl -sI https://s3.amazonaws.com/fast-ai-imageclas/imagenette2.tgz     # no account, no password
+HTTP/1.1 200 OK
+x-amz-id-2: Ai9WKpsNP1AS9cPUPtIDoSMPRI1mcr6abXh4Smieztg48ESsF8zxFhrVmXCaezlxsfpugclPuy+1X4cdkR6IFTdY+9xl066c
+x-amz-request-id: XAVDXEJJT6K5MGS8
+Server: AmazonS3
+Date: Fri, 11 Dec 2026 12:10:08 GMT
+Last-Modified: Sat, 06 Feb 2021 19:57:24 GMT
+ETag: "71de74ee3e2dee73eaf4736068f2d44b-186"
+Accept-Ranges: bytes
+Content-Length: 1557161267
+Content-Type: application/x-tar
+
+
+$ curl -sI https://github.com/login | grep -i -E "^(HTTP|strict-transport-security|server:)"
+HTTP/2 200 
+strict-transport-security: max-age=31536000; includeSubdomains; preload
+server: github.com
+
+$ curl -sI http://github.com/login | grep -i -E "^(HTTP|location)"
+HTTP/1.1 301 Moved Permanently
+Location: https://github.com/login

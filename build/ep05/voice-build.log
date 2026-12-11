@@ -1,0 +1,161 @@
+
+> technical-series@0.1.0 voice
+> node scripts/build-voice.mjs ep05
+
+Voiceover sheet -> build/ep05/voiceover-script.md
+Synthesizing 75 cues with Qwen3-TTS (first run downloads the model)…
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 2995.57it/s]
+[transformers] You are using a model of type `qwen3_tts` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+[1/75] e540c53717f0.f32 8.5s
+[2/75] ce105d69c0f5.f32 7.9s
+[3/75] c01fa44ecf85.f32 6.7s
+[4/75] cb69f17282e4.f32 9.4s
+[5/75] 888e40565007.f32 7.0s
+[6/75] dc0a737c68c5.f32 6.8s
+[7/75] aaf144e0ee35.f32 6.7s
+[8/75] 6961c4911fed.f32 5.3s
+[9/75] d4e9b23fbe97.f32 7.4s
+[10/75] 4314fbdbd3d8.f32 9.1s
+[11/75] b0ccc8aa66d2.f32 6.2s
+[12/75] 9d7b39ec7277.f32 9.4s
+[13/75] 04edbe222b37.f32 9.5s
+[14/75] f2741697b262.f32 8.5s
+[15/75] 56ceccd19bd7.f32 6.7s
+[16/75] 063006eacb24.f32 6.5s
+[17/75] 491a58760a9e.f32 7.0s
+[18/75] 30a252945fd0.f32 4.6s
+[19/75] 1ca9fdba41e7.f32 5.8s
+[20/75] ca95ea593490.f32 7.0s
+[21/75] aeadf04616d6.f32 7.2s
+[22/75] f4d65a38e1dd.f32 7.4s
+[23/75] 2b09b86d01e1.f32 8.4s
+[24/75] 2f5a9819a6ba.f32 7.8s
+[25/75] ae3eb1d0e69d.f32 4.8s
+[26/75] e873fc7a6a18.f32 9.3s
+[27/75] 719b03e60b6e.f32 6.4s
+[28/75] d5b1ab24c141.f32 9.9s
+[29/75] 1ed6f9609707.f32 6.4s
+[30/75] 833bbc3e1202.f32 6.2s
+[31/75] 53ca5a99f7f3.f32 5.3s
+[32/75] 5534aeb23078.f32 12.7s
+[33/75] fae83a2471f5.f32 10.2s
+[34/75] 3367b58eabd7.f32 11.3s
+[35/75] 3304f7725317.f32 10.5s
+[36/75] 326f16bd5946.f32 10.3s
+[37/75] 0e6f28f06bce.f32 11.5s
+[38/75] 694d1df52a2c.f32 8.2s
+[39/75] dde6c845466c.f32 7.9s
+[40/75] a4ee0f9ca948.f32 9.1s
+[41/75] 574ad91c8886.f32 9.8s
+[42/75] e06e332de919.f32 7.6s
+[43/75] 1654a973ad35.f32 9.2s
+[44/75] 313f755cf36f.f32 8.2s
+[45/75] 0c8a0c8c0cd0.f32 10.0s
+[46/75] d4378d044c98.f32 7.0s
+[47/75] b96138dc3464.f32 7.0s
+[48/75] 7dadda73763e.f32 9.0s
+[49/75] 60a03d58aa9e.f32 10.3s
+[50/75] e7eb2551d256.f32 8.0s
+[51/75] 49ee04a41dd1.f32 9.8s
+[52/75] 4956105cb8dc.f32 9.6s
+[53/75] 16bb20dbc03e.f32 10.5s
+[54/75] d6a8c3d109e0.f32 9.4s
+[55/75] 2bb97462238b.f32 5.7s
+[56/75] dad8e219d7ab.f32 7.4s
+[57/75] 5979707436b3.f32 8.2s
+[58/75] e189da82862b.f32 7.2s
+[59/75] cff90b71f81b.f32 4.4s
+[60/75] 31d4362a92d4.f32 4.8s
+[61/75] 3e4a5646c5fd.f32 3.9s
+[62/75] 6f31014115dc.f32 10.4s
+[63/75] 4b92d52428c6.f32 8.4s
+[64/75] c18417580d2a.f32 4.2s
+[65/75] 3d33c046e64f.f32 5.1s
+[66/75] 063a38514345.f32 7.8s
+[67/75] d3364b02db7e.f32 6.6s
+[68/75] 0d48ab5ae01b.f32 11.3s
+[69/75] 52c62114b2fe.f32 8.2s
+[70/75] ba2aa6166cfd.f32 5.9s
+[71/75] 1e9773a8813f.f32 9.0s
+[72/75] cda37741b25f.f32 6.1s
+[73/75] 719fc8720933.f32 11.0s
+[74/75] 24f1d06f02dd.f32 10.8s
+[75/75] 560ab5c33da6.f32 5.9s
+hook        three          [CLONE] 8.31s  Three things you probably did this week: logged in to a website, sent money from your bank's app, opened a file someone shared from the cloud.
+hook        attacker       [CLONE] 7.56s  Now picture one person sitting on the network between you and each of those, able to read whatever passes. Call that person the attacker.
+hook        puzzle         [CLONE] 6.32s  Here is the puzzle. Which of the three can the attacker read: the login, the transfer, or the file?
+hook        thesis         [CLONE] 8.80s  And here is the idea this whole course stands on. Every piece of your data is either travelling or sitting still, and which of the two it is decides who can read it.
+hook        test           [CLONE] 6.70s  We will test it, not guess: a real login page, a real file store, and a listener on the line.
+wiretap     password       [CLONE] 6.40s  Start with the login. This is a password on its way to a login page, exactly as the network carries it.
+wiretap     clear          [CLONE] 6.49s  A username and a password, in plain letters. Not a mock-up: a real login that I sent through a listener I ran myself.
+wiretap     takeover       [CLONE] 4.97s  Anyone who can read that can sign in as you, and read whatever your account can read.
+wiretap     secure         [CLONE] 7.11s  Now the same login, to the same page, over the secure version of the address. This is what the listener recorded this time.
+wiretap     blocks         [CLONE] 9.12s  Same password, same listener. This time it recorded a brief hello, and then blocks of bytes, the small units a network carries, that say nothing at all.
+wiretap     count          [CLONE] 6.22s  Search the whole recording for the password: 1 hit on the plain line, 0 on the secure one.
+wiretap     norm           [CLONE] 9.07s  The secure version is now the norm. In 2023, Chrome reported that over 95% of page loads on Windows were on secure connections.
+wiretap     file           [CLONE] 9.24s  And the file in the cloud? The secure address protects its journey too. But a file spends most of its life sitting still, and that is a different kind of exposure.
+states      letter         [CLONE] 8.41s  So first, name the two situations. Think of a secret as a letter: at any moment it is either in the mailbag, or in the drawer.
+states      transit        [CLONE] 6.01s  When it is moving, from your laptop to the bank, or from your phone to a website, it is called data in transit.
+states      rest           [CLONE] 6.17s  When it is waiting, on the bank's server, in a cloud bucket, or on your own disk, it is called data at rest.
+states      server         [CLONE] 6.97s  Two words in that sentence deserve a plain meaning. A server is a computer somewhere else that holds a page, or your data.
+states      bucket         [CLONE] 4.29s  And a cloud bucket is a folder that is stored on a company's machines instead of on yours.
+states      journey        [CLONE] 5.57s  Now follow your login. The moment it leaves your device for the website, it is data in transit.
+states      stored         [CLONE] 6.29s  The website then keeps a record of you. From then on, that record is data at rest, on the website's server.
+states      transfer       [CLONE] 6.34s  The bank transfer has the same shape: in transit from your app to the bank, then at rest in the bank's records.
+states      cloud          [CLONE] 7.23s  And the file in the cloud is at rest whenever nobody is downloading it. Each time you open it, it makes a short journey: in transit.
+states      places         [CLONE] 8.12s  Two states, and they need different protection, because the attacker is standing in a different place: on the path for one, and inside the store for the other.
+threatmodel law            [CLONE] 7.41s  This is so basic that the law writes it down. Here is the rule that American financial institutions must follow for their customers' information.
+threatmodel rule           [CLONE] 4.50s  “Protect by encryption all customer information held or transmitted by you both in transit over external networks and at rest.” — 16 CFR § 314.4(c)(3)
+threatmodel named          [CLONE] 9.06s  Encryption is the tool that does the protecting, and it is the next episode. Cryptography, the name of this course, is the whole field of protections like it.
+threatmodel question       [CLONE] 6.35s  So the right question is never: is this data secure? It is: who could read this, and where are they standing?
+threatmodel path           [CLONE] 9.85s  For the login in transit, it is everyone on the path: the café's router, your internet provider, whoever owns the wires. Any of them could read it, if it travels as plain letters.
+threatmodel open-bucket    [CLONE] 6.24s  For the file at rest, it is whoever can walk up to the bucket and ask. Sometimes that is anyone at all.
+threatmodel bank           [CLONE] 6.06s  For the bank's records at rest, it is the bank's own staff and systems, plus anyone who has broken in.
+threatmodel name           [CLONE] 4.67s  A description like that, what you are protecting and who can reach it, is called a threat model.
+threatmodel nist           [CLONE] 12.62s  America's standards institute defines it as a form of risk assessment that models the attack and the defence sides of something: a piece of data, an application, a computer, a system, an environment.
+threatmodel first          [CLONE] 10.01s  Notice what comes first in that list: a piece of data. You start from what needs protecting, then work out who can reach it in each state.
+threatmodel table          [CLONE] 11.00s  No math yet; that is in the lock, later. A threat model is a description, and here it fits in three columns: the data, in transit or at rest, and who can read it.
+transit     address        [CLONE] 10.17s  Column by column. For data in transit, the protection has a name you have typed a thousand times: the address that begins with https, instead of http.
+transit     tls            [CLONE] 10.27s  The extra letter means the browser and the website scramble everything between them, using a tool called TLS. Episode 16 shows it working, step by step.
+transit     rfc            [CLONE] 10.88s  The standard for that tool states its purpose in one sentence: it lets applications communicate over the Internet in a way that is designed to prevent eavesdropping, tampering, and message forgery.
+transit     designed       [CLONE] 8.18s  Designed to. No protection is a promise. It is an engineering answer to a specific threat, and here the threat is someone listening on the path.
+transit     mark           [CLONE] 7.54s  So how do you know you have the protection? The address starts with https, and the browser marks the connection as secure.
+transit     icon           [CLONE] 8.86s  Chrome used to draw a small lock there. In 2023 it announced a settings icon instead, to make the point that a secure connection should be the normal state.
+transit     meaning        [CLONE] 9.35s  That announcement is clear about what the mark means: a secure channel between the browser and the site, which cannot be tampered with or listened in on by third parties.
+transit     header         [CLONE] 7.30s  There is a second clue, and it comes from the website itself. Here is part of the answer a real login page sends back.
+transit     hsts           [CLONE] 8.82s  One line, strict-transport-security, is the site telling browsers: reach me only over the secure version for the next year, and do not let anyone talk you out of it.
+transit     moved          [CLONE] 8.25s  And if you ask for the same page over the plain address, it will not answer. It sends back one line: moved. The new address is the secure one.
+rest        nomark         [CLONE] 9.94s  Now data at rest. Here there is no single mark like the secure address. Whether stored data is readable depends on where it sits, and on how that place is set up.
+rest        request        [CLONE] 6.35s  Take the cloud bucket. This is a request for a file, sent with no account, no password, nothing.
+rest        answer         [CLONE] 6.94s  The server answers: 200 OK, which is its way of saying “here it is”. About 1.5 GB, all yours.
+rest        public         [CLONE] 8.74s  Nothing is wrong with that bucket: it is a public file that anyone is allowed to fetch. The point is what the server asked for before answering. Nothing.
+rest        default        [CLONE] 9.86s  Amazon, which runs this storage, states the default in one line: new buckets do not allow public access. But, it goes on, users can change that.
+rest        april          [CLONE] 7.91s  And since April 2023, every new bucket gets Amazon's block against public access switched on automatically.
+rest        inside         [CLONE] 9.35s  So for data at rest, the threat model has to include the inside: the people and the settings where the data sleeps, not only the attacker on the network.
+rest        how            [CLONE] 9.22s  What protects it? The same idea as in transit: the data is stored in a form that is unreadable without a secret. The next episode shows how.
+rest        laptop         [CLONE] 10.28s  Your laptop counts too: a file on your disk is data at rest. Anyone who gets the disk can read it, unless it is protected. Episode 19 shows where.
+rest        verdict        [CLONE] 9.08s  So back to the puzzle. Anything sent over the secure address is unreadable on the network. The login was. A transfer sent the same way is too.
+rest        verdict-file   [CLONE] 5.35s  The file was readable. Not because anything broke on the way, but because it was at rest in a public place.
+proof       repo           [CLONE] 7.02s  Here is the whole experiment, so that you do not have to take my word for any of it. Every file is in this course's public repository.
+proof       step-one       [CLONE] 7.80s  Step one. Start the login page on your own machine. One command, and it is listening on two addresses: one plain, one secure.
+proof       step-two       [CLONE] 6.98s  Step two. Start the wiretap: a small program that forwards every byte, and writes down what it saw.
+proof       step-three     [CLONE] 4.13s  Step three. Send a login through the wiretap to the plain address.
+proof       read           [CLONE] 4.74s  Then read the wiretap's log. The request, then your username, then your password.
+proof       step-four      [CLONE] 3.64s  Step four. Send the same login to the secure address.
+proof       block          [CLONE] 10.17s  This time the log shows a short hello, and then this block: 209 bytes, starting 17 03 03. Not one readable letter.
+proof       nothing        [CLONE] 8.26s  Search the recording for the password, and there is nothing. The wiretap knows that bytes crossed, and how many. It cannot see what they said.
+proof       step-five      [CLONE] 3.68s  Step five. Ask the public bucket for its file, with no account.
+proof       step-six       [CLONE] 5.05s  200: readable. Step six. Ask the real login page for its rules.
+proof       year           [CLONE] 7.63s  There is the line: secure transport only, for 31,536,000 seconds. That is one year.
+proof       done           [CLONE] 6.56s  Six steps, three logs, and the four answers you saw in this episode, in one script you can run yourself.
+takeaway    three-words    [CLONE] 10.78s  Three words now have exact meanings. Data in transit: moving. Data at rest: waiting. A threat model: what you are protecting, and who can reach it in each of those states.
+takeaway    q1             [CLONE] 7.72s  So whenever someone says that a system is secure, ask two questions. First: is the data travelling, or sitting still?
+takeaway    q2             [CLONE] 5.65s  And second: who is standing where, able to read it? The answer is a different person for each state.
+takeaway    unasked        [CLONE] 8.81s  Take the cloud file: at rest, in a public place, readable by anyone. The math is not failing there. Its threat model simply says: everyone.
+takeaway    before         [CLONE] 6.05s  The same login gave the listener two different answers. That is why the question always comes before the lock.
+bridge      next-artifact  [CLONE] 10.18s  Next comes the lock itself: one sentence in a text file and one command, and the file turns into forty-eight bytes that say nothing, until the right secret reads them again.
+bridge      bridge         [CLONE] 10.21s  The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE]/crypto/1/ep05.
+bridge      next           [CLONE] 5.35s  Next episode: What Is Cryptography? Locking a Message in Plain Sight.
+
+75 cues (0 human, 75 cloned), 9 scenes, 615.1s -> public/audio/ep05/narration.wav
+exit 0

@@ -31,4 +31,5 @@ Per YouTube Help (`support.google.com/youtube/answer/14328491`):
 - [ ] Visual layout varies across scenes and introduces fresh subject-specific artifacts compared to prior episodes.
 - [ ] No burned-in subtitle boxes (upload `out/<ep>-*.srt` as YouTube Closed Captions instead).
 - [ ] Audio normalised to ~−16 LUFS, 48 kHz stereo; 1080p 30 fps H.264 verified via `ffprobe` + frame inspection.
-- [ ] Original, specific title and thumbnail reflecting actual technical substance (no clickbait).
+- [ ] Original, specific title, and the thumbnail typeset from the series template ([thumbnail-template.md](thumbnail-template.md)); both reflect the actual technical substance (no clickbait).
+- [ ] The whole upload set is there before anything is called done: the film, its captions, the thumbnail and `build/<ep>/youtube/package.md` ([youtube-upload.md](youtube-upload.md)).

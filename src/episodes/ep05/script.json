@@ -1,0 +1,414 @@
+{
+  "id": "ep05",
+  "title": "How Cryptography Protects the Digital World — the Problem Before the Math",
+  "speed": 0.86,
+  "leadIn": 1,
+  "tail": 3,
+  "scenes": [
+    {
+      "id": "hook",
+      "chapter": "01 / THREE THINGS",
+      "pre": 0,
+      "gap": 0.65,
+      "captions": [
+        {
+          "cue": "three",
+          "say": "Three things you probably did this week: logged in to a website, sent money from your bank's app, opened a file someone shared from the cloud.",
+          "pause": 0.3
+        },
+        {
+          "cue": "attacker",
+          "say": "Now picture one person sitting on the network between you and each of those, able to read whatever passes. Call that person the attacker."
+        },
+        {
+          "cue": "puzzle",
+          "say": "Here is the puzzle. Which of the three can the attacker read: the login, the transfer, or the file?",
+          "pause": 0.3
+        },
+        {
+          "cue": "thesis",
+          "say": "And here is the idea this whole course stands on. Every piece of your data is either travelling or sitting still, and which of the two it is decides who can read it.",
+          "pause": 0.3
+        },
+        {
+          "cue": "test",
+          "say": "We will test it, not guess: a real login page, a real file store, and a listener on the line."
+        }
+      ]
+    },
+    {
+      "id": "wiretap",
+      "chapter": "02 / THE LISTENER",
+      "pre": 0.45,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "password",
+          "say": "Start with the login. This is a password on its way to a login page, exactly as the network carries it.",
+          "pause": 0.28
+        },
+        {
+          "cue": "clear",
+          "say": "A username and a password, in plain letters. Not a mock up: a real login that I sent through a listener I ran myself.",
+          "show": "A username and a password, in plain letters. Not a mock-up: a real login that I sent through a listener I ran myself."
+        },
+        {
+          "cue": "takeover",
+          "say": "Anyone who can read that can sign in as you, and read whatever your account can read."
+        },
+        {
+          "cue": "secure",
+          "say": "Now the same login, to the same page, over the secure version of the address. This is what the listener recorded this time."
+        },
+        {
+          "cue": "blocks",
+          "say": "Same password, same listener. This time it recorded a brief hello, and then blocks of bytes, the small units a network carries, that say nothing at all."
+        },
+        {
+          "cue": "count",
+          "say": "Search the whole recording for the password, and it turns up once on the plain line, and zero times on the secure one.",
+          "show": "Search the whole recording for the password: 1 hit on the plain line, 0 on the secure one."
+        },
+        {
+          "cue": "norm",
+          "say": "The secure version is now the norm. In twenty twenty-three, Chrome reported that over ninety-five percent of page loads on Windows were on secure connections.",
+          "show": "The secure version is now the norm. In 2023, Chrome reported that over 95% of page loads on Windows were on secure connections."
+        },
+        {
+          "cue": "file",
+          "say": "And the file in the cloud? The secure address protects its journey too. But a file spends most of its life sitting still, and that is a different kind of exposure."
+        }
+      ]
+    },
+    {
+      "id": "states",
+      "chapter": "03 / TWO STATES",
+      "pre": 0.45,
+      "hold": 1.2,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "letter",
+          "say": "So first, name the two situations. Think of a secret as a letter: at any moment it is either in the mailbag, or in the drawer.",
+          "pause": 0.28
+        },
+        {
+          "cue": "transit",
+          "say": "When it is moving, from your laptop to the bank, or from your phone to a website, it is called data in transit."
+        },
+        {
+          "cue": "rest",
+          "say": "When it is waiting, on the bank's server, in a cloud bucket, or on your own disk, it is called data at rest."
+        },
+        {
+          "cue": "server",
+          "say": "Two words in that sentence deserve a plain meaning. A server is a computer somewhere else that holds a page, or your data."
+        },
+        {
+          "cue": "bucket",
+          "say": "And a cloud bucket is a folder that is stored on a company's machines instead of on yours."
+        },
+        {
+          "cue": "journey",
+          "say": "Now follow your login. The moment it leaves your device for the website, it is data in transit."
+        },
+        {
+          "cue": "stored",
+          "say": "The website then keeps a record of you. From then on, that record is data at rest, on the website's server."
+        },
+        {
+          "cue": "transfer",
+          "say": "The bank transfer has the same shape: in transit from your app to the bank, then at rest in the bank's records."
+        },
+        {
+          "cue": "cloud",
+          "say": "And the file in the cloud is at rest whenever nobody is downloading it. Each time you open it, it makes a short journey: in transit."
+        },
+        {
+          "cue": "places",
+          "say": "Two states, and they need different protection, because the attacker is standing in a different place: on the path for one, and inside the store for the other."
+        }
+      ]
+    },
+    {
+      "id": "threatmodel",
+      "chapter": "04 / WHO CAN READ IT",
+      "pre": 0.45,
+      "hold": 1.2,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "law",
+          "say": "This is so basic that the law writes it down. Here is the rule that American financial institutions must follow for their customers' information.",
+          "pause": 0.28
+        },
+        {
+          "cue": "rule",
+          "say": "Protect it by encryption both in transit over external networks, and at rest.",
+          "show": "“Protect by encryption all customer information held or transmitted by you both in transit over external networks and at rest.” — 16 CFR § 314.4(c)(3)"
+        },
+        {
+          "cue": "named",
+          "say": "Encryption is the tool that does the protecting, and it is the next episode. Cryptography, the name of this course, is the whole field of protections like it."
+        },
+        {
+          "cue": "question",
+          "say": "So the right question is never: is this data secure? It is: who could read this, and where are they standing?"
+        },
+        {
+          "cue": "path",
+          "say": "For the login in transit, it is everyone on the path: the café's router, your internet provider, whoever owns the wires. Any of them could read it, if it travels as plain letters."
+        },
+        {
+          "cue": "open-bucket",
+          "say": "For the file at rest, it is whoever can walk up to the bucket and ask. Sometimes that is anyone at all."
+        },
+        {
+          "cue": "bank",
+          "say": "For the bank's records at rest, it is the bank's own staff and systems, plus anyone who has broken in."
+        },
+        {
+          "cue": "name",
+          "say": "A description like that, what you are protecting and who can reach it, is called a threat model."
+        },
+        {
+          "cue": "nist",
+          "say": "America's standards institute defines it as a form of risk assessment that models the attack and the defence sides of something: a piece of data, an application, a computer, a system, an environment."
+        },
+        {
+          "cue": "first",
+          "say": "Notice what comes first in that list: a piece of data. You start from what needs protecting, then work out who can reach it in each state."
+        },
+        {
+          "cue": "table",
+          "say": "No math yet; that is in the lock, later. A threat model is a description, and here it fits in three columns: the data, in transit or at rest, and who can read it."
+        }
+      ]
+    },
+    {
+      "id": "transit",
+      "chapter": "05 / IN TRANSIT",
+      "pre": 0.45,
+      "hold": 1.2,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "address",
+          "say": "Column by column. For data in transit, the protection has a name you have typed a thousand times: the address that begins with H T T P S, instead of H T T P.",
+          "show": "Column by column. For data in transit, the protection has a name you have typed a thousand times: the address that begins with https, instead of http."
+        },
+        {
+          "cue": "tls",
+          "say": "The extra letter means the browser and the website scramble everything between them, using a tool called T L S. Episode sixteen shows it working, step by step.",
+          "show": "The extra letter means the browser and the website scramble everything between them, using a tool called TLS. Episode 16 shows it working, step by step."
+        },
+        {
+          "cue": "rfc",
+          "say": "The standard for that tool states its purpose in one sentence: it lets applications communicate over the Internet in a way that is designed to prevent eavesdropping, tampering, and message forgery."
+        },
+        {
+          "cue": "designed",
+          "say": "Designed to. No protection is a promise. It is an engineering answer to a specific threat, and here the threat is someone listening on the path."
+        },
+        {
+          "cue": "mark",
+          "say": "So how do you know you have the protection? The address starts with H T T P S, and the browser marks the connection as secure.",
+          "show": "So how do you know you have the protection? The address starts with https, and the browser marks the connection as secure."
+        },
+        {
+          "cue": "icon",
+          "say": "Chrome used to draw a small lock there. In twenty twenty-three it announced a settings icon instead, to make the point that a secure connection should be the normal state.",
+          "show": "Chrome used to draw a small lock there. In 2023 it announced a settings icon instead, to make the point that a secure connection should be the normal state."
+        },
+        {
+          "cue": "meaning",
+          "say": "That announcement is clear about what the mark means: a secure channel between the browser and the site, which cannot be tampered with or listened in on by third parties."
+        },
+        {
+          "cue": "header",
+          "say": "There is a second clue, and it comes from the website itself. Here is part of the answer a real login page sends back."
+        },
+        {
+          "cue": "hsts",
+          "say": "One line, strict transport security, is the site telling browsers: reach me only over the secure version for the next year, and do not let anyone talk you out of it.",
+          "show": "One line, strict-transport-security, is the site telling browsers: reach me only over the secure version for the next year, and do not let anyone talk you out of it."
+        },
+        {
+          "cue": "moved",
+          "say": "And if you ask for the same page over the plain address, it will not answer. It sends back one line: moved. The new address is the secure one."
+        }
+      ]
+    },
+    {
+      "id": "rest",
+      "chapter": "06 / AT REST",
+      "pre": 0.45,
+      "hold": 1.2,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "nomark",
+          "say": "Now data at rest. Here there is no single mark like the secure address. Whether stored data is readable depends on where it sits, and on how that place is set up.",
+          "pause": 0.28
+        },
+        {
+          "cue": "request",
+          "say": "Take the cloud bucket. This is a request for a file, sent with no account, no password, nothing."
+        },
+        {
+          "cue": "answer",
+          "say": "The server answers: two hundred, which is its way of saying, here it is. About one and a half gigabytes, all yours.",
+          "show": "The server answers: 200 OK, which is its way of saying “here it is”. About 1.5 GB, all yours."
+        },
+        {
+          "cue": "public",
+          "say": "Nothing is wrong with that bucket: it is a public file that anyone is allowed to fetch. The point is what the server asked for before answering. Nothing."
+        },
+        {
+          "cue": "default",
+          "say": "Amazon, which runs this storage, states the default in one line: new buckets do not allow public access. But, it goes on, users can change that."
+        },
+        {
+          "cue": "april",
+          "say": "And since April twenty twenty-three, every new bucket gets Amazon's block against public access switched on automatically.",
+          "show": "And since April 2023, every new bucket gets Amazon's block against public access switched on automatically."
+        },
+        {
+          "cue": "inside",
+          "say": "So for data at rest, the threat model has to include the inside: the people and the settings where the data sleeps, not only the attacker on the network."
+        },
+        {
+          "cue": "how",
+          "say": "What protects it? The same idea as in transit: the data is stored in a form that is unreadable without a secret. The next episode shows how."
+        },
+        {
+          "cue": "laptop",
+          "say": "Your laptop counts too: a file on your disk is data at rest. Anyone who gets the disk can read it, unless it is protected. Episode nineteen shows where.",
+          "show": "Your laptop counts too: a file on your disk is data at rest. Anyone who gets the disk can read it, unless it is protected. Episode 19 shows where."
+        },
+        {
+          "cue": "verdict",
+          "say": "So back to the puzzle. Anything sent over the secure address is unreadable on the network. The login was. A transfer sent the same way is too."
+        },
+        {
+          "cue": "verdict-file",
+          "say": "The file was readable. Not because anything broke on the way, but because it was at rest in a public place."
+        }
+      ]
+    },
+    {
+      "id": "proof",
+      "chapter": "07 / RUN IT YOURSELF",
+      "pre": 0.45,
+      "hold": 1.6,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "repo",
+          "say": "Here is the whole experiment, so that you do not have to take my word for any of it. Every file is in this course's public repository.",
+          "pause": 0.28
+        },
+        {
+          "cue": "step-one",
+          "say": "Step one. Start the login page on your own machine. One command, and it is listening on two addresses: one plain, one secure."
+        },
+        {
+          "cue": "step-two",
+          "say": "Step two. Start the wiretap: a small program that forwards every byte, and writes down what it saw."
+        },
+        {
+          "cue": "step-three",
+          "say": "Step three. Send a login through the wiretap to the plain address."
+        },
+        {
+          "cue": "read",
+          "say": "Then read the wiretap's log. The request, then your username, then your password."
+        },
+        {
+          "cue": "step-four",
+          "say": "Step four. Send the same login to the secure address."
+        },
+        {
+          "cue": "block",
+          "say": "This time the log shows a short hello, and then this block: two hundred and nine bytes, starting with the numbers seventeen, three, three. Not one readable letter.",
+          "show": "This time the log shows a short hello, and then this block: 209 bytes, starting 17 03 03. Not one readable letter."
+        },
+        {
+          "cue": "nothing",
+          "say": "Search the recording for the password, and there is nothing. The wiretap knows that bytes crossed, and how many. It cannot see what they said."
+        },
+        {
+          "cue": "step-five",
+          "say": "Step five. Ask the public bucket for its file, with no account."
+        },
+        {
+          "cue": "step-six",
+          "say": "Two hundred: readable. Step six. Ask the real login page for its rules.",
+          "show": "200: readable. Step six. Ask the real login page for its rules."
+        },
+        {
+          "cue": "year",
+          "say": "There is the line: secure transport only, for thirty one million, five hundred and thirty six thousand seconds. That is one year.",
+          "show": "There is the line: secure transport only, for 31,536,000 seconds. That is one year."
+        },
+        {
+          "cue": "done",
+          "say": "Six steps, three logs, and the four answers you saw in this episode, in one script you can run yourself."
+        }
+      ]
+    },
+    {
+      "id": "takeaway",
+      "chapter": "08 / TAKEAWAY",
+      "pre": 0.45,
+      "hold": 1.2,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "three-words",
+          "say": "Three words now have exact meanings. Data in transit: moving. Data at rest: waiting. A threat model: what you are protecting, and who can reach it in each of those states.",
+          "pause": 0.28
+        },
+        {
+          "cue": "q1",
+          "say": "So whenever someone says that a system is secure, ask two questions. First: is the data travelling, or sitting still?"
+        },
+        {
+          "cue": "q2",
+          "say": "And second: who is standing where, able to read it? The answer is a different person for each state."
+        },
+        {
+          "cue": "unasked",
+          "say": "Take the cloud file: at rest, in a public place, readable by anyone. The math is not failing there. Its threat model simply says: everyone."
+        },
+        {
+          "cue": "before",
+          "say": "The same login gave the listener two different answers. That is why the question always comes before the lock."
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "chapter": "09 / NEXT: ONE COMMAND",
+      "pre": 0.45,
+      "hold": 3,
+      "gap": 0.5,
+      "captions": [
+        {
+          "cue": "next-artifact",
+          "say": "Next comes the lock itself: one sentence in a text file and one command, and the file turns into forty-eight bytes that say nothing, until the right secret reads them again."
+        },
+        {
+          "cue": "bridge",
+          "say": "The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE] slash crypto slash one slash E P zero five.",
+          "show": "The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE]/crypto/1/ep05.",
+          "pause": 0.3
+        },
+        {
+          "cue": "next",
+          "say": "Next episode: What Is Cryptography? Locking a Message in Plain Sight."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+# The YouTube Upload Package (checked 2026-12-11)
+
+Every episode is delivered with everything YouTube Studio asks for, so uploading is copying and
+clicking — never writing. Three files and one document, and nothing is reported done until all four are
+there.
+
+## The files
+
+| To upload | File | Made by | Must be |
+| --- | --- | --- | --- |
+| The video | `out/<ep>-<slug>.mp4` | `npm run render -- <ep>` | 1920×1080, 30 fps, H.264 + AAC 48 kHz stereo, −16 LUFS (the pre-delivery checks in `AGENTS.md`) |
+| The thumbnail | `out/<ep>-thumbnail.png` | `npm run thumbnail -- <ep>` (also run by `npm run render`) | 3840×2160 PNG under 50 MB, from the series template — [thumbnail-template.md](thumbnail-template.md) |
+| The captions | `out/<ep>-<slug>.srt` | `npm run render -- <ep>` | Uploaded as subtitles; never burned into the picture |
+
+## The document: `build/<ep>/youtube/package.md`
+
+Written in the master review, after Suren approves the master and before he uploads. One section per
+field of Studio's details page, in this order, each ready to copy:
+
+1. **Title** — the one to use, then two alternatives. YouTube's limit is 100 characters; stay under 60
+   so that nothing is cut off in search and suggested videos.
+2. **Description** — 120 to 180 words (YouTube's limit is 5,000 characters): the episode's thesis in two
+   or three lines; **Chapters**, one per scene with times from `timeline.json`, the first at 0:00; the
+   **knowledge check** (three questions, per the curriculum's method); the website bridge; the primary
+   sources at the end.
+3. **Tags** — 8 to 12.
+4. **Thumbnail** — `out/<ep>-thumbnail.png` and its title lines.
+5. **Studio settings** — the table below, filled in for this episode.
+
+## The Studio settings
+
+| Field | What the package says |
+| --- | --- |
+| Thumbnail | the file above |
+| Playlist | the episode's course playlist (*Course 1 — Cryptography Foundations*, …) |
+| Audience | *No, it's not made for kids* — required |
+| Age restriction | none |
+| Altered content | **Suren's decision, stated honestly.** The package says whether the narration is his cloned voice or his own recordings; whether he ticks the box is his call. |
+| Automatic chapters | off — the package supplies its own |
+| Tags | from the package |
+| Language and captions | English; the `.srt` is uploaded |
+| License and distribution | Standard YouTube License; embedding allowed |
+| Category | Science & Technology, unless Suren says Education |
+| Comments | on |
+
+Visibility (public, unlisted, scheduled, premiere) and the publish time are Suren's.
+
+Sources: YouTube Help — *Add custom thumbnails* (`support.google.com/youtube/answer/72431`) and *Edit
+video settings* (`support.google.com/youtube/answer/57404`), both checked on 2026-12-11. Custom
+thumbnails need a verified account, and YouTube limits how many thumbnails a channel can upload a day.

@@ -138,8 +138,8 @@
 
 ## 7. 07 / RUN IT YOURSELF  (`scene-proof.m4a`)
 
-- **`repo.m4a`**: Here is the whole experiment, so that you do not have to take my word for any of it. Every file is in this course's public repository.
-  - *Pronunciation note:* Here is the whole experiment, so that you do not have to take my word for any of it. Every file is in this course's public repository.
+- **`files.m4a`**: Here is the whole experiment, so that you do not have to take my word for any of it. Three files: one script, and the two programs it starts.
+  - *Pronunciation note:* Here is the whole experiment, so that you do not have to take my word for any of it. Three files: one script, and the two programs it starts.
 - **`step-one.m4a`**: Step one. Start the login page on your own machine. One command, and it is listening on two addresses: one plain, one secure.
   - *Pronunciation note:* Step one. Start the login page on your own machine. One command, and it is listening on two addresses: one plain, one secure.
 - **`step-two.m4a`**: Step two. Start the wiretap: a small program that forwards every byte, and writes down what it saw.
@@ -180,7 +180,7 @@
 
 - **`next-artifact.m4a`**: Next comes the lock itself: one sentence in a text file and one command, and the file turns into forty-eight bytes that say nothing, until the right secret reads them again.
   - *Pronunciation note:* Next comes the lock itself: one sentence in a text file and one command, and the file turns into forty-eight bytes that say nothing, until the right secret reads them again.
-- **`bridge.m4a`**: The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE]/crypto/1/ep05.
-  - *Pronunciation note:* The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE] slash crypto slash one slash E P zero five.
+- **`bridge.m4a`**: Every source I cited, and a plain definition of every term you just heard, are in the description of this video.
+  - *Pronunciation note:* Every source I cited, and a plain definition of every term you just heard, are in the description of this video.
 - **`next.m4a`**: Next episode: What Is Cryptography? Locking a Message in Plain Sight.
   - *Pronunciation note:* Next episode: What Is Cryptography? Locking a Message in Plain Sight.

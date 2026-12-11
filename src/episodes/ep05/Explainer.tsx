@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { easeInOut, easeOut, prog } from "../../anim";
-import { Lattice } from "../../components/Inspector";
 import { Chrome } from "../../components/Overlay";
 import { useFonts } from "../../fonts";
 import type { Timeline } from "../../episode";
@@ -33,12 +32,10 @@ export const Explainer: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const active = EP.scenes.find((s) => t >= s.start && t < s.end) ?? EP.scenes[EP.scenes.length - 1];
 
+  // The canvas is plain white and sits under every scene, so it does not flicker at a scene change.
   return (
     <AbsoluteFill style={{ backgroundColor: C.canvas, color: C.ink, fontFamily: F.sans }}>
-      {/* The graph-paper canvas sits under every scene, so it does not flicker at a scene change. */}
-      <Lattice />
       <Audio src={staticFile(EP.audio)} />
       {EP.scenes.map((scene, i) => {
         const Scene = SCENES[scene.id];
@@ -64,7 +61,7 @@ export const Explainer: React.FC = () => {
           </Sequence>
         );
       })}
-      <Chrome chapter={active.chapter} since={t - active.start} progress={t / EP.duration} />
+      <Chrome progress={t / EP.duration} />
     </AbsoluteFill>
   );
 };

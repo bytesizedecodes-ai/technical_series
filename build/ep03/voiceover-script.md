@@ -180,7 +180,7 @@
 
 ## 9. 09 / WRITTEN VERSION  (`scene-bridge.m4a`)
 
-- **`bridge.m4a`**: The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE]/crypto/1/ep03.
-  - *Pronunciation note:* The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE] slash crypto slash one slash E P zero three.
+- **`bridge.m4a`**: Every source I cited, and a plain definition of every term you just heard, are in the description of this video.
+  - *Pronunciation note:* Every source I cited, and a plain definition of every term you just heard, are in the description of this video.
 - **`next.m4a`**: Next episode: The Secret That Isn't Secret — Kerckhoffs's Principle.
   - *Pronunciation note:* Next episode: The Secret That Isn't Secret: Kerkoffs's Principle.

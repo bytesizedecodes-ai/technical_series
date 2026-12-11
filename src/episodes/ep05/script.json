@@ -304,8 +304,8 @@
       "gap": 0.7,
       "captions": [
         {
-          "cue": "repo",
-          "say": "Here is the whole experiment, so that you do not have to take my word for any of it. Every file is in this course's public repository.",
+          "cue": "files",
+          "say": "Here is the whole experiment, so that you do not have to take my word for any of it. Three files: one script, and the two programs it starts.",
           "pause": 0.28
         },
         {
@@ -400,8 +400,7 @@
         },
         {
           "cue": "bridge",
-          "say": "The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE] slash crypto slash one slash E P zero five.",
-          "show": "The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE]/crypto/1/ep05.",
+          "say": "Every source I cited, and a plain definition of every term you just heard, are in the description of this video.",
           "pause": 0.3
         },
         {

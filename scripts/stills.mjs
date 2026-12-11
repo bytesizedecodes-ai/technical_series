@@ -52,6 +52,18 @@ if (every !== "time") {
   }
 }
 
+// The storyboard (src/episodes/<ep>/storyboard.json) gives every cue its screen, its category and the one
+// idea the picture should carry: it travels with the frames into the manifest and the review sheet.
+const readJson = (file) => {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+};
+const storyboard = every === "cue" ? readJson(path.join(ROOT, "src/episodes", epId, "storyboard.json")) : null;
+const screenOf = (cue) => storyboard?.screens.find((screen) => screen.id === storyboard?.cues.find((row) => row.cue === cue)?.screen);
+
 const only = new Set((option("--only") ?? "").split(",").map((value) => value.trim()).filter(Boolean));
 const scale = Number(option("--scale") ?? 1);
 const perSheet = Number(option("--sheet") ?? 9);
@@ -94,7 +106,7 @@ const outDir = path.join(episodeDir, tag);
 // The same tag can be rendered again; what it held before is replaced, never mixed in.
 fs.mkdirSync(outDir, { recursive: true });
 for (const name of fs.readdirSync(outDir)) {
-  if (/^(t\d|sheet-\d|manifest\.json$)/.test(name)) fs.rmSync(path.join(outDir, name), { force: true });
+  if (/^(t\d|sheet-\d|manifest\.json$|review\.md$)/.test(name)) fs.rmSync(path.join(outDir, name), { force: true });
 }
 
 // ── Render ────────────────────────────────────────────────────────────────────
@@ -117,7 +129,19 @@ try {
       rendered.set(frame, file);
       if (rendered.size % 10 === 0 || rendered.size === total) console.error(`rendered ${rendered.size} of ${total} frames`);
     }
-    frames.push({ file, t: sample.t, frame, scene: sample.scene, chapter: sample.chapter, cue: sample.cue, show: sample.show });
+    const screen = screenOf(sample.cue);
+    frames.push({
+      file,
+      t: sample.t,
+      frame,
+      scene: sample.scene,
+      chapter: sample.chapter,
+      cue: sample.cue,
+      show: sample.show,
+      ...(screen
+        ? { screen: screen.id, category: screen.category, layout: screen.layout, idea: storyboard.cues.find((row) => row.cue === sample.cue)?.idea ?? null }
+        : {}),
+    });
   }
   var summary = { duration: composition.durationInFrames / composition.fps, fps: composition.fps };
 } finally {
@@ -153,3 +177,49 @@ const relative = (file) => path.relative(ROOT, path.join(outDir, file)).split(pa
 const manifest = { ep: epId, composition: compositionId, tag, created_at: new Date().toISOString(), every, ...summary, frames, sheets: sheets.map(relative) };
 fs.writeFileSync(path.join(outDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(JSON.stringify({ ep: epId, tag, every, frames: frames.length, rendered: files.length, scenes: new Set(frames.map((frame) => frame.scene).filter(Boolean)).size, dir: path.relative(ROOT, outDir).split(path.sep).join("/"), sheets, duration: summary.duration }));
+
+// ── The review sheet ──────────────────────────────────────────────────────────
+
+// With a storyboard, every frame gets its line: the cue, the category, the one idea the picture should
+// carry, and an empty result for the reviewer to fill in against the design checklist.
+if (storyboard) {
+  const rows = frames.filter((frame) => frame.screen);
+  const span = new Map();
+  for (const scene of timeline.scenes) {
+    for (const caption of scene.captions) {
+      const id = screenOf(caption.cue)?.id;
+      if (!id) continue;
+      const current = span.get(id) ?? { from: caption.start, to: caption.end };
+      span.set(id, { from: Math.min(current.from, caption.start), to: Math.max(current.to, caption.end) });
+    }
+  }
+  const cell = (value) => String(value ?? "").replace(/\|/g, "\\|");
+  const lines = [
+    `# ${epId} · ${tag} · design review`,
+    "",
+    "One frame per cue, each checked against the one idea it should carry. The checklist is in the",
+    "`professional-technical-video-design` skill (`references/quality-checklist.md`). Put `ok`, or the fix",
+    "that is needed, in the last column. A serious issue stops the render: unreadable text, a clipped or",
+    "overlapping element, a picture that contradicts the narration, more than one idea on a screen.",
+    "",
+    "| # | Cue | Cat. | The one idea | Frame | Result |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...rows.map((frame, i) => `| ${i + 1} | ${cell(frame.cue)} | ${frame.category} | ${cell(frame.idea)} | ${frame.file} | |`),
+    "",
+    "## Screens",
+    "",
+    "Repeated layouts without a teaching purpose, and screens that could be combined, are listed here.",
+    "",
+    "| Screen | Scene | Cat. | Layout | Cues | On screen |",
+    "| --- | --- | --- | --- | --- | --- |",
+  ];
+  const seen = new Set();
+  for (const frame of rows) {
+    if (seen.has(frame.screen)) continue;
+    seen.add(frame.screen);
+    const cues = rows.filter((row) => row.screen === frame.screen).map((row) => row.cue);
+    const { from, to } = span.get(frame.screen) ?? { from: 0, to: 0 };
+    lines.push(`| ${frame.screen} | ${frame.scene} | ${frame.category} | ${cell(frame.layout)} | ${cues.length} | ${(to - from).toFixed(0)} s |`);
+  }
+  fs.writeFileSync(path.join(outDir, "review.md"), `${lines.join("\n")}\n`);
+}

@@ -291,9 +291,9 @@ And you have now met the one failure that matters at this level: not a broken lo
 From here on, when someone says a file is encrypted, you know what to ask: where is the key, and who holds it.
 
 74
-00:09:52,878 --> 00:10:05,215
-The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE]/crypto/1/ep03.
+00:09:52,878 --> 00:09:59,871
+Every source I cited, and a plain definition of every term you just heard, are in the description of this video.
 
 75
-00:10:05,515 --> 00:10:10,522
+00:10:00,171 --> 00:10:05,177
 Next episode: The Secret That Isn't Secret — Kerckhoffs's Principle.

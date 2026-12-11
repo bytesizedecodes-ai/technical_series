@@ -1,17 +1,18 @@
 # YouTube Upload Package — Course 1 · Episode 0
 
-**How Cryptography Protects the Digital World — the Problem Before the Math** (folder id `ep05`, 11:48)
+**How Cryptography Protects the Digital World — the Problem Before the Math** (folder id `ep05`, 11:44)
 
-Prepared 2026-12-11 with the first master, before Suren's review of the film. If his feedback changes
+Prepared 2026-12-11 with the third master, before Suren's review of the film. If his feedback changes
 the film, the chapter times below are regenerated from `timeline.json` and this file is updated.
 
-## Before uploading (two things that are not ready yet)
+## Before uploading
 
-- **`[SITE]` is a placeholder.** The bridge cue says and shows `[SITE]/crypto/1/ep05`. Give the real
-  address and the cue is re-spoken and the film re-rendered (one cue, a few minutes).
-- **The lab must be in the public repository.** The film says the script and its logs are in this
-  course's public repository. Push `build/ep05/artifacts/lab/` to
-  `github.com/bytesizedecodes-ai/technical_series` before the video goes public.
+- **Nothing personal, by Suren's word (11 December 2026).** No episode names him, the repository, a path
+  inside it or a site address. The film, its captions and the description below carry none of them, and
+  `npm run typecheck` fails if one appears.
+- **The script has no public link.** The film shows the six steps and names the three files, and says
+  nowhere where to get them. If he wants viewers to run it, a link goes into the description — the link
+  he gives, nowhere else.
 
 ## 1. Title
 
@@ -26,16 +27,15 @@ Alternatives:
 A login page, a bank transfer and a file in a cloud bucket — each one sent through a real wiretap, to
 answer a single question: who can read it?
 
-This is Episode 0 of Course 1, Cryptography Foundations: the problem before the math. You will see, in bytes, what
-a listener on the network can read when a password travels over a plain address, and what the same
-listener sees over a secure one. Then the episode turns to the data that is not travelling at all — in
-a bucket, on a bank's server, on your own disk — where there is no single mark to trust.
+This is Episode 0 of Course 1, Cryptography Foundations: the problem before the math. You will see, in
+bytes, what a listener on the network can read when a password travels over a plain address, and what
+the same listener sees over a secure one. Then the episode turns to the data that is not travelling at
+all — in a bucket, on a bank's server, on your own disk — where there is no single mark to trust.
 
 The takeaway is one habit. Before asking whether something is secure, ask what the data is, whether it
 is moving or sitting still, and who is standing where.
 
-Everything shown was recorded on this machine, and the script is in this course's public repository so
-you can run it yourself.
+Everything shown was recorded on this machine.
 
 **Chapters**
 0:00 Three things you did this week
@@ -45,8 +45,8 @@ you can run it yourself.
 5:05 In transit: the address and its mark
 6:54 At rest: no single mark
 8:48 Run it yourself
-10:22 Takeaway
-11:10 Next: one command
+10:23 Takeaway
+11:12 Next: one command
 
 **Check yourself** (answers are not in the video — put yours in the comments)
 1. You back up your phone to a cloud drive protected by your password. Which state is the backup in,
@@ -56,10 +56,24 @@ you can run it yourself.
 3. Write the threat model of the photo library on your own laptop in one sentence: the data, its
    state, and who can read it.
 
-**Run it yourself:** `github.com/bytesizedecodes-ai/technical_series` → `build/ep05/artifacts/lab/`
-(needs Node, curl and OpenSSL; about a minute on one machine).
-
-**Written version, sources and a plain definition of every term:** `[SITE]/crypto/1/ep05`
+**Terms in this episode**
+- **Attacker** — the person able to read your data: on the path it travels, or inside the place it is
+  kept.
+- **Data in transit** — data that is moving: from your laptop to the bank, or from your phone to a
+  website.
+- **Data at rest** — data that is waiting: on the bank's server, in a cloud bucket, or on your own disk.
+- **Server** — a computer somewhere else that holds a page, or your data.
+- **Cloud bucket** — a folder that is stored on a company's machines instead of on yours.
+- **Threat model** — what you are protecting, and who can reach it in each state.
+- **Encryption** — the tool that does the protecting: it turns data into a form that is unreadable
+  without a secret.
+- **Cryptography** — the whole field of protections like encryption.
+- **HTTPS** — the secure version of a web address. Over it, the browser and the website scramble
+  everything between them.
+- **TLS** — the tool the browser and the website use to do that scrambling.
+- **Strict transport security** — a line a site sends to browsers: reach me only over the secure version
+  for the next year, and do not let anyone talk you out of it.
+- **Bytes** — the small units a network carries.
 
 **Primary sources**
 - IETF RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3 (August 2018), Abstract —
@@ -79,8 +93,7 @@ you can run it yourself.
 - fast.ai — `fastai/data/external.py`, the library's dataset addresses (read 11 December 2026) —
   https://github.com/fastai/fastai/blob/master/fastai/data/external.py
 
-Wiretap, bucket and header responses were recorded on this machine on 11 December 2026; the logs are
-in the repository path above.
+Wiretap, bucket and header responses were recorded on this machine on 11 December 2026.
 
 ## 3. Tags
 

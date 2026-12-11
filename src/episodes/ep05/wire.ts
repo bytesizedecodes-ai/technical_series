@@ -22,6 +22,9 @@ export const PLAIN_REQUEST: WireLine[] = [
   { offset: "0000b0", hex: "2d 6c 61 6e 74 65 72 6e 2d 37 37", text: "-lantern-77"},
 ];
 
+/** Where the username and the password sit in the printable column of the plain request. */
+export const PLAIN_MARKS: Record<string, [number, number]> = { "000090": [8, 16], "0000a0": [0, 16], "0000b0": [0, 11] };
+
 /** The first bytes the secure line carried: the hello, sent before anything is scrambled. */
 export const SECURE_HELLO: WireLine[] = [
   { offset: "000000", hex: "16 03 01 01 28 01 00 01 24 03 03 76 d8 56 1e de", text: "....(...$..v.V.."},

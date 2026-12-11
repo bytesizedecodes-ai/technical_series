@@ -20,10 +20,12 @@ field of Studio's details page, in this order, each ready to copy:
 
 1. **Title** — the one to use, then two alternatives. YouTube's limit is 100 characters; stay under 60
    so that nothing is cut off in search and suggested videos.
-2. **Description** — 120 to 180 words (YouTube's limit is 5,000 characters): the episode's thesis in two
+2. **Description** — YouTube's limit is 5,000 characters, so stay under it: the episode's thesis in two
    or three lines; **Chapters**, one per scene with times from `timeline.json`, the first at 0:00; the
-   **knowledge check** (three questions, per the curriculum's method); the website bridge; the primary
-   sources at the end.
+   **knowledge check** (three questions, per the curriculum's method); the episode's **terms** in plain
+   words, because the film's bridge cue promises them there; the primary sources at the end. It names no
+   repository, no site address and nothing else about the owner: a viewer-facing link goes in only when
+   Suren gives it for that episode.
 3. **Tags** — 8 to 12.
 4. **Thumbnail** — `out/<ep>-thumbnail.png` and its title lines.
 5. **Studio settings** — the table below, filled in for this episode.

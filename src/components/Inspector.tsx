@@ -1,3 +1,7 @@
+// The retired ep01's primitives (its session-cookie protocol scenes), kept so that reference still compiles.
+// New screens are built on the professional technical video design system instead: Screen.tsx, Blocks.tsx,
+// Diagram.tsx and Code.tsx. Pane and Callout here are superseded by Window and the blocks, and the canvas is
+// plain white — Lattice is no longer mounted by any episode.
 import type { CSSProperties, ReactNode } from "react";
 import { easeOut, prog } from "../anim";
 import { C, F } from "../theme";

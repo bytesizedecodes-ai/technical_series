@@ -91,21 +91,25 @@ Pace from ep01 is about ten seconds per cue, so a 12-minute episode is **about 7
 | 2:00–9:00 | **Mechanism** | 3–5 beats, each its own scene and its own artifact. One analogy per beat, then the real thing replaces the analogy on screen | 40–42 |
 | 9:00–11:00 | **Proof** | The terminal, capture or spec excerpt from a primary source; the claim is shown, not asserted | 11–12 |
 | 11:00–12:00 | **Takeaway** | One sentence: what the viewer can now recognize or do | 5–6 |
-| 12:00–12:30 | **Website bridge** | Fixed wording (below); the episode page on screen | 2–3 |
+| 12:00–12:30 | **Bridge** | Fixed wording (below); what the description holds, on screen | 2–3 |
 | end | Sources | `PRIMARY SOURCES & SPECIFICATIONS` frame, held 3 s to the fade | — |
 
-## 5. The website bridge (recurring call to action)
+## 5. The bridge (recurring call to action)
 
 The only call to action in the series. Same slot, same sentence shape, every episode, so it
-compounds without becoming a "subscribe" plea. Place the written version, the sources and the
-glossary for the episode on the website before the episode is published.
+compounds without becoming a "subscribe" plea. It points at the video's description, so the description
+(the upload package) must hold what it promises: the episode's sources and a plain definition of every
+term the episode used.
 
-> The written version of this episode, every source I cited, and a plain definition of every
-> term you just heard are at `[SITE]/crypto/<course>/<ep>`. Next episode: `<next title>`.
+> Every source I cited, and a plain definition of every term you just heard, are in the description of
+> this video. Next episode: `<next title>`.
 
-`[SITE]` is replaced with the channel's domain once confirmed. `builder` renders the URL as
-plain text (no QR code, no pill badge). The review pass checks that the bridge cue exists, is
-under 30 seconds, names the next episode, and points at a page that exists.
+**Nothing personal, in any episode.** A film carries nothing about the person or the project behind it:
+no narration, screen, caption or description names Suren, the repository, its owner or organisation, a
+path inside it, a local path or a website address. A viewer-facing link — an episode page, a script —
+goes into the description only when he gives it for that episode. (His word, 11 December 2026, after
+Episode 0's first masters named the repository and spoke a `[SITE]` address.) `npm run typecheck` fails
+on any of them in a script, a storyboard, the built narration or a scene.
 
 ## 6. Around every video
 
@@ -121,8 +125,10 @@ under 30 seconds, names the next episode, and points at a page that exists.
   an in-development scheme as finished.
 - **A cheat sheet per course.** One PDF page — the course's glossary plus every command line used —
   published with the course's last episode.
-- **Scripts are public.** Every command shown lives in this repository; viewers run everything
-  themselves. Shorts cut from episodes come later, once the back catalogue exists.
+- **The scripts live in this repository, and no episode says so.** Every command shown lives in the
+  repository, and a viewer can run it; but no film names the repository or a path inside it. A link to a
+  script goes into the description only when Suren gives it. Shorts cut from episodes come later, once
+  the back catalogue exists.
 
 ## 7. Per-episode checklist (added to the pre-delivery checklist in `AGENTS.md`)
 
@@ -132,7 +138,10 @@ under 30 seconds, names the next episode, and points at a page that exists.
 - [ ] New terms added to the glossary with this episode as their introduction.
 - [ ] Recurring terms reuse the glossary definition verbatim.
 - [ ] Cue budget matches the beat table; total length inside 10–15 minutes.
-- [ ] Website bridge cue present, under 30 s, pointing at a live page.
+- [ ] Bridge cue present, under 30 s, pointing at the video's description — which then holds the sources
+      and the episode's terms.
+- [ ] Nothing personal: no name, repository, project path, home path, site address or placeholder in the
+      narration, on screen or in the description.
 - [ ] Closing hook present: the beat before the sources teases the next episode's artifact in one sentence.
 - [ ] Knowledge check written: three questions for the description and the website page.
 - [ ] Standards status shown for every algorithm that appears (final / draft / selected).

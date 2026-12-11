@@ -7,43 +7,57 @@ set: the film, its captions, a thumbnail typeset from the series template, and t
 
 Before researching, scripting, designing scenes, or rendering an episode, read and follow:
 - `.agents/skills/technical-video/SKILL.md` (also linked as the `technical-video` skill)
+- `.agents/skills/professional-technical-video-design/SKILL.md` (the design standard for every screen; mandatory before scenes or storyboards)
 - `.agents/skills/technical-video/references/youtube-monetization.md`
 - `.agents/skills/technical-video/references/thumbnail-template.md` (the one thumbnail frame every episode uses)
 - `.agents/skills/technical-video/references/youtube-upload.md` (what each episode needs for YouTube Studio)
 - `docs/curriculum/README.md` (the teaching method; `cryptography.md` is the episode slate)
 
-## Style Boundary (Do Not Mix Legacy Brand Rules)
+## Visual Design Standard (Do Not Mix Legacy Brand Rules)
 
-Older ByteSized Decodes styling in global memory (dot-grid `#D8D8D8`, warm off-white `#F8F8F8`, dusty
-blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply in this repo.
+Every screen follows the skill `.agents/skills/professional-technical-video-design/SKILL.md`. The standard in
+one place (the code that carries it is `src/theme.ts` and `src/components/`):
 
-Use this repo's DevTools / protocol-inspector visual system (`src/theme.ts`, `src/components/Inspector.tsx`):
-- **Canvas:** near-white graph paper — `#FBFCFE` with light lattice lines `#DFE5F3` in `96px` squares
-  (`Lattice` in `src/components/Inspector.tsx`; approved by Suren on 2026-12-11). White panes `#FFFFFF`,
-  chrome `#F5F7FA`, code `#F8FAFC`, `IBM Plex Sans` + `IBM Plex Mono`.
-- **Alerts carry colour, not borders:** alert and callout text uses the tinted fill and coloured text
-  with **no border strokes** (`Callout` in `Inspector.tsx`; Suren, 2026-12-11). Inspector window panes
-  keep their crisp 1px rules — only alert/callout boxes go borderless.
-- **Two chromatic accents only:** `#1D4ED8` (cobalt — active session/protocol/normal path) and `#C81E1E`
-  (crimson — attack/interception/failure).
-- **Banned visuals:** dot grids (the approved background is the square lattice above, not dots), shadowed pastel cards, cartoon/emoji SVGs, floating pill badges, channel
-  watermarks (no confirmed channel name yet), green "Fix:" boxes, bouncy pop-ins, burned-in subtitle
-  boxes (upload `.srt` to YouTube CC instead).
-- **Anti-repetition:** vary scene geometry and real subject artifacts across scenes and episodes so
-  YouTube never flags episodes as generic or template-based.
+- **Canvas:** plain white `#FFFFFF` — no grid, texture, gradient, glow or pattern. Light grey `#F4F6F9` for
+  terminal and code bodies.
+- **Type:** **Inter** for everything except code; **IBM Plex Mono** for commands, bytes and addresses. Scale
+  at 1920×1080: heading 56 px, secondary 40, body 32, labels 24, code 26; nothing below 22 px. Never shrink
+  type to fit more on a screen — simplify the screen.
+- **Colour is meaning — five roles, no others:** navy (headings), charcoal (body text), blue `#1D4ED8`
+  (information highlight), red `#C81E1E` (warning, exposed, the attacker), green `#15803D` (secure, success).
+- **Frame:** 96 px side margins; section label at y = 56, heading at y = 98; 8 px corner radius, 1–1.5 px rules.
+- **Every screen:** one primary idea, in one of three categories — **A** concept explanation, **B** technical
+  diagram, **C** practical demonstration — built from the shared components and declared in the episode's
+  `storyboard.json`.
+- **Banned visuals:** grid and dot backgrounds, textured or glowing surfaces, decorative gradients, shadowed
+  pastel cards, cartoon/emoji SVGs, floating pill badges, channel watermarks (no confirmed channel name
+  yet), bouncy pop-ins, burned-in subtitle boxes (upload `.srt` to YouTube CC instead), neon hacker clichés,
+  photorealistic AI B-roll.
+- **Anti-repetition:** scene geometry, layouts and real subject artifacts vary across scenes and episodes so
+  YouTube never flags the series as templated; the visual *language* (type, colour, components) stays identical.
 - **Thumbnails are typography only** (Suren's template, 2026-12-11: `docs/artwork/thumbnail-template.png`):
   near-white `#F4F5F7` paper, navy `#09203C` and blue `#043174` capitals in **Urbanist** (thumbnails only
-  — episodes keep IBM Plex), two rules, two badges. No illustrations, faces, icons, glow, gradients,
+  — episodes use Inter), two rules, two badges. No illustrations, faces, icons, glow, gradients,
   logos or backgrounds, and never an image model: it is typeset in code (`src/Thumbnail.tsx`) and only
   the course number, the title lines and the episode number change. Anti-repetition is for scenes; the
   thumbnail frame stays identical.
+- **Decisions of 2026-12-11:** the lattice (graph-paper) canvas Suren approved that morning, "two chromatic
+  accents only", and IBM Plex Sans for screens were retired the same night, when he brought the professional
+  design brief ("avoid grid backgrounds") and asked for Course 1 · Episode 0 to be recreated with it. The
+  record is the design skill's *Decisions* section; changing any of them is his word.
+
+Older ByteSized Decodes styling in global memory (dot-grid `#D8D8D8`, warm off-white `#F8F8F8`, dusty
+blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply in this repo.
 
 ## Repo Layout
 
 - `src/episodes/<ep>/script.json` — scene-by-scene narration (`say` for spoken pronunciation vs `show`
   for `.srt` captions). Every script sets `"speed": 0.86`: the pace of the narration Suren approved
   (about 160 words per minute; the clone's un-set pace is 18% faster and has never been approved).
-- `src/episodes/<ep>/Scenes.tsx` & `Explainer.tsx` — Remotion scenes synced via `at("cue")` from generated
+- `src/episodes/<ep>/storyboard.json` — the storyboard: every cue with its screen, the screen's category
+  (A/B/C) and the one idea the picture carries. Written before the scenes; checked by the design check.
+- `src/episodes/<ep>/Scenes.tsx` & `Explainer.tsx` — the scene registry and the Remotion wrapper; the scenes
+  themselves are one file each in `src/episodes/<ep>/scenes/`, synced via `at("cue")` from generated
   `timeline.json`.
 - `src/Root.tsx` — Remotion composition registration (`1920x1080`, `30 fps`); every episode registers
   its composition here under its own id when its scenes are built.
@@ -52,17 +66,20 @@ Use this repo's DevTools / protocol-inspector visual system (`src/theme.ts`, `sr
 - `src/Thumbnail.tsx` — the series thumbnail, the one composition every episode shares (`Thumbnail` in
   `src/Root.tsx`); `scripts/thumbnail.mjs` feeds it from `meta.json`. Fonts are listed in
   `src/fonts.json` and copied into `public/fonts` by `npm run fonts`.
-- `src/components/Inspector.tsx`, `src/components/Overlay.tsx`, `src/theme.ts`, `src/anim.ts` — shared
-  protocol-inspector primitives and motion helpers. The retired ep01 (archived 2026-12-11 to
-  `~/Documents/technical-series-archive/` and in git history) remains the pattern reference for
-  protocol scenes.
+- `src/theme.ts` — the design tokens: the five colour roles, the type scale, the frame measurements and the
+  two typefaces. `src/components/` — the design system every screen is built from: `Screen.tsx` (frame,
+  text, arrival), `Blocks.tsx` (takeaway, warning, success, points, definitions, quotes, figures),
+  `Diagram.tsx` (nodes, arrows, markers, steps, tables), `Code.tsx` (terminal, dumps, listings),
+  `Overlay.tsx` (the progress bar), `anim.ts` (motion helpers). `Inspector.tsx` belongs to the retired
+  ep01 (archived 2026-12-11 to `~/Documents/technical-series-archive/` and in git history) and is not for
+  new screens.
 - `voice/reference/` — Suren's voice-clone reference recording + exact transcript (private, not committed).
 - `voice/<ep>/` — drop folder for real human takes (`.m4a`, `.wav`, `.mp3`, `.aac`, `.flac`, `.ogg`;
   per-cue `<cue>.m4a` or per-scene `scene-<sceneId>.m4a`); a take replaces the clone for its cue.
 - `build/<ep>/` — `sources.md`, `voiceover-script.md`, `captions.srt`, `youtube/package.md`; narration
   chunks and the draft track are regenerated and not committed.
 - `out/` — what is uploaded to YouTube (`<ep>-<slug>.mp4`, `<ep>-<slug>.srt`, `<ep>-thumbnail.png`) and
-  `stills/` review frames per render (`<ep>/<tag>/manifest.json`).
+  `stills/` review frames per render (`<ep>/<tag>/manifest.json` and, from the storyboard, `review.md`).
 - `docs/artwork/` — the thumbnail template every episode's thumbnail follows, and artwork plates.
 - `patchbay/` — Patchbay, the local read-only viewer for everything this repo makes (screens, videos,
   courses, pitches; see `patchbay/README.md`, `patchbay/DEVELOPING.md` is the map of its code). It never
@@ -77,9 +94,9 @@ Use this repo's DevTools / protocol-inspector visual system (`src/theme.ts`, `sr
 | Export human recording sheet | `npm run voice -- <ep> --script` |
 | Print what each cue will say (pronunciation check) | `npm run voice -- <ep> --check` |
 | Build narration + `timeline.json` + `.srt` (cloned voice + human takes) | `npm run voice -- <ep>` |
-| Render one review frame per cue + contact sheets + manifest | `npm run still -- <ep> --tag <tag>` |
+| Render one review frame per cue + contact sheets + manifest + `review.md` | `npm run still -- <ep> --tag <tag>` |
 | Open interactive Remotion preview | `npm run studio` |
-| TypeScript check | `npm run typecheck` |
+| TypeScript check + the design check (type floor, storyboard, no flashing screen, nothing personal) | `npm run typecheck` |
 | Render the YouTube thumbnail (`out/<ep>-thumbnail.png`, 3840x2160 PNG) | `npm run thumbnail -- <ep>` |
 | Render final MP4 + copy `.srt` + make the thumbnail | `npm run render -- <ep>` |
 | Start Patchbay (the viewer) | `cd patchbay && npm start` → `http://127.0.0.1:4173` |
@@ -96,13 +113,21 @@ Use this repo's DevTools / protocol-inspector visual system (`src/theme.ts`, `sr
   take in `voice/<ep>/` always replaces the clone. Reports always state the narration source honestly
   (cloned voice vs human), and whether Suren discloses AI voiceover on YouTube is his call.
 - Never edit anything under `patchbay/` while making an episode.
+- **Nothing personal in the film.** No episode's narration, screens, captions or YouTube description
+  name Suren, the repository behind these films, its owner or organisation, a path inside it, a local
+  path or a website address; a viewer-facing link goes in only when he gives it for that episode. His
+  word (2026-12-11, after Episode 0's first masters showed the repository): "it should not carry any
+  information about me or about this project repo or anything about me". `npm run typecheck` fails on
+  any of them, and on a placeholder, in a script, a storyboard, the built narration or a scene.
 
 ## Pre-Delivery Verification Checklist
 
-1. `npm run typecheck` passes cleanly.
+1. `npm run typecheck` passes cleanly — the TypeScript check and the design check (type floor,
+   storyboard, no flashing screen, nothing personal).
 2. Inspect the review frames of the current tag (`out/stills/<ep>/<tag>/`, copied to a fresh filename
-   to avoid stale image caching) for clipping, indentation (`whiteSpace: "pre"`), alignment, and dead
-   whitespace before rendering full video.
+   to avoid stale image caching), frame by frame against `review.md` and the design skill's quality
+   checklist: readability, consistency, technical accuracy, storytelling, one idea per screen; then the
+   scene changes and the closing seconds of the `-extra` tag. Two rounds, no more, before the full render.
 3. Final scene's `Sequence` extends to `Math.ceil(EP.duration * fps)` so the closing
    `PRIMARY SOURCES & SPECIFICATIONS` screen holds cleanly to the fade.
 4. Verify the encoded MP4:
@@ -127,9 +152,10 @@ chat, from Suren — never from a file state, a step being next, or ZCode's own 
    `npm run voice -- <ep> --check` and `npm run thumbnail -- <ep>`. The review checklist audits
    claims against sources, the term check, the hook chain, and the thumbnail. **Gate: Suren approves
    the script and the thumbnail.**
-2. **Build pass** — `npm run voice -- <ep>`, write scenes, `npm run typecheck`, `npm run still -- <ep>
-   --tag <N>`, and present the frames. **Gate: Suren approves the scenes** (and drops real takes into
-   `voice/<ep>/` whenever ready — every build merges what is there).
+2. **Build pass** — `npm run voice -- <ep>`, write the storyboard (`storyboard.json`), build the scenes from
+   the shared components, `npm run typecheck`, `npm run still -- <ep> --tag <N>`, and present the frames.
+   **Gate: Suren approves the scenes** (and drops real takes into `voice/<ep>/` whenever ready — every
+   build merges what is there).
 3. **Render pass** — `npm run render -- <ep>`, the full verification (ffprobe / ebur128 / caption-window
    energy / 2×2 sheet / thumbnail), and the YouTube upload package (film, captions, thumbnail,
    `build/<ep>/youtube/package.md` — the checklist is in the skill). **Gate: Suren watches the master
@@ -137,5 +163,6 @@ chat, from Suren — never from a file state, a step being next, or ZCode's own 
    Studio himself.
 
 The full per-pass checklists, the evidence-classification rules, the hook chain and the term check live
-in `.agents/skills/technical-video/SKILL.md`; the teaching rules live in `docs/curriculum/README.md`.
-There is no task board: the files on disk are the record, and Patchbay shows them.
+in `.agents/skills/technical-video/SKILL.md`; what every screen must look like lives in
+`.agents/skills/professional-technical-video-design/SKILL.md`; the teaching rules live in
+`docs/curriculum/README.md`. There is no task board: the files on disk are the record, and Patchbay shows them.

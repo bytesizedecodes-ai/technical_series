@@ -1,8 +1,8 @@
 [
-  { "family": "IBM Plex Sans", "file": "ibm-plex-sans-latin-400-normal.woff2", "weight": "400" },
-  { "family": "IBM Plex Sans", "file": "ibm-plex-sans-latin-500-normal.woff2", "weight": "500" },
-  { "family": "IBM Plex Sans", "file": "ibm-plex-sans-latin-600-normal.woff2", "weight": "600" },
-  { "family": "IBM Plex Sans", "file": "ibm-plex-sans-latin-700-normal.woff2", "weight": "700" },
+  { "family": "Inter", "file": "inter-latin-400-normal.woff2", "weight": "400" },
+  { "family": "Inter", "file": "inter-latin-500-normal.woff2", "weight": "500" },
+  { "family": "Inter", "file": "inter-latin-600-normal.woff2", "weight": "600" },
+  { "family": "Inter", "file": "inter-latin-700-normal.woff2", "weight": "700" },
   { "family": "IBM Plex Mono", "file": "ibm-plex-mono-latin-400-normal.woff2", "weight": "400" },
   { "family": "IBM Plex Mono", "file": "ibm-plex-mono-latin-500-normal.woff2", "weight": "500" },
   { "family": "Urbanist", "file": "urbanist-latin-600-normal.woff2", "weight": "600" },

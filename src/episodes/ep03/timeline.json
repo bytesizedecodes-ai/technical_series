@@ -3,7 +3,7 @@
   "title": "What Is Cryptography? Locking a Message in Plain Sight",
   "fps": 30,
   "audio": "audio/ep03/narration.wav",
-  "duration": 616.522,
+  "duration": 611.177,
   "scenes": [
     {
       "id": "hook",
@@ -511,19 +511,19 @@
       "id": "bridge",
       "chapter": "09 / WRITTEN VERSION",
       "start": 592.428,
-      "end": 614.022,
+      "end": 608.677,
       "captions": [
         {
           "cue": "bridge",
-          "show": "The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE]/crypto/1/ep03.",
+          "show": "Every source I cited, and a plain definition of every term you just heard, are in the description of this video.",
           "start": 592.878,
-          "end": 605.215
+          "end": 599.871
         },
         {
           "cue": "next",
           "show": "Next episode: The Secret That Isn't Secret — Kerckhoffs's Principle.",
-          "start": 605.515,
-          "end": 610.522
+          "start": 600.171,
+          "end": 605.177
         }
       ]
     }

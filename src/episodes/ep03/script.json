@@ -467,8 +467,7 @@
       "captions": [
         {
           "cue": "bridge",
-          "say": "The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE] slash crypto slash one slash E P zero three.",
-          "show": "The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE]/crypto/1/ep03.",
+          "say": "Every source I cited, and a plain definition of every term you just heard, are in the description of this video.",
           "pause": 0.3
         },
         {

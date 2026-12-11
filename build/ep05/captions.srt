@@ -219,81 +219,81 @@ So back to the puzzle. Anything sent over the secure address is unreadable on th
 The file was readable. Not because anything broke on the way, but because it was at rest in a public place.
 
 56
-00:08:48,855 --> 00:08:57,020
-Here is the whole experiment, so that you do not have to take my word for any of it. Every file is in this course's public repository.
+00:08:48,855 --> 00:08:58,207
+Here is the whole experiment, so that you do not have to take my word for any of it. Three files: one script, and the two programs it starts.
 
 57
-00:08:57,300 --> 00:09:06,372
+00:08:58,487 --> 00:09:07,559
 Step one. Start the login page on your own machine. One command, and it is listening on two addresses: one plain, one secure.
 
 58
-00:09:06,722 --> 00:09:14,832
+00:09:07,909 --> 00:09:16,019
 Step two. Start the wiretap: a small program that forwards every byte, and writes down what it saw.
 
 59
-00:09:15,182 --> 00:09:19,979
+00:09:16,369 --> 00:09:21,166
 Step three. Send a login through the wiretap to the plain address.
 
 60
-00:09:20,329 --> 00:09:25,838
+00:09:21,516 --> 00:09:27,025
 Then read the wiretap's log. The request, then your username, then your password.
 
 61
-00:09:26,188 --> 00:09:30,401
+00:09:27,375 --> 00:09:31,588
 Step four. Send the same login to the secure address.
 
 62
-00:09:30,751 --> 00:09:42,582
+00:09:31,938 --> 00:09:43,769
 This time the log shows a short hello, and then this block: 209 bytes, starting 17 03 03. Not one readable letter.
 
 63
-00:09:42,932 --> 00:09:52,521
+00:09:44,119 --> 00:09:53,708
 Search the recording for the password, and there is nothing. The wiretap knows that bytes crossed, and how many. It cannot see what they said.
 
 64
-00:09:52,871 --> 00:09:57,139
+00:09:54,058 --> 00:09:58,326
 Step five. Ask the public bucket for its file, with no account.
 
 65
-00:09:57,489 --> 00:10:03,362
+00:09:58,676 --> 00:10:04,549
 200: readable. Step six. Ask the real login page for its rules.
 
 66
-00:10:03,712 --> 00:10:12,577
+00:10:04,899 --> 00:10:13,764
 There is the line: secure transport only, for 31,536,000 seconds. That is one year.
 
 67
-00:10:12,927 --> 00:10:20,553
+00:10:14,114 --> 00:10:21,741
 Six steps, three logs, and the four answers you saw in this episode, in one script you can run yourself.
 
 68
-00:10:22,853 --> 00:10:35,374
+00:10:24,041 --> 00:10:36,561
 Three words now have exact meanings. Data in transit: moving. Data at rest: waiting. A threat model: what you are protecting, and who can reach it in each of those states.
 
 69
-00:10:35,654 --> 00:10:44,622
+00:10:36,841 --> 00:10:45,809
 So whenever someone says that a system is secure, ask two questions. First: is the data travelling, or sitting still?
 
 70
-00:10:44,972 --> 00:10:51,537
+00:10:46,159 --> 00:10:52,724
 And second: who is standing where, able to read it? The answer is a different person for each state.
 
 71
-00:10:51,887 --> 00:11:02,130
+00:10:53,074 --> 00:11:03,317
 Take the cloud file: at rest, in a public place, readable by anyone. The math is not failing there. Its threat model simply says: everyone.
 
 72
-00:11:02,480 --> 00:11:09,505
+00:11:03,667 --> 00:11:10,692
 The same login gave the listener two different answers. That is why the question always comes before the lock.
 
 73
-00:11:11,405 --> 00:11:23,241
+00:11:12,592 --> 00:11:24,428
 Next comes the lock itself: one sentence in a text file and one command, and the file turns into forty-eight bytes that say nothing, until the right secret reads them again.
 
 74
-00:11:23,591 --> 00:11:35,459
-The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE]/crypto/1/ep05.
+00:11:24,778 --> 00:11:31,571
+Every source I cited, and a plain definition of every term you just heard, are in the description of this video.
 
 75
-00:11:35,759 --> 00:11:41,966
+00:11:31,871 --> 00:11:38,079
 Next episode: What Is Cryptography? Locking a Message in Plain Sight.

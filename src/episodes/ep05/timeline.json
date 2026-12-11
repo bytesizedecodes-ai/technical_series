@@ -3,7 +3,7 @@
   "title": "How Cryptography Protects the Digital World — the Problem Before the Math",
   "fps": 30,
   "audio": "audio/ep05/narration.wav",
-  "duration": 707.966,
+  "duration": 704.079,
   "scenes": [
     {
       "id": "hook",
@@ -387,143 +387,143 @@
       "id": "proof",
       "chapter": "07 / RUN IT YOURSELF",
       "start": 528.405,
-      "end": 622.853,
+      "end": 624.041,
       "captions": [
         {
-          "cue": "repo",
-          "show": "Here is the whole experiment, so that you do not have to take my word for any of it. Every file is in this course's public repository.",
+          "cue": "files",
+          "show": "Here is the whole experiment, so that you do not have to take my word for any of it. Three files: one script, and the two programs it starts.",
           "start": 528.855,
-          "end": 537.02
+          "end": 538.207
         },
         {
           "cue": "step-one",
           "show": "Step one. Start the login page on your own machine. One command, and it is listening on two addresses: one plain, one secure.",
-          "start": 537.3,
-          "end": 546.372
+          "start": 538.487,
+          "end": 547.559
         },
         {
           "cue": "step-two",
           "show": "Step two. Start the wiretap: a small program that forwards every byte, and writes down what it saw.",
-          "start": 546.722,
-          "end": 554.832
+          "start": 547.909,
+          "end": 556.019
         },
         {
           "cue": "step-three",
           "show": "Step three. Send a login through the wiretap to the plain address.",
-          "start": 555.182,
-          "end": 559.979
+          "start": 556.369,
+          "end": 561.166
         },
         {
           "cue": "read",
           "show": "Then read the wiretap's log. The request, then your username, then your password.",
-          "start": 560.329,
-          "end": 565.838
+          "start": 561.516,
+          "end": 567.025
         },
         {
           "cue": "step-four",
           "show": "Step four. Send the same login to the secure address.",
-          "start": 566.188,
-          "end": 570.401
+          "start": 567.375,
+          "end": 571.588
         },
         {
           "cue": "block",
           "show": "This time the log shows a short hello, and then this block: 209 bytes, starting 17 03 03. Not one readable letter.",
-          "start": 570.751,
-          "end": 582.582
+          "start": 571.938,
+          "end": 583.769
         },
         {
           "cue": "nothing",
           "show": "Search the recording for the password, and there is nothing. The wiretap knows that bytes crossed, and how many. It cannot see what they said.",
-          "start": 582.932,
-          "end": 592.521
+          "start": 584.119,
+          "end": 593.708
         },
         {
           "cue": "step-five",
           "show": "Step five. Ask the public bucket for its file, with no account.",
-          "start": 592.871,
-          "end": 597.139
+          "start": 594.058,
+          "end": 598.326
         },
         {
           "cue": "step-six",
           "show": "200: readable. Step six. Ask the real login page for its rules.",
-          "start": 597.489,
-          "end": 603.362
+          "start": 598.676,
+          "end": 604.549
         },
         {
           "cue": "year",
           "show": "There is the line: secure transport only, for 31,536,000 seconds. That is one year.",
-          "start": 603.712,
-          "end": 612.577
+          "start": 604.899,
+          "end": 613.764
         },
         {
           "cue": "done",
           "show": "Six steps, three logs, and the four answers you saw in this episode, in one script you can run yourself.",
-          "start": 612.927,
-          "end": 620.553
+          "start": 614.114,
+          "end": 621.741
         }
       ]
     },
     {
       "id": "takeaway",
       "chapter": "08 / TAKEAWAY",
-      "start": 622.403,
-      "end": 671.405,
+      "start": 623.591,
+      "end": 672.592,
       "captions": [
         {
           "cue": "three-words",
           "show": "Three words now have exact meanings. Data in transit: moving. Data at rest: waiting. A threat model: what you are protecting, and who can reach it in each of those states.",
-          "start": 622.853,
-          "end": 635.374
+          "start": 624.041,
+          "end": 636.561
         },
         {
           "cue": "q1",
           "show": "So whenever someone says that a system is secure, ask two questions. First: is the data travelling, or sitting still?",
-          "start": 635.654,
-          "end": 644.622
+          "start": 636.841,
+          "end": 645.809
         },
         {
           "cue": "q2",
           "show": "And second: who is standing where, able to read it? The answer is a different person for each state.",
-          "start": 644.972,
-          "end": 651.537
+          "start": 646.159,
+          "end": 652.724
         },
         {
           "cue": "unasked",
           "show": "Take the cloud file: at rest, in a public place, readable by anyone. The math is not failing there. Its threat model simply says: everyone.",
-          "start": 651.887,
-          "end": 662.13
+          "start": 653.074,
+          "end": 663.317
         },
         {
           "cue": "before",
           "show": "The same login gave the listener two different answers. That is why the question always comes before the lock.",
-          "start": 662.48,
-          "end": 669.505
+          "start": 663.667,
+          "end": 670.692
         }
       ]
     },
     {
       "id": "bridge",
       "chapter": "09 / NEXT: ONE COMMAND",
-      "start": 670.955,
-      "end": 705.466,
+      "start": 672.142,
+      "end": 701.579,
       "captions": [
         {
           "cue": "next-artifact",
           "show": "Next comes the lock itself: one sentence in a text file and one command, and the file turns into forty-eight bytes that say nothing, until the right secret reads them again.",
-          "start": 671.405,
-          "end": 683.241
+          "start": 672.592,
+          "end": 684.428
         },
         {
           "cue": "bridge",
-          "show": "The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE]/crypto/1/ep05.",
-          "start": 683.591,
-          "end": 695.459
+          "show": "Every source I cited, and a plain definition of every term you just heard, are in the description of this video.",
+          "start": 684.778,
+          "end": 691.571
         },
         {
           "cue": "next",
           "show": "Next episode: What Is Cryptography? Locking a Message in Plain Sight.",
-          "start": 695.759,
-          "end": 701.966
+          "start": 691.871,
+          "end": 698.079
         }
       ]
     }

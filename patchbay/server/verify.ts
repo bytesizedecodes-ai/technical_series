@@ -1,4 +1,5 @@
-// Verification of the encoded MP4: what the pre-delivery checklist asks for, measured by Patchbay.
+// Verification of an encoded MP4: what the pre-delivery checklist asks for. ZCode runs these checks
+// itself before it delivers a film; Patchbay runs them again, on request, to show the numbers.
 import fs from "node:fs";
 import path from "node:path";
 import { runCommand } from "./exec.ts";
@@ -33,14 +34,15 @@ export type ProbeInfo = {
   duration: number | null;
 };
 
-export type CaptionWindow = { cue: string; start: number; end: number };
+/** One caption's time window; `scene` is the scene it belongs to, when the caller knows it. */
+export type CaptionWindow = { cue: string; start: number; end: number; scene?: string };
 
 export type Check = { name: string; expected: string; actual: string; pass: boolean };
 
 export type Verification = {
   probe: ProbeInfo;
   loudness: { integrated_lufs: number | null; true_peak_dbfs: number | null; lra_lu: number | null };
-  captions: { total: number; with_audio: number; silent: (CaptionWindow & { rms_dbfs: number })[] };
+  captions: { total: number; with_audio: number; silent: (CaptionWindow & { rms_dbfs: number })[]; levels: (CaptionWindow & { rms_dbfs: number })[] };
   checks: Check[];
   pass: boolean;
 };
@@ -113,10 +115,14 @@ export async function verifyVideo(file: string, windows: CaptionWindow[], expect
   const pcm = await runCommand(FFMPEG, ["-v", "error", "-i", file, "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], { fullOutput: true });
   const bytes = pcm.stdoutBuffer;
   const samples = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
+  // Every window's level, so a player can draw the energy under each caption; the silent ones are the failures.
+  const levels: (CaptionWindow & { rms_dbfs: number })[] = [];
   const silent: (CaptionWindow & { rms_dbfs: number })[] = [];
   for (const window of windows) {
     const level = rmsDbfs(samples, Math.floor(window.start * 16_000), Math.ceil(window.end * 16_000));
-    if (level < SPEC.minWindowDbfs) silent.push({ ...window, rms_dbfs: Math.round(level * 10) / 10 });
+    const measured = { ...window, rms_dbfs: Number.isFinite(level) ? Math.round(level * 10) / 10 : -120 };
+    levels.push(measured);
+    if (level < SPEC.minWindowDbfs) silent.push(measured);
   }
 
   const r1 = (value: number | null) => (value == null ? "—" : value.toFixed(1));
@@ -135,7 +141,7 @@ export async function verifyVideo(file: string, windows: CaptionWindow[], expect
       pass: expectedDuration == null || probe.duration == null || Math.abs(probe.duration - expectedDuration) <= 1.5,
     },
   ];
-  return { probe, loudness, captions: { total: windows.length, with_audio: windows.length - silent.length, silent }, checks, pass: checks.every((check) => check.pass) };
+  return { probe, loudness, captions: { total: windows.length, with_audio: windows.length - silent.length, silent, levels }, checks, pass: checks.every((check) => check.pass) };
 }
 
 /** Fractions of the film sampled for the 2×2 verification sheet. */

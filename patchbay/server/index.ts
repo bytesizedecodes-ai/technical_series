@@ -1,17 +1,13 @@
-// Patchbay — production control for the Technical Series channel.
+// Patchbay — a viewer for the Technical Series repository. It shows what is on disk: screens, videos,
+// courses, pitches. ZCode makes the files; Patchbay only reads them.
 //   npm start                 → http://127.0.0.1:4173 (opens the browser)
 //   npm start -- --no-open    → same, without opening a browser tab
 import { execFile } from "node:child_process";
 import type { Server } from "node:http";
-import path from "node:path";
 import { loadConfig } from "./config.ts";
-import { Store } from "./db.ts";
 import { Hub } from "./events.ts";
-import { Engine } from "./engine.ts";
-import { environment } from "./envcheck.ts";
-import { HermesRunner } from "./hermes.ts";
 import { createApp } from "./http.ts";
-import { ROLES } from "./pipeline.ts";
+import { watchCatalog } from "./watch.ts";
 
 /** Listen on the configured port, stepping forward if something already uses it. */
 async function listen(server: Server, port: number, host: string): Promise<number> {
@@ -36,41 +32,29 @@ async function listen(server: Server, port: number, host: string): Promise<numbe
 
 async function main() {
   const cfg = loadConfig();
-  const store = new Store(path.join(cfg.dataDir, "patchbay.db"));
   const hub = new Hub();
-  const engine = new Engine(cfg, store, hub, new HermesRunner(cfg.hermesBin));
-  const imported = engine.importExisting();
-  const server = createApp(cfg, engine, hub);
+  const catalog = watchCatalog(cfg.root, () => hub.publish({ type: "change" }));
+  const server = createApp(cfg, catalog, hub);
   const port = await listen(server, cfg.port, cfg.host);
   const url = `http://${cfg.host}:${port}`;
-  console.log(`\n  Patchbay — Technical Series production control\n  ${url}\n`);
-  if (imported) console.log(`  Imported ${imported} episode(s) already in the repository.\n`);
+  const first = catalog.current;
+  console.log(`\n  Patchbay — Technical Series\n  ${url}\n\n  Reading ${cfg.root}\n  ${first.episodes.length} episode${first.episodes.length === 1 ? "" : "s"} on disk, ${first.courses.length} course${first.courses.length === 1 ? "" : "s"}, ${first.pitches.length} pitch set${first.pitches.length === 1 ? "" : "s"}\n`);
 
   const openBrowser = !process.argv.includes("--no-open") && process.env.PATCHBAY_NO_OPEN !== "1" && process.stdout.isTTY;
   if (openBrowser) execFile("open", [url], () => undefined);
   else console.log("  Open the address above in a browser.\n");
 
-  // Pre-flight runs in the background so the server answers immediately; the Rack panel shows the details.
-  void environment(cfg, Object.keys(ROLES)).then((result) => {
-    const failed = result.checks.filter((check) => check.status === "fail");
-    if (!failed.length) return;
-    console.log("  Pre-flight found problems (see the Rack panel):\n");
-    for (const check of failed) console.log(`  x ${check.name}: ${check.detail}`);
-    console.log("");
-  });
-
   let stopping = false;
-  const shutdown = async () => {
+  const shutdown = () => {
     if (stopping) return;
     stopping = true;
     console.log("\n  Stopping Patchbay…");
-    await engine.shutdown();
+    catalog.stop();
     server.close();
-    store.close();
     process.exit(0);
   };
-  process.on("SIGINT", () => void shutdown());
-  process.on("SIGTERM", () => void shutdown());
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
 }
 
 main().catch((error: Error) => {

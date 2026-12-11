@@ -1,0 +1,11 @@
+# The local narration engine: Qwen3-TTS 1.7B running on this Mac's GPU through mlx-audio.
+# `uv sync` creates .venv and installs everything; nothing global is touched.
+[project]
+name = "qwen-tts"
+version = "0.1.0"
+description = "Batch narration synthesis for the Technical Series (Qwen3-TTS via mlx-audio)"
+requires-python = ">=3.11"
+dependencies = ["mlx-audio>=0.3.0"]
+
+[tool.uv]
+package = false

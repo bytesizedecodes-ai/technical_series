@@ -1,91 +1,54 @@
-// Every episode and where it stands.
+// Every episode on disk, one row each: what it is, where it sits in its course, and how far it has come.
 import { api } from "../api.js";
-import { h, icon, num, timeAgo } from "../dom.js";
-import { Button, Card, TabsList, TabsTrigger, cn } from "../components.js";
-import { badge, emptyState, errorState, loadingState, tokenNote, tracker } from "../ui.js";
-
-const FILTERS = [
-  { id: "all", label: "All", test: () => true },
-  { id: "needs", label: "Needs you", test: (episode) => episode.needs_human },
-  { id: "running", label: "In progress", test: (episode) => ["running", "draft"].includes(episode.status) || episode.active },
-  { id: "finished", label: "Finished", test: (episode) => ["approved", "published", "imported"].includes(episode.status) },
-];
+import { h, icon, timeAgo } from "../dom.js";
+import { Card } from "../components.js";
+import { copyButton, emptyState, errorState, loadingState, pageHead, tag } from "../ui.js";
+import { flags } from "../status.js";
 
 const row = (episode) =>
   h(
     "a",
-    { class: cn("episode-row", episode.needs_human && "episode-row--waiting"), href: `/episodes/${episode.id}`, "aria-label": `${episode.id} ${episode.title}` },
+    { class: "episode-row", href: `/episodes/${episode.id}`, "aria-label": `${episode.id} ${episode.title}` },
     h(
       "div",
-      { style: { minWidth: 0 } },
-      h("div", { class: "episode-row__id" }, episode.id, episode.spec?.target_seconds ? ` · about ${num(episode.spec.target_seconds)} s` : "", episode.duration ? ` · ${num(Math.round(episode.duration))} s` : ""),
-      h("div", { class: "episode-row__title" }, episode.title),
-      episode.thesis ? h("div", { class: "episode-row__thesis" }, episode.thesis) : episode.seed ? h("div", { class: "episode-row__thesis" }, episode.seed) : null,
+      { class: "episode-row__what" },
+      h("div", { class: "episode-row__id" }, h("span", { class: "mono" }, episode.id), episode.course ? tag(`course ${episode.course.level} · ${episode.course.number}`) : tag("outside a course")),
+      // An episode with no script has no title yet: the id is already above, so the row says what is there instead.
+      h("div", { class: `episode-row__title${episode.title === episode.id ? " muted" : ""}` }, episode.title === episode.id ? (episode.status.research ? "No script yet — research material only" : "No script yet") : episode.title),
+      h("div", { class: "episode-row__meta mono muted" }, [
+        episode.scenes ? `${episode.scenes} scenes · ${episode.cues} cues` : "",
+        episode.frames ? `${episode.frames} frames (${episode.frame_tag})` : "",
+        episode.duration ? `${Math.floor(episode.duration / 60)}:${String(Math.round(episode.duration % 60)).padStart(2, "0")}` : "",
+      ].filter(Boolean).join(" · ")),
     ),
-    tracker(episode, { compact: true }),
-    h("div", { class: "episode-row__meta" }, badge(episode.needs_human ? "needs_human" : episode.status), tokenNote(episode), episode.updated_at ? h("span", { title: new Date(episode.updated_at * 1000).toLocaleString() }, timeAgo(episode.updated_at)) : null),
+    flags(episode),
+    h("span", { class: "episode-row__when small muted nowrap" }, timeAgo(episode.updated_at), icon("chevronRight")),
   );
 
 export function episodesView(main, app) {
-  let episodes = null;
-  let filter = "all";
   const list = h("div", { class: "episode-list" });
-  const count = h("span", { class: "count" });
-  const filters = TabsList({ role: "group", "aria-label": "Filter episodes" });
+  const head = pageHead("Episodes", null, copyButton("Start the next episode of the cryptography course and show me the script for approval before you build anything.", "Copy a request", "Copied. Paste it into ZCode."));
 
-  const draw = () => {
-    const current = FILTERS.find((option) => option.id === filter) ?? FILTERS[0];
-    const shown = (episodes ?? []).filter(current.test);
-    filters.replaceChildren(
-      ...FILTERS.map((option) => TabsTrigger({ type: "button", active: option.id === filter, "aria-pressed": option.id === filter, onclick: () => { filter = option.id; draw(); } }, option.label)),
-    );
-    count.textContent = `${shown.length} of ${episodes.length}`;
+  const draw = (episodes) => {
+    head.querySelector(".count")?.remove();
+    head.querySelector("h1")?.append(h("span", { class: "count" }, episodes.length));
     if (!episodes.length) {
-      list.replaceChildren(
-        Card({}, emptyState({
-          title: "No episodes yet",
-          text: "Patchbay runs your four Hermes profiles through one pipeline — brief, script, scenes, render, package — and brings each stage to you for a sign-off.",
-          action: Button({ as: "a", href: "/new" }, icon("plus"), "Start the first episode"),
-        })),
-      );
+      list.replaceChildren(Card({}, emptyState({ title: "No episode on disk yet", text: "An episode exists here once it has a folder or a file: a script, research material, frames or a video." })));
       return;
     }
-    // The spread matters: a single array argument would be flattened to text.
-    list.replaceChildren(
-      ...(shown.length
-        ? shown.map(row)
-        : [
-            Card({}, emptyState({
-              title: current.id === "needs" ? "Nothing is waiting on you" : "No episodes here",
-              text: current.id === "needs"
-                ? "Agents can work in the background. When a stage needs a sign-off, it appears here and in the counter on the Episodes tab."
-                : "No episode matches this filter yet.",
-            })),
-          ]),
-    );
+    list.replaceChildren(...episodes.map(row));
   };
 
   const load = async () => {
     try {
-      const state = await api.get("/api/state");
-      episodes = state.episodes;
-      app.settings = state.settings;
-      draw();
+      draw((await api.get("/api/episodes")).episodes);
     } catch (error) {
-      list.replaceChildren(Card({}, errorState(error.message, load)));
+      list.replaceChildren(Card({}, errorState(error.message, () => void load())));
     }
   };
 
-  main.append(
-    h(
-      "div",
-      { class: "page-head" },
-      h("h1", null, "Episodes ", count),
-      h("div", { class: "row" }, filters, Button({ as: "a", href: "/new" }, icon("plus"), "New episode")),
-    ),
-    list,
-  );
-  list.append(Card({}, loadingState("Loading episodes…")));
+  main.append(head, list);
+  list.append(Card({}, loadingState("Reading the episodes…")));
   void load();
   return { refresh: load };
 }

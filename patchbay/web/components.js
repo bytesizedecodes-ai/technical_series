@@ -11,6 +11,9 @@ export const cn = (...parts) => twMerge(...parts.flat(Infinity).filter((p) => ty
 
 /** Split `{ class, as, ...options, ...html }`: the component's own keys come out, the rest is for the element. */
 function split(props, keys) {
+  // The first argument is the props object. A node there is a child whose `{}` was forgotten, and it would
+  // otherwise vanish without a word (a card header that never renders).
+  if (props instanceof Node || Array.isArray(props)) throw new TypeError("A component takes its props object first: pass {} before the children.");
   const { class: cls, as, ...rest } = props ?? {};
   const own = { class: cls, as };
   for (const key of keys) {
@@ -170,9 +173,9 @@ export function Switch(props) {
 
 export const Separator = (props) => h("div", { "data-slot": "separator", role: "none", ...props, class: cn("shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px", props?.class) });
 export const Skeleton = (props) => h("div", { "data-slot": "skeleton", ...props, class: cn("animate-pulse rounded-md bg-accent", props?.class) });
-/** The track; the indicators follow as children. Two can share it: your recordings and the draft. */
+/** The track; the indicators follow as children. Two can share it: your recordings (cobalt) and the draft (grey). */
 export const Progress = (props, ...children) => h("div", { "data-slot": "progress", ...props, class: cn("relative flex h-2 w-full overflow-hidden rounded-full bg-primary/20", props?.class) }, ...children);
-export const ProgressIndicator = ({ width, tone, ...props } = {}, ...children) => h("div", { "data-slot": "progress-indicator", ...props, class: cn("h-full transition-all", tone === "tts" ? "bg-signal" : "bg-primary", props?.class), style: { width, ...(props?.style ?? {}) } }, ...children);
+export const ProgressIndicator = ({ width, tone, ...props } = {}, ...children) => h("div", { "data-slot": "progress-indicator", ...props, class: cn("h-full transition-all", tone === "tts" ? "bg-night-muted" : "bg-signal", props?.class), style: { width, ...(props?.style ?? {}) } }, ...children);
 export const Spinner = (props) => icon("loader", "Loading", { class: cn("size-4 animate-spin", props?.class), role: "status", ...props });
 
 // ── Accordion (native <details>) ──────────────────────────────────────────────

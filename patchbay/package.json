@@ -2,15 +2,14 @@
   "name": "patchbay",
   "version": "0.1.0",
   "private": true,
-  "description": "Patchbay — local production control for the Technical Series channel. Owns the episode pipeline and human sign-offs; Hermes agent profiles do the work.",
+  "description": "Patchbay — a local, read-only viewer for the Technical Series repository: the screens, films, courses, episodes and pitches that ZCode produces.",
   "type": "module",
   "scripts": {
     "start": "npm run build:css && node server/index.ts",
     "build:css": "tailwindcss -i web/styles.css -o web/app.css --minify",
     "watch:css": "tailwindcss -i web/styles.css -o web/app.css --watch",
     "test": "node --test --test-concurrency=1 \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "rehearse": "npm run build:css && node server/rehearsal.ts"
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "engines": {
     "node": ">=22.18"

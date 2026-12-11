@@ -1,20 +1,20 @@
-// HTTP layer: a small JSON API, an event stream, and the browser app. Binds to loopback only.
+// HTTP layer: a small read-only JSON API over the catalog, an event stream, the repository's files,
+// and the browser app. Binds to loopback only.
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { saveSettings, type Config } from "./config.ts";
-import { environment } from "./envcheck.ts";
-import type { Engine } from "./engine.ts";
+import { courseProgress, episodeSummary, summaries, type Episode, type Timeline } from "./catalog.ts";
+import type { Config } from "./config.ts";
 import type { Hub } from "./events.ts";
-import { ROLES } from "./pipeline.ts";
+import { verifyVideo, type CaptionWindow, type Verification } from "./verify.ts";
+import type { Watcher } from "./watch.ts";
 
 const WEB_DIR = fileURLToPath(new URL("../web/", import.meta.url));
 const VENDOR_DIR = fileURLToPath(new URL("../node_modules/", import.meta.url));
-const MAX_BODY = 1024 * 1024;
 
 /** Repository folders the browser may be shown. Nothing else is reachable through /api/files. */
-const FILE_ROOTS = ["out", "build", "src/episodes", "voice", "public/audio"].map((dir) => `${dir}/`);
+const FILE_ROOTS = ["out", "build", "src/episodes", "voice", "public/audio", "docs"].map((dir) => `${dir}/`);
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -33,6 +33,10 @@ const MIME: Record<string, string> = {
   ".wav": "audio/wav",
   ".m4a": "audio/mp4",
   ".mp3": "audio/mpeg",
+  ".aac": "audio/aac",
+  ".flac": "audio/flac",
+  ".ogg": "audio/ogg",
+  ".pdf": "application/pdf",
   ".srt": "text/plain; charset=utf-8",
   ".md": "text/markdown; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
@@ -52,47 +56,44 @@ export class HttpError extends Error {
 
 const mime = (file: string) => MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream";
 
-async function readJsonBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += (chunk as Buffer).length;
-    if (size > MAX_BODY) throw new HttpError(413, "Request body is too large.");
-    chunks.push(chunk as Buffer);
-  }
-  const raw = Buffer.concat(chunks).toString("utf8").trim();
-  if (!raw) return {};
-  try {
-    const value = JSON.parse(raw);
-    if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("not an object");
-    return value as Record<string, unknown>;
-  } catch {
-    throw new HttpError(400, "Request body must be a JSON object.");
-  }
-}
-
-const string = (body: Record<string, unknown>, key: string): string | undefined => {
-  const value = body[key];
-  return typeof value === "string" ? value : undefined;
-};
-
 function sendJson(res: http.ServerResponse, status: number, body: unknown): boolean {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
   res.end(JSON.stringify(body));
   return true;
 }
 
-export function createApp(cfg: Config, engine: Engine, hub: Hub): http.Server {
-  let envCache: { at: number; value: Awaited<ReturnType<typeof environment>> } | null = null;
-  let gatewayCache: { at: number; value: unknown } | null = null;
+/** Measures one encoded film; tests substitute a scripted one. */
+export type Measure = (root: string, video: string, windows: CaptionWindow[], expectedDuration: number | null) => Promise<Verification>;
 
-  const state = () => ({
-    episodes: engine.listEpisodes(),
-    profiles: Object.entries(ROLES).map(([id, role]) => ({ id, role })),
-    settings: { ...cfg.settings },
-    data_dir: cfg.dataDir,
-    root: cfg.root,
-  });
+const measureWithFfmpeg: Measure = (root, video, windows, expectedDuration) => verifyVideo(path.join(root, video), windows, expectedDuration);
+
+/** Every caption of a timeline, with the scene it belongs to. */
+export function captionWindows(timeline: Timeline | null): CaptionWindow[] {
+  return (timeline?.scenes ?? []).flatMap((scene) => scene.captions.map((caption) => ({ cue: caption.cue, start: caption.start, end: caption.end, scene: scene.id })));
+}
+
+export function createApp(cfg: Config, catalog: Watcher, hub: Hub, measure: Measure = measureWithFfmpeg): http.Server {
+  /** Measurements of the films on disk, keyed by path and kept only while the file is unchanged. */
+  const measurements = new Map<string, { key: string; value: Verification }>();
+
+  const episodeOf = (id: string): Episode => {
+    const episode = catalog.current.episodes.find((item) => item.id === id);
+    if (!episode) throw new HttpError(404, `There is no episode ${id} in the repository.`);
+    return episode;
+  };
+
+  const state = () => {
+    const current = catalog.current;
+    const method = fs.existsSync(path.join(cfg.root, "docs/curriculum/README.md")) ? "docs/curriculum/README.md" : null;
+    return {
+      scanned_at: current.scanned_at,
+      root: cfg.root,
+      courses: courseProgress(current),
+      episodes: summaries(current),
+      pitch_sets: current.pitches.length,
+      method: method ? "docs/curriculum/README.md" : null,
+    };
+  };
 
   /** Serve a file with byte ranges so the browser can seek in a video. */
   const serveFile = (req: http.IncomingMessage, res: http.ServerResponse, abs: string) => {
@@ -126,39 +127,55 @@ export function createApp(cfg: Config, engine: Engine, hub: Hub): http.Server {
     fs.createReadStream(abs).pipe(res);
   };
 
+  async function measureEpisode(id: string) {
+    const episode = episodeOf(id);
+    const video = episode.videos[0];
+    if (!video) throw new HttpError(404, "This episode has no video yet.");
+    const key = `${video.size}:${video.mtime}`;
+    const cached = measurements.get(video.path);
+    if (cached?.key === key) return cached.value;
+    let value: Verification;
+    try {
+      value = await measure(cfg.root, video.path, captionWindows(episode.timeline?.data ?? null), episode.timeline?.data.duration ?? null);
+    } catch (error) {
+      throw new HttpError(422, `The film could not be measured: ${(error as Error).message}`);
+    }
+    // A film that is gone or was rendered again is not measured again from its old numbers.
+    for (const file of measurements.keys()) if (!catalog.current.episodes.some((item) => item.videos.some((item2) => item2.path === file))) measurements.delete(file);
+    measurements.set(video.path, { key, value });
+    return value;
+  }
+
   async function api(url: URL, req: http.IncomingMessage, res: http.ServerResponse): Promise<boolean> {
     const parts = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean);
     const method = req.method ?? "GET";
-    const [head, ep, third] = parts;
+    const [head, id, third] = parts;
+    if (method !== "GET") throw new HttpError(405, "Patchbay only reads; nothing is changed through it.");
 
-    if (head === "events" && method === "GET") {
+    if (head === "events") {
       const lastId = req.headers["last-event-id"];
       const detach = hub.subscribe(res, Array.isArray(lastId) ? lastId[0] : lastId, url.searchParams.get("episode") ?? undefined);
       req.on("close", detach);
       return true;
     }
-    if (head === "state" && method === "GET") return sendJson(res, 200, state());
-    if (head === "activity" && method === "GET") return sendJson(res, 200, engine.activity(Number(url.searchParams.get("limit")) || 80));
-    if (head === "settings" && method === "GET") return sendJson(res, 200, cfg.settings);
-
-    if (head === "rack" && method === "GET") {
-      if (!gatewayCache || Date.now() - gatewayCache.at > 30_000) {
-        gatewayCache = { at: Date.now(), value: await engine.runner.listGateways().catch((error: Error) => ({ error: error.message })) };
-      }
-      return sendJson(res, 200, { units: engine.rack(), gateways: gatewayCache.value });
+    if (head === "state") return sendJson(res, 200, state());
+    if (head === "activity") return sendJson(res, 200, { changes: catalog.current.changes.slice(0, Math.min(400, Number(url.searchParams.get("limit")) || 120)) });
+    if (head === "pitches") return sendJson(res, 200, { pitches: catalog.current.pitches });
+    if (head === "courses" && !id) return sendJson(res, 200, { courses: catalog.current.courses });
+    if (head === "courses" && id && !third) {
+      const course = catalog.current.courses.find((item) => item.id === id);
+      if (!course) throw new HttpError(404, `There is no course called ${id}.`);
+      return sendJson(res, 200, { course });
     }
-
-    if (head === "environment" && method === "GET") {
-      if (!envCache || Date.now() - envCache.at > 60_000 || url.searchParams.has("refresh")) {
-        envCache = {
-          at: Date.now(),
-          value: await environment(cfg, Object.keys(ROLES)).catch((error: Error) => ({ checked_at: Math.floor(Date.now() / 1000), checks: [{ name: "Check", status: "fail" as const, detail: error.message }], compositions: [] })),
-        };
-      }
-      return sendJson(res, 200, envCache.value);
+    if (head === "episodes" && !id) return sendJson(res, 200, { episodes: summaries(catalog.current) });
+    if (head === "episodes" && id && parts.length === 2) {
+      const episode = episodeOf(id);
+      // The summary is what the list pages show; the episode page shows the same flags beside the detail.
+      return sendJson(res, 200, { ...episode, summary: episodeSummary(episode) });
     }
+    if (head === "episodes" && id && third === "measure" && parts.length === 3) return sendJson(res, 200, await measureEpisode(id));
 
-    if (head === "files" && method === "GET") {
+    if (head === "files") {
       const rel = (url.searchParams.get("path") ?? "").replace(/\\/g, "/").replace(/^\/+/, "");
       const abs = path.resolve(cfg.root, rel);
       const normal = path.relative(cfg.root, abs).split(path.sep).join("/");
@@ -168,107 +185,15 @@ export function createApp(cfg: Config, engine: Engine, hub: Hub): http.Server {
       serveFile(req, res, abs);
       return true;
     }
-
-    if (head === "episodes" && parts.length === 1 && method === "POST") {
-      const body = await readJsonBody(req);
-      const episode = engine.createEpisode({ seed: string(body, "seed"), brief: string(body, "brief"), title: string(body, "title") });
-      return sendJson(res, 201, engine.episodeDetail(episode.id));
-    }
-
-    if (head === "episodes" && ep && parts.length === 2 && method === "GET") return sendJson(res, 200, engine.episodeDetail(ep));
-
-    if (head === "episodes" && ep && third === "brief" && method === "PUT") {
-      const body = await readJsonBody(req);
-      engine.updateBrief(ep, body);
-      return sendJson(res, 200, engine.episodeDetail(ep));
-    }
-
-    if (head === "episodes" && ep && third === "trace" && method === "GET") {
-      const runId = Number(parts[3]);
-      if (!Number.isInteger(runId)) throw new HttpError(400, "Bad run id.");
-      const latest = Number(engine.store.get("SELECT COALESCE(MAX(seq), 0) AS seq FROM trace WHERE run_id = ?", runId)?.seq ?? 0);
-      return sendJson(res, 200, { events: engine.trace(runId, Number(url.searchParams.get("after")) || 0), latest });
-    }
-
-    if (head === "episodes" && ep && third && method === "POST") {
-      const body = await readJsonBody(req);
-      const detail = () => sendJson(res, 200, engine.episodeDetail(ep));
-      switch (third) {
-        case "approve":
-          engine.approve(ep, string(body, "note"));
-          return detail();
-        case "request-changes":
-          engine.requestChanges(ep, String(body.target ?? ""), body.note);
-          return detail();
-        case "retry":
-          engine.retry(ep, string(body, "note"));
-          return detail();
-        case "cancel":
-          await engine.cancelEpisode(ep);
-          return detail();
-        case "select-pitch":
-          engine.selectPitch(ep, Number(body.index));
-          return detail();
-        case "new-pitches":
-          engine.newPitches(ep, string(body, "note") ?? "");
-          return detail();
-        case "own-brief":
-          engine.writeOwnBrief(ep, string(body, "brief") ?? "");
-          return detail();
-        case "brief":
-          engine.updateBrief(ep, body);
-          return detail();
-        case "rebuild-narration":
-          void engine.rebuildNarration(ep);
-          return sendJson(res, 202, { started: true });
-        case "rerun":
-          void engine.startRerun(ep, Array.isArray(body.jobs) ? body.jobs.map(String) : []);
-          return sendJson(res, 202, { started: true });
-        case "published":
-          engine.markPublished(ep, string(body, "url") ?? "");
-          return detail();
-        case "archive":
-          engine.archive(ep);
-          return detail();
-        case "restart":
-          engine.restart(ep, String(body.step ?? ""), string(body, "reason") ?? "");
-          return detail();
-        case "delete":
-          engine.deleteDraft(ep);
-          return sendJson(res, 200, { ok: true });
-      }
-    }
-
-    if (head === "settings" && method === "PUT") {
-      const body = await readJsonBody(req);
-      const next = { ...cfg.settings, ...body, toolsets: { ...cfg.settings.toolsets, ...((body.toolsets as object | undefined) ?? {}) } } as typeof cfg.settings;
-      for (const key of ["maxFixRounds", "stillsCount", "maxConcurrentRuns"] as const) {
-        const value = Number(next[key]);
-        const min = key === "maxFixRounds" ? 0 : 1;
-        if (!Number.isInteger(value) || value < min || value > 20) throw new HttpError(400, `${key} must be a whole number from ${min} to 20.`);
-        (next as unknown as Record<string, unknown>)[key] = value;
-      }
-      if (typeof next.yolo !== "boolean") throw new HttpError(400, "yolo must be true or false.");
-      for (const [profile, toolsets] of Object.entries(next.toolsets)) {
-        if (typeof toolsets !== "string" || !/^[\w,-]*$/.test(toolsets)) throw new HttpError(400, `Toolsets for ${profile} must be a comma-separated list of names.`);
-      }
-      cfg.settings = next;
-      saveSettings(cfg.settingsPath, next);
-      return sendJson(res, 200, cfg.settings);
-    }
-
     return false;
   }
 
   const handler = async (req: http.IncomingMessage, res: http.ServerResponse) => {
     try {
       const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "127.0.0.1"}`);
-      // Only this machine's own pages may change anything: blocks cross-site requests.
+      // Only this machine's own pages may read the repository through Patchbay: blocks cross-site requests.
       const host = String(req.headers.host ?? "").replace(/^\[|\]$/g, "").split(":")[0];
       if (!["127.0.0.1", "localhost", "::1"].includes(host)) throw new HttpError(403, "Patchbay only answers on localhost.");
-      if (["POST", "PUT"].includes(req.method ?? "") && !String(req.headers["content-type"] ?? "").includes("application/json")) {
-        throw new HttpError(415, "Send JSON with a Content-Type of application/json.");
-      }
       if (url.pathname.startsWith("/api/")) {
         if (await api(url, req, res)) return;
         throw new HttpError(404, "No such API route.");
@@ -292,7 +217,6 @@ export function createApp(cfg: Config, engine: Engine, hub: Hub): http.Server {
       // The app routes in the browser, so any other path gets its shell.
       serveFile(req, res, path.join(WEB_DIR, "index.html"));
     } catch (error) {
-      // Anything else the engine throws is a plain statement about the episode's state ("This episode is not waiting for a sign-off").
       const method = req.method ?? "GET";
       const status = error instanceof HttpError ? error.status : method === "GET" ? 404 : 409;
       const message = error instanceof HttpError ? error.message : (error as Error).message || "Something went wrong.";

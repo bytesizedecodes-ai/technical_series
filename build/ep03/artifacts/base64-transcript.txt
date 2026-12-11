@@ -1,0 +1,13 @@
+$ base64 -i message.txt   (encoding, not encryption — reversible with no key)
+TWVldCBtZSBhdCB0aGUgYnJpZGdlIGF0IG5pbmUuCg==
+$ base64 -d -i <(base64 -i message.txt)   (decoded back, no key needed)
+Meet me at the bridge at nine.
+
+$ ls -l
+ 
+237 base64-transcript.txt
+31 message.dec
+48 message.enc
+31 message.txt
+2664 transcript.txt
+157 wrong.err

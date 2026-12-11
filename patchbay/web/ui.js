@@ -1,113 +1,9 @@
-// Shared interface pieces: badges, the tracker, dialogs, the lightbox, state panels, a safe markdown renderer.
-import { h, icon, tokens } from "./dom.js";
-import { Alert, AlertDescription, Badge, Button, DialogClose, DialogFooter, DialogHeader, DialogTitle, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Skeleton } from "./components.js";
-
-export const STAGES = [
-  { id: "brief", label: "Brief", steps: ["pitch", "spec", "brief"] },
-  { id: "script", label: "Script", steps: ["script", "script_review", "script_signoff", "voice_draft"] },
-  { id: "scenes", label: "Scenes", steps: ["scenes", "stills", "scenes_review", "visuals_signoff"] },
-  { id: "render", label: "Render", steps: ["render"] },
-  { id: "package", label: "Package", steps: ["package", "final_signoff"] },
-];
-
-export const STEP_TITLES = {
-  pitch: "Topic pitches",
-  spec: "Episode brief",
-  brief: "Brief sign-off",
-  script: "Research & script",
-  script_review: "Critic reviewing the script",
-  script_signoff: "Script sign-off",
-  voice_draft: "Draft narration",
-  scenes: "Scene build",
-  stills: "Review stills",
-  scenes_review: "Critic reviewing the scenes",
-  visuals_signoff: "Visuals sign-off",
-  render: "Final render & verify",
-  package: "YouTube package",
-  final_signoff: "Master sign-off",
-};
-
-/** Step and episode statuses: the badge variant, and what it says. */
-const STATUS = {
-  pending: ["outline", "Not started"],
-  ready: ["running", "Queued"],
-  running: ["running", "Running"],
-  needs_human: ["waiting", "Needs you"],
-  waiting: ["waiting", "Needs you"],
-  failed: ["destructive", "Failed"],
-  cancelled: ["destructive", "Cancelled"],
-  interrupted: ["destructive", "Interrupted"],
-  done: ["default", "Done"],
-  approved: ["default", "Signed off"],
-  published: ["default", "Uploaded"],
-  draft: ["outline", "Draft"],
-  imported: ["outline", "Imported"],
-  archived: ["outline", "Archived"],
-  skipped: ["outline", "Skipped"],
-};
-
-/** A status badge: cobalt while something runs, crimson when it needs you, solid ink when it is done. */
-export function badge(status, label) {
-  const [variant, text] = STATUS[status] ?? ["outline", status];
-  return Badge({ variant }, text === "Needs you" ? icon("diamond") : text === "Running" || text === "Queued" ? icon("clock") : null, label ?? text);
-}
-
-export const agentBadge = (profile) => Badge({ variant: "secondary", class: "font-mono" }, profile);
-
-/** Tokens used, and the share of them that came back from the model's prompt cache, which is billed far lower. */
-export function tokenNote(use, title = "Tokens used by the agents") {
-  const total = Number(use?.tokens ?? 0);
-  const share = total ? Math.round((Number(use?.tokens_cached ?? 0) / total) * 100) : 0;
-  const note = share ? `${title}. ${share}% of these were re-read from the model's prompt cache, which the provider bills far lower than new input.` : title;
-  return h("span", { title: note }, `${tokens(total)} tokens`, share ? h("span", { class: "muted" }, ` · ${share}% cached`) : null);
-}
-
-/** One run's tokens from its row (`tokens_in`, `tokens_out`, `tokens_cached`). */
-export function runTokenNote(run) {
-  const input = Number(run?.tokens_in ?? 0);
-  const output = Number(run?.tokens_out ?? 0);
-  return tokenNote({ tokens: input + output, tokens_cached: Number(run?.tokens_cached ?? 0) }, "Tokens used by this run");
-}
-
-/** The episode's five stages as a signal path: what is done, what is running, what waits for you. */
-export function tracker(episode, { compact = false } = {}) {
-  const steps = episode.steps ?? {};
-  const current = episode.current_step;
-  if (episode.origin === "imported") {
-    // Nothing was tracked for an imported episode, so the signal path would be five empty stages.
-    return compact
-      ? h("span", { class: "muted small" }, "Imported from the repository")
-      : h(
-          "div",
-          { class: "tracker tracker--imported", role: "img", "aria-label": "Produced before Patchbay" },
-          h("div", { class: "stage stage--done" }, h("div", { class: "stage__label" }, "Produced before Patchbay"), h("div", { class: "stage__note" }, "No step history: its files are listed with the episode.")),
-        );
-  }
-  return h(
-    "ol",
-    { class: `tracker${compact ? " tracker--compact" : ""}`, "aria-label": "Stages of this episode" },
-    STAGES.map((stage) => {
-      const statuses = stage.steps.map((id) => steps[id] ?? "pending");
-      const isCurrent = stage.steps.includes(current);
-      let tone = "";
-      let note = "";
-      if (statuses.includes("needs_human")) {
-        tone = "waiting";
-        note = `Waiting for you: ${STEP_TITLES[stage.steps[stage.steps.findIndex((id) => steps[id] === "needs_human")]]}`;
-      } else if (isCurrent && ["running", "ready", "pending"].includes(steps[current])) {
-        tone = "running";
-        note = steps[current] === "running" ? STEP_TITLES[current] : `Next: ${STEP_TITLES[current]}`;
-      } else if (isCurrent && ["failed", "cancelled", "interrupted"].includes(steps[current])) {
-        tone = "failed";
-        note = `${STEP_TITLES[current]}: ${STATUS[steps[current]][1].toLowerCase()}`;
-      } else {
-        const last = statuses[statuses.length - 1];
-        if (["done", "approved"].includes(last)) tone = "done";
-      }
-      return h("li", { class: `stage${tone ? ` stage--${tone}` : ""}${isCurrent ? " stage--current" : ""}` }, h("div", { class: "stage__label" }, tone === "running" ? h("span", { class: "running-dot", "aria-hidden": "true" }) : null, stage.label), note ? h("div", { class: "stage__note" }, note) : null);
-    }),
-  );
-}
+// Shared interface pieces: page heads, tags, copy buttons, dialogs, state panels, opening a repository
+// file, and a safe markdown renderer.
+import { fileUrl } from "./api.js";
+import { Button, DialogClose, DialogFooter, DialogHeader, DialogTitle, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Skeleton } from "./components.js";
+import { bytes, h, icon, kindIcon, kindOf, noEmoji } from "./dom.js";
+import { openViewer } from "./viewer.js";
 
 export function debounce(fn, ms = 160) {
   let timer = null;
@@ -123,38 +19,28 @@ export function toast(message, kind = "info") {
   const region = document.getElementById("toast-region");
   const el = h("div", { class: `toast toast--${kind}` }, icon(kind === "error" ? "alert" : kind === "info" ? "info" : "check"), message);
   region.append(el);
-  setTimeout(() => el.remove(), kind === "error" ? 9000 : 4500);
+  setTimeout(() => el.remove(), kind === "error" ? 9000 : 4000);
 }
 
-export function lightbox(src, caption = "") {
-  const opener = document.activeElement;
-  const close = () => {
-    overlay.remove();
-    document.removeEventListener("keydown", onKey);
-    if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
-  };
-  const overlay = h(
-    "div",
-    {
-      class: "lightbox",
-      role: "dialog",
-      "aria-modal": "true",
-      "aria-label": caption || "Image",
-      onclick: (event) => event.target === overlay && close(),
-    },
-    Button({ variant: "ghost", size: "icon-sm", "aria-label": "Close image", onclick: close }, icon("x")),
-    h("figure", null, h("img", { src, alt: caption || "", onclick: (event) => event.stopPropagation() }), caption ? h("figcaption", null, caption) : null),
-  );
-  const onKey = (event) => {
-    if (event.key === "Escape") close();
-  };
-  document.addEventListener("keydown", onKey);
-  document.getElementById("modal-root").append(overlay);
-  overlay.querySelector("button").focus();
+/** Text onto the clipboard, with a word when it is there. */
+export async function copyText(text, message = "Copied.") {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(message, "success");
+    return true;
+  } catch {
+    toast("The browser would not let the page copy. Select the text and copy it yourself.", "error");
+    return false;
+  }
+}
+
+/** A quiet button that puts `text` on the clipboard: how a prompt reaches ZCode. */
+export function copyButton(text, label = "Copy", message = "Copied.") {
+  return Button({ variant: "ghost", size: "xs", class: "copy", onclick: () => void copyText(typeof text === "function" ? text() : text, message) }, icon("copy"), label);
 }
 
 /** A modal dialog. `body` is a node; `actions` are [{label, value, primary, danger}]. Resolves with the clicked value. */
-export function dialog({ title, body, actions = [{ label: "Close", value: null }], validate }) {
+export function dialog({ title, body, actions = [{ label: "Close", value: null }], wide = false }) {
   return new Promise((resolve) => {
     const close = (value) => {
       el.close();
@@ -163,14 +49,11 @@ export function dialog({ title, body, actions = [{ label: "Close", value: null }
     };
     const el = h(
       "dialog",
-      { "aria-label": title },
+      { class: wide ? "dialog--wide" : "", "aria-label": title },
       DialogClose({ onclick: () => close(null) }),
       DialogHeader({}, DialogTitle({}, title)),
       body,
-      DialogFooter({}, actions.map((action) => Button({ variant: action.danger ? "destructive" : action.primary ? "default" : "outline", onclick: () => {
-        if (validate && !validate()) return;
-        close(action.value);
-      } }, action.label))),
+      DialogFooter({}, actions.map((action) => Button({ variant: action.danger ? "destructive" : action.primary ? "default" : "outline", onclick: () => close(action.value) }, action.label))),
     );
     el.addEventListener("cancel", (event) => {
       event.preventDefault();
@@ -178,37 +61,22 @@ export function dialog({ title, body, actions = [{ label: "Close", value: null }
     });
     document.getElementById("modal-root").append(el);
     el.showModal();
-    el.querySelector("input, textarea, select, [data-slot=dialog-footer] button")?.focus();
+    el.querySelector("[data-slot=dialog-footer] button")?.focus();
   });
-}
-
-export async function confirmDialog({ title, message, confirmLabel = "Confirm", danger = false }) {
-  const value = await dialog({ title, body: h("p", { class: "lead" }, message), actions: [{ label: "Cancel", value: false }, { label: confirmLabel, value: true, primary: !danger, danger }] });
-  return value === true;
 }
 
 // ── State panels: empty, loading, error ───────────────────────────────────────
 
-const RACK_ART = h(
+const FRAME_ART = h(
   "svg",
   { class: "h-[72px] w-[180px] text-border", viewBox: "0 0 180 72", fill: "none", stroke: "currentColor", "stroke-width": 1.5, "aria-hidden": "true" },
-  ...[
-    "M2 6h176v60H2z",
-    "M2 26h176",
-    "M2 46h176",
-    "M14 12h10",
-    "M14 32h10",
-    "M14 52h10",
-    "M150 12h16v8h-16z",
-    "M150 32h16v8h-16z",
-    "M150 52h16v8h-16z",
-  ].map((d) => h("path", { d })),
+  ...["M2 6h176v60H2z", "M2 20h48v46H2z", "M58 30h70M58 40h50M58 50h60", "M136 30h42v30h-42z"].map((d) => h("path", { d })),
 );
 
 export function emptyState({ title, text, action }) {
   return Empty(
     { class: "md:p-6" },
-    EmptyHeader({}, EmptyMedia({}, RACK_ART), EmptyTitle({}, title), text ? EmptyDescription({}, text) : null),
+    EmptyHeader({}, EmptyMedia({}, FRAME_ART), EmptyTitle({}, title), text ? EmptyDescription({}, text) : null),
     action ? EmptyContent({}, action) : null,
   );
 }
@@ -225,26 +93,139 @@ export function errorState(message, onRetry, title = "That did not load") {
   );
 }
 
-// ── Markdown (headings, lists, links, emphasis, code) with every character escaped ──
+// ── Page pieces ───────────────────────────────────────────────────────────────
+
+export function pageHead(title, count, ...actions) {
+  return h(
+    "div",
+    { class: "page-head" },
+    h("h1", null, title, count != null ? h("span", { class: "count" }, count) : null),
+    actions.filter(Boolean).length ? h("div", { class: "row" }, ...actions.filter(Boolean)) : null,
+  );
+}
+
+/** A small mono label: a cue id, a hook type, a version tag. */
+export const tag = (text, tone = "") => h("span", { class: `tag${tone ? ` tag--${tone}` : ""}` }, text);
+
+/** A titled group inside a card. Its label is the heading of the group. */
+export function block(label, ...children) {
+  return h("div", { class: "block" }, label ? h("div", { class: "block__title" }, label) : null, ...children);
+}
+
+/** Term/value rows. `pairs` are [term, value]. */
+export const kv = (pairs) => h("dl", { class: "kv" }, ...pairs.filter(([, value]) => value != null && value !== false).flatMap(([term, value]) => [h("dt", null, term), h("dd", null, value)]));
+
+export const plainList = (items) => (Array.isArray(items) && items.length ? h("ul", { class: "plain" }, ...items.map((item) => h("li", null, item))) : null);
+
+// ── Files ────────────────────────────────────────────────────────────────────
+
+export async function fetchText(path) {
+  const response = await fetch(fileUrl(path));
+  if (!response.ok) throw new Error(`${path}: ${response.status === 404 ? "not found" : `the server answered ${response.status}`}`);
+  return response.text();
+}
+
+/** Fill a box from a file in the repository, with its own loading and error states. */
+export function lazy(load, render, label, missingTitle) {
+  const box = h("div");
+  let runId = 0;
+  const run = async () => {
+    const id = ++runId;
+    box.replaceChildren(loadingState(label));
+    try {
+      const result = await load();
+      // A later refresh has taken over while this one was reading.
+      if (id !== runId) return;
+      box.replaceChildren(render(result));
+    } catch (error) {
+      if (id !== runId) return;
+      box.replaceChildren(errorState(error.message, () => void run(), missingTitle));
+    }
+  };
+  void run();
+  return { el: box, reload: run };
+}
+
+const TEXT_FILE = /\.(md|srt|vtt|json|txt|ts|tsx|mjs|css|log)$/i;
+
+/** Show a repository file the way its kind asks: an image full size, sound in a dialog, text rendered, the rest in a new tab. */
+export function openFile(file, title = file.path) {
+  const url = fileUrl(file.path);
+  const kind = kindOf(file.path);
+  if (kind === "image") {
+    openViewer({ items: [{ src: url, alt: title }], title });
+    return;
+  }
+  if (kind === "audio") {
+    const media = h("audio", { controls: "", preload: "none", src: url, style: { width: "100%" } });
+    void dialog({ title, body: h("div", null, media, h("p", { class: "mono small muted wrap" }, file.path)), actions: [{ label: "Open the file in a new tab", value: "open" }] }).then((value) => {
+      if (value === "open") window.open(url, "_blank", "noopener");
+    });
+    return;
+  }
+  if (TEXT_FILE.test(file.path)) {
+    void (async () => {
+      let text;
+      try {
+        text = await fetchText(file.path);
+      } catch (error) {
+        toast(error.message, "error");
+        return;
+      }
+      const value = await dialog({
+        title,
+        wide: true,
+        body: h("div", { class: "doc" }, /\.md$/i.test(file.path) ? markdown(text) : h("pre", { class: "pre" }, text)),
+        actions: [{ label: "Copy", value: "copy" }, { label: "Open raw", value: "open" }],
+      });
+      if (value === "open") window.open(url, "_blank", "noopener");
+      if (value === "copy") await copyText(text, "The file is on the clipboard.");
+    })();
+    return;
+  }
+  window.open(url, "_blank", "noopener");
+}
+
+/** A file as a button: icon, name, size. */
+export function fileButton(file, label = file.path.split("/").pop()) {
+  return Button({ variant: "outline", size: "sm", class: "mono", title: file.path, onclick: () => openFile(file, file.path) }, icon(kindIcon(kindOf(file.path))), h("span", { class: "truncate" }, label), file.size ? h("span", { class: "muted" }, bytes(file.size)) : null);
+}
+
+/** A file as a row of a file list: icon, path, size, when it changed. */
+export function fileRow(file, when) {
+  const meta = [file.size ? bytes(file.size) : "", when ?? ""].filter(Boolean).join(" · ");
+  return h("li", null, h("button", { type: "button", class: "file-row", title: file.path, onclick: () => openFile(file, file.path) }, icon(kindIcon(kindOf(file.path))), h("span", { class: "file-row__name" }, file.path), meta ? h("span", { class: "file-row__meta" }, meta) : null));
+}
+
+// ── Markdown (headings, lists, tables, links, emphasis, code) with every character escaped ──
 
 const inline = (text) => {
   const out = [];
+  const source = noEmoji(text);
   const pattern = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
   let last = 0;
-  for (const match of text.matchAll(pattern)) {
-    if (match.index > last) out.push(text.slice(last, match.index));
+  for (const match of source.matchAll(pattern)) {
+    if (match.index > last) out.push(source.slice(last, match.index));
     const token = match[0];
     if (token.startsWith("**")) out.push(h("strong", null, token.slice(2, -2)));
     else if (token.startsWith("`")) out.push(h("code", null, token.slice(1, -1)));
     else {
       const [, label, href] = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
-      out.push(/^https?:\/\//.test(href) ? h("a", { href, target: "_blank", rel: "noopener noreferrer" }, label) : label);
+      // A link to another repository file opens it here; anything else goes out.
+      const local = !/^[a-z]+:|^\/\//i.test(href) ? href.replace(/^\.\//, "") : null;
+      out.push(local ? h("a", { href: "#", onclick: (event) => { event.preventDefault(); openFile({ path: local }, local); } }, label) : h("a", { href, target: "_blank", rel: "noopener noreferrer" }, label));
     }
     last = match.index + token.length;
   }
-  out.push(text.slice(last));
+  out.push(source.slice(last));
   return out;
 };
+
+/** The first paragraph of a text as inline nodes, with its code spans, emphasis and links rendered. */
+export function firstParagraph(text) {
+  const rendered = markdown(String(text ?? "").split(/\n\s*\n/)[0]);
+  return [...(rendered.firstChild?.childNodes ?? [])];
+}
 
 export function markdown(source) {
   const root = h("div", { class: "markdown" });
@@ -259,8 +240,8 @@ export function markdown(source) {
   const closeList = () => {
     list = null;
   };
-  /** `| a | b |` rows, the second one being the `| --- |` separator. */
-  const cells = (line) => line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
+  /** `| a | b |` rows, the second one being the `| --- |` separator. A `\|` inside a cell is a pipe character. */
+  const cells = (line) => line.trim().replace(/^\||\|$/g, "").replace(/\\\|/g, "\u0000").split("|").map((cell) => cell.trim().replaceAll("\u0000", "|"));
   const isSeparator = (line) => /^\s*\|?[\s:|-]+\|?\s*$/.test(line) && line.includes("-");
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -287,10 +268,15 @@ export function markdown(source) {
       i -= 1;
       root.append(
         h(
-          "table",
-          null,
-          h("thead", null, h("tr", null, ...head.map((cell) => h("th", null, ...inline(cell))))),
-          h("tbody", null, ...body.map((row) => h("tr", null, ...head.map((_, column) => h("td", null, ...inline(row[column] ?? "")))))),
+          "div",
+          { class: "table-wrap" },
+          h(
+            "table",
+            // A table that numbers its rows keeps the number column narrow, however long the text columns are.
+            { class: head[0]?.trim() === "#" ? "table--numbered" : null },
+            h("thead", null, h("tr", null, ...head.map((cell) => h("th", null, ...inline(cell))))),
+            h("tbody", null, ...body.map((row) => h("tr", null, ...head.map((_, column) => h("td", null, ...inline(row[column] ?? "")))))),
+          ),
         ),
       );
       continue;
@@ -299,7 +285,7 @@ export function markdown(source) {
     if (heading) {
       flush();
       closeList();
-      root.append(h(`h${Math.min(heading[1].length, 3)}`, null, ...inline(heading[2])));
+      root.append(h(`h${Math.min(heading[1].length, 4)}`, { class: heading[1].length > 2 ? "markdown__sub" : "" }, ...inline(heading[2])));
       continue;
     }
     const bullet = /^\s*[-*]\s+(.*)$/.exec(line);
@@ -311,7 +297,15 @@ export function markdown(source) {
         list = { type, el: h(type) };
         root.append(list.el);
       }
-      list.el.append(h("li", null, ...inline((bullet ?? numbered)[1])));
+      // A checklist keeps its box, ticked or not.
+      const task = /^\[([ xX])\]\s+(.*)$/.exec((bullet ?? numbered)[1]);
+      list.el.append(h("li", { class: task ? "task" : "" }, task ? [h("span", { class: `task__box${task[1] === " " ? "" : " task__box--done"}`, "aria-label": task[1] === " " ? "not done" : "done" }, task[1] === " " ? null : icon("check")), ...inline(task[2])] : inline((bullet ?? numbered)[1])));
+      continue;
+    }
+    if (/^\s*---+\s*$/.test(line)) {
+      flush();
+      closeList();
+      root.append(h("hr", null));
       continue;
     }
     closeList();

@@ -1,65 +1,131 @@
 ---
 name: technical-video
 description: Create, revise, voiceover-merge, and render monetizable YouTube technical explainer videos in this Remotion project without AI slop.
-when_to_use: Use whenever the user asks to create a new video/episode, write a technical video script, slow down or merge human voiceover recordings, redesign scenes, or render/verify a YouTube video in this repository.
+when_to_use: Use whenever the user asks to create a new video/episode, write a technical video script, generate narration with the cloned voice, merge human voiceover recordings, redesign scenes, or render/verify a YouTube video in this repository.
 ---
 
 # Technical Video Production (YouTube-Ready, Anti-Slop)
 
-Build code-rendered 1080p technical explainers on AI and cybersecurity using this project's Remotion + ffmpeg + local narration pipeline. Every episode must read as authentic engineering education that passes YouTube's latest monetization standards (read [references/youtube-monetization.md](references/youtube-monetization.md) before writing scripts or planning new episodes).
+Build code-rendered 1080p technical explainers on AI and cybersecurity with this repository's Remotion +
+ffmpeg + local narration pipeline. **ZCode does every pass, prompted by Suren in the ZCode app.** Patchbay
+is only a viewer of the files (see `patchbay/README.md`); it never starts work, and approvals happen in
+chat, from Suren, at the three gates: **the script**, **the scenes**, and **the master**. Nothing starts
+the next pass before its gate is approved, and nobody's say-so — not ZCode's own judgement, not "the
+next step" — counts as approval. Every episode must read as authentic engineering education that passes
+YouTube's monetization standards (read [references/youtube-monetization.md](references/youtube-monetization.md)
+before writing scripts or planning new episodes).
 
 ## Environment & Tooling Guardrails
 
-- Stay inside Node + `ffmpeg` already installed in this repo; never install system-wide packages or Homebrew formulas without explicit user approval (this Mac has system Python 3.9 only, and `ffmpeg` has no `drawtext` filter).
-- Never use `video-agent-kit` speech/observation tools unless confirmed active; use this repo's `scripts/build-voice.mjs`, `scripts/stills.mjs`, and `npm run render`.
+- The repo runs on Node + `ffmpeg`, plus the local narration engine: `uv` with the pinned Python
+  environment in `tools/qwen-tts/` (mlx-audio, model Qwen3-TTS-12Hz-1.7B-Base-8bit, weights cached in
+  `~/.cache/huggingface`). Nothing else is installed globally without Suren's explicit approval (this
+  Mac has system Python 3.9 only, untouched; `ffmpeg` has no `drawtext` filter).
+- Never use `video-agent-kit` speech/observation tools; use this repo's `scripts/build-voice.mjs`,
+  `scripts/stills.mjs`, and `npm run render`.
+- Never edit anything under `patchbay/` while making an episode.
 
-## End-to-End Episode Workflow
+## The three passes
 
-### 1. Research Primary Sources First
-- Verify every protocol name, HTTP header, file path, version number, and date via WebSearch against primary sources (W3C/IETF specs, vendor security blogs, official docs, CVEs) before writing a line of script.
-- Reject vague textbook filler, outdated clichés (e.g., "don't use café Wi-Fi" without modern context), and unsourced stats. Every episode ends with an on-screen `PRIMARY SOURCES & SPECIFICATIONS` block.
+**Pass 1 — Research** produces `build/<ep>/sources.md` + `src/episodes/<ep>/script.json` and ends at
+the script gate. **Pass 2 — Build** produces the narration, scenes, review stills and (after the
+scenes gate) the master. **Pass 3 — Review** audits each pass's output before its gate: script review,
+screens review, master review with the YouTube package. The per-pass checklists below are the minimum
+a pass must satisfy before it reports done.
 
-### 2. Author `src/episodes/<ep>/script.json`
-- Structure around a concrete mechanism and a clear thesis — never "First / Second / Third" listicles, canned hooks, recap tables, or "Subscribe for more" CTAs.
-- Write complete, natural spoken sentences (one cue = one complete thought) so prosody flows smoothly instead of breaking mid-sentence.
-- Set default draft speed to `0.86` (calm ~150–160 wpm) with generous pauses (`pause` on turns, `hold` after complex diagrams) unless the user requests a different pace.
-- Keep `say` (spoken pronunciation, e.g., `"four-oh-one"`, `"info stealers"`, `"Chrome one forty-six"`) separate from `show` (exact `.srt` caption text, e.g., `"401"`, `"infostealers"`, `"Chrome 146"`).
+## Pass 1 — Research: sources and script
 
-### 3. Human Voiceover First (TTS for Drafts Only)
-- Run `npm run voice -- <ep> --script` to export `build/<ep>/voiceover-script.md` — a clean reading sheet showing exact filenames for the user to record in Voice Memos / Audacity.
-- **Merging user recordings:** the user drops audio files (`.m4a`, `.wav`, `.mp3`, `.aac`, `.flac`, `.ogg`) into `voice/<ep>/`:
-  - Per-cue (tightest animation sync): `voice/<ep>/<cue>.m4a`
-  - Per-scene (one continuous take): `voice/<ep>/scene-<sceneId>.m4a`
-  - Mixed mode works: recorded cues use human audio; missing cues fall back to local Kokoro TTS (`af_heart`, the only Grade-A voice in Kokoro-82M).
-- Before building a TTS draft, always run `npm run voice -- <ep> --check` and inspect every phoneme line for mispronounced acronyms, versions, or jargon.
-- Run `npm run voice -- <ep>` to clean desk rumble (`highpass=f=80`), trim silence, normalise to −16 LUFS / 48 kHz stereo (`public/audio/<ep>/narration.wav`), generate `build/<ep>/captions.srt`, and write `src/episodes/<ep>/timeline.json`.
+### `build/<ep>/sources.md`
+- First line `# <ep> — <title>`; third line the course reference, e.g. `Course 2 · Module B · Episode 9 (C2 · 9)`,
+  so the viewer can place the episode in the curriculum; then one section per beat with **Claim →
+  primary source (URL + publication date) → what it supports**.
+- Source priority: NIST/CSRC, IETF RFCs, NSA/CISA/NCSC advisories, then vendor security blogs
+  (Google, Cloudflare, Microsoft), then peer-reviewed papers. If a claim survives only on a
+  secondary source, say so in the file.
+- Every episode ends with an on-screen `PRIMARY SOURCES & SPECIFICATIONS` block built from this file.
 
-### 4. Design Subject-Authentic Visuals (Zero AI Slop)
-- Ground visuals in the subject's real instruments and artifacts — HTTP/2 wire dumps, DevTools Console, sequence ladders, SQLite rows, terminal traces, model tensor/attention matrices, packet captures, or code diffs (`src/components/Inspector.tsx`).
-- **Avoid all AI-slop defaults:**
-  - No dot-grid backgrounds, pastel shadowed SaaS cards, emoji/cartoon SVG icons, floating pill badges, placeholder channel watermarks, green "Fix:" boxes, bouncy pop-ins, or burned-in white subtitle boxes (upload `captions.srt` to YouTube CC instead).
-  - Do not fall back to generic AI aesthetics (warm-cream serif broadsheets or neon-green-on-black hacker clichés).
-  - Keep a disciplined palette: cool neutral workbench canvas (`#ECEFF3`), crisp hairline panes (`#FFFFFF`, 1px `#CBD5E1` border, 6px radius), IBM Plex Sans + IBM Plex Mono, and at most **two** functional accents (`#1D4ED8` protocol/active, `#C81E1E` attack/error).
-- **Prevent YouTube "Generic or Repetitive" flags across episodes:** vary scene layouts within an episode (asymmetric split, side-by-side comparison, 3-lane sequence diagram, data table, protocol flow, stark typographic close) and tailor visual artifacts to each new topic rather than cloning one slide template.
-- Extend the final scene's `Sequence` duration to `Math.ceil(EP.duration * fps)` so the closing sources screen holds cleanly to the end fade.
+### `src/episodes/<ep>/script.json`
+- Structure follows the 12-minute recipe in `docs/curriculum/README.md` (hook → stakes → mechanism →
+  proof → takeaway → website bridge), about 70 cues at ten seconds per cue, one cue = one complete
+  spoken thought.
+- **The hook chain:** the first cue is the opener hook (one of the eight types in the curriculum's
+  method, declared in the brief), and it callbacks to the previous episode's closing hook. The beat
+  before the sources **closes by teasing the next episode's artifact in one sentence** — the series
+  plays as one continuing story. No recap tables, no "subscribe" pleas.
+- Keep `say` (spoken pronunciation: "four-oh-one", "ML-KEM" → "em-el-kem") separate from `show`
+  (exact `.srt` caption text). The narration speaks `say ?? show`.
+- Omit `speed` so the cloned voice speaks at its natural pace; generous `pause`/`hold` on complex beats.
+- **Term check** (enforced in review): every technical term resolves to an earlier episode in the
+  curriculum's glossary, or is introduced here with a plain definition at first use; new terms get a
+  glossary row.
+- **Evidence classification:** every claim is one of four kinds, stated honestly — a demonstrated
+  attack, a theoretical weakness, a research finding, or a policy recommendation. Never say a scheme
+  is broken without a demonstrated attack; never present a research result as exploitation; separate
+  an incident's date from an advisory's date.
+- **Standards status:** say whether an algorithm is a final FIPS, a draft, or selected but not yet
+  standardized (FN-DSA and HQC as of 2026). Never present an in-development scheme as finished.
+- **Commands may run ahead of the teaching:** a real command may use terms not yet defined (the first
+  `openssl` line of episode 1 names AES, CBC and PBKDF2 before any is taught) — say so on screen,
+  and revisit every such term in its own episode.
 
-### 5. Review Stills, Render, and Verify
-1. Run `npm run typecheck`.
-2. Render a contact sheet across key timestamps:
-   ```bash
-   node scripts/stills.mjs <t1> <t2> ... --scale 0.5 --sheet
-   cp out/stills/sheet.png out/stills/review-<unique-tag>.png
-   ```
-   Always copy to a **fresh filename** before inspecting with the Read tool (re-reading an overwritten path can show a stale cached image). Fix any text clipping, indentation (`whiteSpace: "pre"`), arrow misalignment, or dead whitespace before rendering.
-3. Render the MP4 and copy captions: `npm run render` (or `npx remotion render src/index.ts <CompId> out/<slug>.mp4`).
-4. Verify the **actual encoded MP4**:
-   - `ffprobe`: 1920×1080, `h264`, `yuv420p`, 30 fps, `aac` 48 kHz stereo.
-   - `ffmpeg -af ebur128`: integrated loudness near −16 LUFS.
-   - Audio-vs-timeline RMS alignment check: confirm every caption window in `timeline.json` has active audio energy.
-   - Extract a 2×2 verification sheet directly from the final MP4 to a fresh filename and view it with the Read tool.
-5. Report exact file links, verification metrics, whether audio is human or TTS draft, and primary sources.
+## Pass 2 — Build: narration, scenes, stills
+
+### Narration (the cloned voice)
+- `npm run voice -- <ep>` speaks every uncached cue with **Qwen3-TTS 1.7B (MLX) in Suren's cloned
+  voice** — reference recording `voice/reference/suren-reference.wav` + exact transcript
+  `suren-reference.txt`. Missing either → the build tells you how to add it and stops; it never
+  falls back to another voice.
+- Real recordings in `voice/<ep>/` (per-cue `<cue>.m4a` or per-scene `scene-<id>.m4a`) always replace
+  the clone for their cue or scene, and are merged with rumble cleanup, edge trimming and −16 LUFS
+  normalisation, exactly as before.
+- `npm run voice -- <ep> --check` prints what each cue will say — eyeball pronunciation spellings in
+  `say` before synthesizing; `--script` exports the human reading sheet.
+- Before delivery: every cue line in the build log must read sane durations (0.5–15 s); a cue that
+  came out far too short or long is respeoken (reword the `say` text, not the caption).
+
+### Scenes (zero AI slop)
+- Ground visuals in the subject's real instruments — wire dumps, DevTools, sequence ladders, SQLite
+  rows, terminal traces, packet captures, code diffs (`src/components/Inspector.tsx`).
+- Banned: dot grids, pastel shadowed SaaS cards, emoji/cartoon SVGs, floating pill badges, channel
+  watermarks, green "Fix:" boxes, bouncy pop-ins, burned-in subtitle boxes (upload `.srt` to YouTube
+  CC instead), warm-cream serif broadsheets, neon hacker clichés.
+- Palette: canvas `#ECEFF3`, panes `#FFFFFF` with 1px `#CBD5E1` and 6px radius, IBM Plex Sans + Mono,
+  two accents only (`#1D4ED8` active/protocol, `#C81E1E` attack/error).
+- Vary scene geometry across beats and episodes so YouTube never flags the series as templated. Extend
+  the final scene to `Math.ceil(EP.duration * fps)` so the sources screen holds to the fade.
+
+### Stills, render, verify
+1. `npm run typecheck`.
+2. `npm run still -- <ep> --tag v<N>` renders one review frame per cue plus contact sheets into
+   `out/stills/<ep>/<tag>/` with a `manifest.json`; look at every frame at a fresh filename before
+   any full render. Fix clipping, indentation (`whiteSpace: "pre"`), alignment, dead whitespace.
+3. `npm run render -- <ep>` produces `out/<ep>-<slug>.mp4` + `.srt`.
+4. Verify the encoded master: `ffprobe` (1920×1080 h264 yuv420p 30fps, aac 48 kHz stereo), ebur128
+   near −16 LUFS, every caption window has audio energy, and a 2×2 sheet from the MP4 at a fresh
+   filename. Patchbay re-runs the same checks on demand from `server/verify.ts`.
+
+## Pass 3 — Review (the checklists)
+
+Run as an independent pass before each gate; findings go back to the pass that made the work.
+
+**Script review** — every claim traced to a source in `sources.md` with dates; evidence
+classification honest; term check passes; hooks (opener + closing hook to the next episode) present;
+cue budget inside 10–15 minutes; audience level respected; nothing promised that the episode does
+not deliver.
+
+**Screens review** — every frame inspected: no clipping, no misaligned arrows, palette compliant,
+geometry varied from previous episodes, artifacts real (no mock-ups), captions match `show`.
+
+**Master review** — verification numbers green; the closing frame is the primary-sources block; the
+audio is what it claims (cloned voice or human); then the YouTube package (`build/<ep>/youtube/package.md`):
+title, description with sources, chapters from the timeline, thumbnail still — and the disclosure
+question is Suren's, not ZCode's.
 
 ## Adding a New Episode (`ep02`, `ep03`, …)
 1. Create `src/episodes/<ep>/script.json`, `Scenes.tsx`, and `Explainer.tsx`.
-2. Register a new `<Composition>` in `src/Root.tsx` (or update the target composition/render script in `package.json`).
-3. Keep `src/episodes/ep01` as a working reference; share reusable protocol UI primitives through `src/components/Inspector.tsx` and `src/theme.ts`.
+2. Register the composition in `src/Root.tsx` under the episode id.
+3. The retired ep01 (archived in git history and `~/Documents/technical-series-archive/`) remains the
+   pattern reference for protocol scenes; share UI primitives through `src/components/Inspector.tsx`
+   and `src/theme.ts`.
+4. Optional `src/episodes/<ep>/meta.json` places the episode in a course exactly (course, level,
+   number, youtube_url); otherwise the script's title is matched against the curriculum tables.

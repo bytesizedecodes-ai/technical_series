@@ -1,10 +1,17 @@
 node_modules/
 out/
-build/
 .cache/
 .remotion/
 public/audio/
-# Patchbay's own database, settings and sent prompts
+# Regenerated per episode: the narration chunks, the draft track and the local model caches.
+build/*/chunks/
+build/*/narration-raw.wav
+build/model-cache/
+# Suren's voice: the reference clip and any takes. Private, never committed.
+voice/
+# The Python environment of the local Qwen3-TTS narration engine.
+tools/qwen-tts/.venv/
+# Patchbay's log (and the old production database, kept on disk as a record).
 patchbay/data/
 # A pointer the video-agent plugin writes into whatever folder it is loaded from
 .video_agent/

@@ -1,0 +1,82 @@
+{
+  "title": "What cryptography is — four ways in",
+  "created": "2026-12-10T07:10:45.000Z",
+  "seed": "what is crytogrpahy",
+  "chosen": 0,
+  "episode": "ep03",
+  "pitches": [
+    {
+      "title": "What cryptography is: the row that holds your password",
+      "thesis": "Cryptography is the one-way step between a password and the database row: a salted, cost-factored hash that lets a server verify a guess without ever storing the secret.",
+      "why_now": "NIST published SP 800-63B-4 in July 2025, requiring passwords to be salted and hashed with a cost factor that should be raised over time and stored per password for migration. It names no algorithm, so the working answer to which scheme to use comes from OWASP's Password Storage Cheat Sheet, which puts Argon2id first with explicit memory and iteration settings.",
+      "artifacts": [
+        "A SQLite users row holding an Argon2id PHC string split into version, memory cost, iterations, parallelism, salt and hash, beside the plaintext guess that verifies against it",
+        "A terminal trace of the same password salted twice producing two unrelated hashes, then an argon2 run showing the cost factor's effect per guess",
+        "SP 800-63B-4 section 3.1.1.2 with its SHALLs highlighted next to OWASP's recommended Argon2id configuration",
+        "A guesses-per-second table: SHA-256 single round versus Argon2id at the OWASP settings on the same GPU"
+      ],
+      "sources": [
+        "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63B-4.pdf",
+        "https://csrc.nist.gov/pubs/sp/800/63/B/4/final",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+        "https://datatracker.ietf.org/doc/html/rfc9106"
+      ],
+      "risk": "The NIST volume leaves the algorithm and cost factor to the implementer, so the episode must attribute Argon2id and its settings to OWASP rather than NIST. A terminal-only episode can read as a textbook demo, so real timings have to carry the difference between a fast hash and a memory-hard one."
+    },
+    {
+      "title": "What cryptography is: the passkey challenge, signed not sent",
+      "thesis": "A passkey is a key pair: the device signs a server challenge with a private key that never leaves it, and the server verifies with the stored public key, so no secret travels over the wire at login.",
+      "why_now": "FIDO's Credential Exchange Protocol, a working draft since May 2024, reached Android in 2026 through a Google Play Services update, so passkeys can be imported and exported between password managers on both iOS and Android (Bitwarden, 23 July 2026). Passkeys are no longer locked to one platform's sync fabric, which makes what is actually stored and moved a live question.",
+      "artifacts": [
+        "DevTools console output of navigator.credentials.get(): rawId, clientDataJSON decoded to type, challenge and origin, and the signature bytes",
+        "The authenticatorData byte layout (rpIdHash, flags byte, signCount) with the server-side check of authenticatorData || SHA-256(clientDataJSON) against the stored public key",
+        "A WebAuthn registration record as the relying party stores it: credentialId, COSE public key, signCount",
+        "A Credential Exchange Protocol export blob with its wrapping-key structure as the FIDO spec defines it"
+      ],
+      "sources": [
+        "https://fidoalliance.org/specs/cx/",
+        "https://bitwarden.com/blog/security-vendors-join-forces-to-make-passkeys-more-portable-for-everyone/",
+        "https://w3c.github.io/webauthn/",
+        "https://developer.chrome.com/docs/identity/passkeys"
+      ],
+      "risk": "WebAuthn has enough byte fields and attestation variants to drown a viewer, so the episode must stop at the assertion and skip attestation. CXP is a vendor-consortium specification and the Android support arrived through a Play Services update, so availability claims need to be scoped per platform and date."
+    },
+    {
+      "title": "What cryptography is: the Double Ratchet, a new key for every message",
+      "thesis": "End-to-end encryption is a pair of KDF chains that derive a fresh message key for every message plus a Diffie-Hellman step that re-seeds them, so the server carries ciphertexts it cannot read and one leaked key does not unlock the rest.",
+      "why_now": "On 2 October 2025 Signal announced SPQR, a Sparse Post-Quantum Ratchet added to the Double Ratchet to form a Triple Ratchet, rolling out to all chats without user action. That post only makes sense to a viewer who already knows the classical Double Ratchet it extends, which this channel has not covered.",
+      "artifacts": [
+        "A Python REPL trace of a Double Ratchet implementation: the sending-chain key advancing per message, a fresh message key each time, and the DH ratchet step when the reply arrives",
+        "The Double Ratchet state diagram from the Signal spec (root key, chain keys, message keys) rendered as a protocol ladder",
+        "A message table as the server sees it: rows of header and ciphertext with no readable field",
+        "Signal's Triple Ratchet diagram from the SPQR post with the new SPQR step marked"
+      ],
+      "sources": [
+        "https://signal.org/blog/spqr/",
+        "https://signal.org/docs/specifications/doubleratchet/",
+        "https://signal.org/docs/specifications/x3dh/",
+        "https://signal.org/docs/specifications/pqxdh/",
+        "https://signal.org/blog/pqxdh/"
+      ],
+      "risk": "Signal's announcement is post-quantum, which is ep02's territory, so the quantum part has to stay in the closing minutes while the classical ratchet carries the episode. Only the classical Double Ratchet has a numbered specification, so the step-by-step on-screen trace must be that, with SPQR explained from the blog post."
+    },
+    {
+      "title": "What cryptography is: the session a stolen cookie cannot replay",
+      "thesis": "A device-bound session is cryptography applied after login: the browser holds a non-exportable private key and signs every request with DPoP, so a stolen cookie or token is useless without the key.",
+      "why_now": "NIST SP 800-63B-4 (July 2025) added section 5.1, which recognizes device-bound session credentials, and section 5.1.1, which adds requirements for browser cookies used for session maintenance, including the __Host- prefix. DPoP, the IETF mechanism for that binding (RFC 9449, September 2023), is what makes the cookie stolen in ep01 worthless.",
+      "artifacts": [
+        "Side-by-side DevTools Network panel: a replayed stolen cookie returning 401 next to the legitimate request carrying a DPoP JWT",
+        "The DPoP JWT header and payload decoded (htm, htu, iat, jti, typ dpop+jwt) and the access token's cnf.jkt thumbprint that binds it to the key",
+        "The WebCrypto call that creates the non-exportable key (crypto.subtle.generateKey with extractable false) and signs the JWT",
+        "SP 800-63B-4 section 5.1.1 cookie requirements applied as a checklist to ep01's Set-Cookie header"
+      ],
+      "sources": [
+        "https://datatracker.ietf.org/doc/html/rfc9449",
+        "https://datatracker.ietf.org/doc/html/rfc7800",
+        "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63B-4.pdf",
+        "https://www.w3.org/TR/WebCryptoAPI/"
+      ],
+      "risk": "This is a direct sequel to ep01, so it must not re-teach cookie theft, and it shares its core move (signing with a non-exportable key) with the passkey pitch. DPoP protects only sessions that use it and the jti replay cache is the part servers get wrong, so the episode has to show that failure mode instead of implying every session is bound."
+    }
+  ]
+}

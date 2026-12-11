@@ -1,14 +1,17 @@
-// Patchbay — browser app. Path routing, one live event stream, and views that refetch on change.
-import { api, subscribe } from "./api.js";
+// Patchbay — the browser app. Path routing, one live event stream, and views that refetch when a file
+// in the repository changes.
+import { subscribe } from "./api.js";
 import { h } from "./dom.js";
-import { Badge, TabsList, TabsTrigger } from "./components.js";
+import { TabsList, TabsTrigger } from "./components.js";
 import { debounce, errorState } from "./ui.js";
 import { activityView } from "./views/activity.js";
-import { episodesView } from "./views/episodes.js";
+import { courseView } from "./views/course.js";
+import { coursesView } from "./views/courses.js";
 import { episodeView } from "./views/episode.js";
-import { intakeView } from "./views/intake.js";
-import { rackView } from "./views/rack.js";
-import { settingsView } from "./views/settings.js";
+import { episodesView } from "./views/episodes.js";
+import { homeView } from "./views/home.js";
+import { methodView } from "./views/method.js";
+import { pitchesView } from "./views/pitches.js";
 
 const MARK = h(
   "svg",
@@ -22,18 +25,18 @@ const MARK = h(
 );
 
 const VIEWS = [
-  { pattern: /^\/$/, tab: "episodes", title: "Episodes", mount: (main) => episodesView(main, app) },
-  { pattern: /^\/new$/, tab: "episodes", title: "New episode", mount: (main) => intakeView(main, app) },
+  { pattern: /^\/$/, tab: "home", title: "Home", mount: (main) => homeView(main, app) },
+  { pattern: /^\/courses$/, tab: "courses", title: "Courses", mount: (main) => coursesView(main, app) },
+  { pattern: /^\/courses\/([\w-]+)$/, tab: "courses", title: "Course", mount: (main, match) => courseView(main, match[1], app) },
+  { pattern: /^\/method$/, tab: "courses", title: "Method", mount: (main) => methodView(main, app) },
+  { pattern: /^\/episodes$/, tab: "episodes", title: "Episodes", mount: (main) => episodesView(main, app) },
   { pattern: /^\/episodes\/(ep\d+)$/, tab: "episodes", title: "Episode", mount: (main, match) => episodeView(main, match[1], app) },
-  { pattern: /^\/rack$/, tab: "rack", title: "Rack", mount: (main) => rackView(main, app) },
+  { pattern: /^\/pitches$/, tab: "pitches", title: "Pitches", mount: (main) => pitchesView(main, app) },
   { pattern: /^\/activity$/, tab: "activity", title: "Activity", mount: (main) => activityView(main, app) },
-  { pattern: /^\/settings$/, tab: "settings", title: "Settings", mount: (main) => settingsView(main, app) },
 ];
 
 const app = {
-  needs: 0,
   live: true,
-  settings: null,
   view: null,
   path: location.pathname,
   navigate(path) {
@@ -43,18 +46,13 @@ const app = {
 };
 
 function topbar(active) {
-  const tab = (href, id, label, count) =>
-    TabsTrigger(
-      { as: "a", href, active: active === id, "aria-current": active === id ? "page" : undefined },
-      label,
-      count ? Badge({ variant: "destructive", class: "h-4 min-w-4 px-1 tabular-nums", "aria-label": `${count} need you` }, count) : null,
-    );
+  const tab = (href, id, label) => TabsTrigger({ as: "a", href, active: active === id, "aria-current": active === id ? "page" : undefined }, label);
   return h(
     "header",
     { class: "topbar", id: "topbar" },
-    h("a", { class: "wordmark", href: "/", "aria-label": "Patchbay, episodes" }, MARK, h("span", { class: "wordmark__name" }, "PATCHBAY"), h("span", { class: "wordmark__sub" }, "TECHNICAL SERIES")),
-    h("nav", { "aria-label": "Sections" }, TabsList({}, tab("/", "episodes", "Episodes", app.needs), tab("/rack", "rack", "Rack"), tab("/activity", "activity", "Activity"), tab("/settings", "settings", "Settings"))),
-    h("div", { class: `topbar__status${app.live ? "" : " live--off"}`, role: "status" }, h("span", { class: "live" }, h("i", { class: "live__dot", "aria-hidden": "true" }), app.live ? "server connected" : "reconnecting…"), app.needs ? h("span", null, `${app.needs} waiting on you`) : null),
+    h("a", { class: "wordmark", href: "/", "aria-label": "Patchbay, home" }, MARK, h("span", { class: "wordmark__name" }, "PATCHBAY"), h("span", { class: "wordmark__sub" }, "TECHNICAL SERIES")),
+    h("nav", { "aria-label": "Sections" }, TabsList({}, tab("/", "home", "Home"), tab("/courses", "courses", "Courses"), tab("/episodes", "episodes", "Episodes"), tab("/pitches", "pitches", "Pitches"), tab("/activity", "activity", "Activity"))),
+    h("div", { class: `topbar__status${app.live ? "" : " live--off"}`, role: "status" }, h("span", { class: "live" }, h("i", { class: "live__dot", "aria-hidden": "true" }), app.live ? "watching the repository" : "reconnecting…")),
   );
 }
 
@@ -62,23 +60,26 @@ function drawTopbar() {
   const bar = document.getElementById("topbar");
   const focused = bar.contains(document.activeElement) ? document.activeElement.getAttribute("href") : null;
   bar.replaceWith(topbar(VIEWS.find((view) => view.pattern.test(app.path))?.tab));
-  if (focused) [...document.querySelectorAll("[data-slot=tabs-trigger]")].find((tab) => tab.getAttribute("href") === focused)?.focus();
-}
-
-async function refreshCounts() {
-  try {
-    const state = await api.get("/api/state");
-    app.needs = state.episodes.filter((episode) => episode.needs_human).length;
-    app.settings = state.settings;
-    app.live = true;
-  } catch {
-    app.live = false;
+  const next = document.getElementById("topbar");
+  if (focused) [...next.querySelectorAll("[data-slot=tabs-trigger]")].find((tab) => tab.getAttribute("href") === focused)?.focus();
+  // On a narrow screen the nav scrolls sideways: the open section is brought in front of the edge fade.
+  const nav = next.querySelector("nav");
+  const current = nav.querySelector('[aria-current="page"]');
+  if (current) {
+    const c = current.getBoundingClientRect();
+    const n = nav.getBoundingClientRect();
+    const edge = n.right - (parseFloat(getComputedStyle(nav).paddingRight) || 0);
+    if (c.right > edge) nav.scrollLeft += c.right - edge + 8;
+    else if (c.left < n.left) nav.scrollLeft += c.left - n.left - 8;
   }
-  drawTopbar();
+  // Once the nav has scrolled, what peeks out at the left is only the end of the previous section: fade it.
+  nav.addEventListener("scroll", () => nav.classList.toggle("is-scrolled", nav.scrollLeft > 2), { passive: true });
+  nav.classList.toggle("is-scrolled", nav.scrollLeft > 2);
 }
 
 const refetch = debounce(async () => {
-  await refreshCounts();
+  app.live = true;
+  drawTopbar();
   await app.view?.refresh?.();
 }, 180);
 
@@ -121,14 +122,9 @@ document.addEventListener("click", (event) => {
 });
 window.addEventListener("popstate", render);
 
-// The one live stream: `change` refetches the visible view, `trace` streams into the episode view.
+// The one live stream: `change` means a file in the repository was added, removed or rewritten.
 subscribe({
   change: () => refetch(),
-  event: (message) => {
-    refetch();
-    app.view?.onEvent?.(message);
-  },
-  trace: (message) => app.view?.onTrace?.(message),
   error: () => {
     app.live = false;
     drawTopbar();
@@ -136,5 +132,5 @@ subscribe({
 });
 
 app.refresh = refetch;
-refetch();
+drawTopbar();
 render();

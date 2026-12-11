@@ -1,0 +1,482 @@
+{
+  "id": "ep03",
+  "title": "What Is Cryptography? Locking a Message in Plain Sight",
+  "voice": "af_heart",
+  "speed": 0.86,
+  "leadIn": 1.0,
+  "tail": 3.0,
+  "scenes": [
+    {
+      "id": "hook",
+      "chapter": "01 / ONE COMMAND",
+      "pre": 0,
+      "gap": 0.65,
+      "captions": [
+        {
+          "cue": "plain",
+          "say": "Here is a sentence, sitting in a file called message dot T X T: meet me at the bridge at nine.",
+          "show": "Here is a sentence, sitting in a file called message.txt: meet me at the bridge at nine.",
+          "pause": 0.3
+        },
+        {
+          "cue": "encrypt",
+          "say": "One command later, the file reads like this: forty-eight bytes, and not a word of it is readable.",
+          "show": "One command later, the file reads like this: 48 bytes, and not a word of it is readable.",
+          "pause": 0.3
+        },
+        {
+          "cue": "decrypt",
+          "say": "The same command in reverse, with the same password, hands the sentence back exactly.",
+          "pause": 0.3
+        },
+        {
+          "cue": "wrong",
+          "say": "With a password that is wrong by one digit, it refuses with two words: bad decrypt.",
+          "pause": 0.3
+        },
+        {
+          "cue": "thesis",
+          "say": "That is cryptography: transforming a readable message into unreadable ciphertext with a key, so that only someone holding the right key can read it."
+        }
+      ]
+    },
+    {
+      "id": "stakes",
+      "chapter": "02 / WHAT IT COSTS",
+      "pre": 0.45,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "vault",
+          "say": "A password manager keeps every login you own inside one encrypted file, called a vault, and the only way in is your master password.",
+          "pause": 0.28
+        },
+        {
+          "cue": "forgot",
+          "say": "Forget the master password, and the company cannot get your data back, and that is not a bug.",
+          "pause": 0.28
+        },
+        {
+          "cue": "quote",
+          "say": "Bitwarden's documentation says it plainly: it has, quote, no way to access, retrieve, or reset your master password.",
+          "show": "Bitwarden's documentation says it plainly: it has \"no way to access, retrieve, or reset your master password.\"",
+          "pause": 0.28
+        },
+        {
+          "cue": "keys",
+          "say": "Its security white paper adds that it never stores, and cannot access, your cryptographic keys.",
+          "show": "Its security whitepaper adds that it never stores, and cannot access, your cryptographic keys.",
+          "pause": 0.28
+        },
+        {
+          "cue": "why",
+          "say": "Your vault is ciphertext; the key comes from that password; and the company never holds the key.",
+          "pause": 0.28
+        },
+        {
+          "cue": "thief",
+          "say": "The same fact cuts the other way: someone who copies the vault file walks away with ciphertext, not your logins.",
+          "pause": 0.28
+        },
+        {
+          "cue": "rule",
+          "say": "Whoever holds the key can read the message; everyone else gets what you saw in the first scene.",
+          "pause": 0.28
+        },
+        {
+          "cue": "scale",
+          "say": "Every algorithm, every protocol, and every headline in the rest of this course comes back to that one rule."
+        }
+      ]
+    },
+    {
+      "id": "plaintext",
+      "chapter": "03 / PLAINTEXT",
+      "pre": 0.45,
+      "hold": 1.2,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "name",
+          "say": "So let's name what you just saw, piece by piece, starting with the sentence itself before any command touched it.",
+          "pause": 0.28
+        },
+        {
+          "cue": "plaintext",
+          "say": "The readable original, the thing you could open in any text editor, is called the plaintext.",
+          "pause": 0.28
+        },
+        {
+          "cue": "xxd",
+          "say": "The tool X X D prints a file the way the computer stores it: two hexadecimal characters per byte.",
+          "show": "The tool xxd prints a file the way the computer stores it: two hexadecimal characters per byte.",
+          "pause": 0.28
+        },
+        {
+          "cue": "anyfile",
+          "say": "It already ships with every Mac and almost every Linux machine, so you can do this to any file you own.",
+          "pause": 0.28
+        },
+        {
+          "cue": "read",
+          "say": "Four-D is the code for a capital M; sixty-five is a lowercase e; the column on the right just shows those same bytes as letters.",
+          "show": "4D is the code for a capital M; 65 is a lowercase e; the column on the right just shows those same bytes as letters.",
+          "pause": 0.28
+        },
+        {
+          "cue": "bytes",
+          "say": "A byte is one character's worth of storage; this file is thirty-one bytes, which is the thirty characters of the sentence plus a newline at the end.",
+          "show": "A byte is one character's worth of storage; this file is 31 bytes, which is the 30 characters of the sentence plus a newline at the end.",
+          "pause": 0.28
+        },
+        {
+          "cue": "newline",
+          "say": "That two-E near the end is the full stop, and the zero-ay after it is the newline.",
+          "show": "That 2E near the end is the full stop, and the 0A after it is the newline.",
+          "pause": 0.28
+        },
+        {
+          "cue": "plaintext2",
+          "say": "Because every byte maps straight to a letter, anyone can read this file; no key is required; that is what plaintext means.",
+          "pause": 0.28
+        },
+        {
+          "cue": "point",
+          "say": "The reason to look at it this way: a file is just bytes, and bytes are just numbers, and that is all the computer ever sees."
+        }
+      ]
+    },
+    {
+      "id": "encryption",
+      "chapter": "04 / ENCRYPTION",
+      "pre": 0.45,
+      "hold": 1.4,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "command",
+          "say": "Now the command that turned it into the unreadable version, one flag at a time.",
+          "pause": 0.28
+        },
+        {
+          "cue": "parts",
+          "say": "Open S S L enc selects the encryption tool; dash A E S two fifty-six C B C names the lock; dash P B K D F two turns the password into a key.",
+          "show": "openssl enc selects the encryption tool; -aes-256-cbc names the lock; -pbkdf2 turns the password into a key.",
+          "pause": 0.28
+        },
+        {
+          "cue": "later",
+          "say": "You do not need those last two yet; they get their own episodes later; today they are just the name of the lock.",
+          "pause": 0.28
+        },
+        {
+          "cue": "in",
+          "say": "Dash in is the plaintext file; dash out is where the result goes; dash pass is the password.",
+          "show": "-in is the plaintext file; -out is where the result goes; -pass is the password.",
+          "pause": 0.28
+        },
+        {
+          "cue": "enter",
+          "say": "Press enter, and nothing is printed; a second file just appears on disk: message dot E N C.",
+          "show": "Press enter, and nothing is printed; a second file just appears on disk: message.enc.",
+          "pause": 0.28
+        },
+        {
+          "cue": "size",
+          "say": "Forty-eight bytes, where the original was thirty-one; encrypted files are not smaller, and sometimes they are a little larger.",
+          "show": "48 bytes, where the original was 31; encrypted files are not smaller, and sometimes they are a little larger.",
+          "pause": 0.28
+        },
+        {
+          "cue": "ciphertext",
+          "say": "This is the ciphertext: the same message, transformed so that the bytes no longer mean anything as text.",
+          "pause": 0.28
+        },
+        {
+          "cue": "file",
+          "say": "The file command agrees: the original was ay ess see eye eye text; this one is OpenSSL enc'd data.",
+          "show": "The file command agrees: the original was ASCII text; this one is \"openssl enc'd data with salted password\".",
+          "pause": 0.28
+        },
+        {
+          "cue": "salted",
+          "say": "The first eight bytes spell out the word salted with two underscores; that is OpenSSL's own label for the file, not part of your message; ignore it for now.",
+          "show": "The first eight bytes spell out \"Salted__\"; that is OpenSSL's own label for the file, not part of your message; ignore it for now.",
+          "pause": 0.28
+        },
+        {
+          "cue": "gibberish",
+          "say": "Everything after that label is punctuation and gibberish in the right-hand column; there is no line of text left to read.",
+          "pause": 0.28
+        },
+        {
+          "cue": "nopass",
+          "say": "The password you typed appears nowhere in that output; OpenSSL used it to build the key, and then dropped it.",
+          "pause": 0.28
+        },
+        {
+          "cue": "transformed",
+          "say": "Nothing was hidden or scrambled for show; the bytes were transformed, and the only way back is the key."
+        }
+      ]
+    },
+    {
+      "id": "key",
+      "chapter": "05 / THE KEY",
+      "pre": 0.45,
+      "hold": 1.4,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "key",
+          "say": "Which leaves the key: the one part of this whole exchange that is secret, and the only part that has to be.",
+          "pause": 0.28
+        },
+        {
+          "cue": "pass",
+          "say": "You typed a password, river lantern seventy-seven, and OpenSSL turned it into a key: exactly thirty-two bytes, no matter how long the password is.",
+          "show": "You typed a password, river-lantern-77, and OpenSSL turned it into a key: exactly 32 bytes, no matter how long the password is.",
+          "pause": 0.28
+        },
+        {
+          "cue": "same",
+          "say": "How that happens is a topic of its own later; what matters now is that the same password always produces the same key.",
+          "pause": 0.28
+        },
+        {
+          "cue": "lock",
+          "say": "The key is the one value that fits this lock; it is not something you type into a website; it is a number the cipher mixes into every byte it outputs.",
+          "pause": 0.28
+        },
+        {
+          "cue": "notstored",
+          "say": "Notice what OpenSSL did not do: it did not store the key anywhere in the file; the file holds ciphertext and a label, nothing more.",
+          "pause": 0.28
+        },
+        {
+          "cue": "decryptcmd",
+          "say": "So reverse it: the same command with dash D for decrypt, the same lock, and the same password.",
+          "show": "So reverse it: the same command with -d for decrypt, the same lock, and the same password.",
+          "pause": 0.28
+        },
+        {
+          "cue": "identical",
+          "say": "Out comes the original sentence, and compare confirms it is byte-for-byte identical to message dot T X T.",
+          "show": "Out comes the original sentence, and cmp confirms it is byte-for-byte identical to message.txt.",
+          "pause": 0.28
+        },
+        {
+          "cue": "change",
+          "say": "Now change the password's last digit from a seven to an eight; one character different, and the key that comes out is a completely different thirty-two bytes.",
+          "pause": 0.28
+        },
+        {
+          "cue": "error",
+          "say": "OpenSSL refuses: bad decrypt on the error stream, and an exit code of one, which is a program's way of saying it failed.",
+          "show": "OpenSSL refuses: \"bad decrypt\" on the error stream, and an exit code of 1, which is a program's way of saying it failed.",
+          "pause": 0.28
+        },
+        {
+          "cue": "longline",
+          "say": "The long line underneath is OpenSSL's internal location for the failure; you do not need to read it; the two words at the top are the message.",
+          "pause": 0.28
+        },
+        {
+          "cue": "whyfail",
+          "say": "The wrong key still transforms the bytes; the result just is not your message, and the tool can tell.",
+          "pause": 0.28
+        },
+        {
+          "cue": "cantell",
+          "say": "It cannot tell you what the right key is, or how close you were; only that this one is not it.",
+          "pause": 0.28
+        },
+        {
+          "cue": "notcorrupt",
+          "say": "And bad decrypt does not mean the file is damaged; the file is exactly as it was; it means the key is wrong.",
+          "pause": 0.28
+        },
+        {
+          "cue": "anywhere",
+          "say": "So the ciphertext can sit anywhere: on a server, in a backup, in a thief's copy; it stays unreadable as long as the key stays with you."
+        }
+      ]
+    },
+    {
+      "id": "notencoding",
+      "chapter": "06 / NOT ENCRYPTION",
+      "pre": 0.45,
+      "hold": 1.2,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "contrast",
+          "say": "One thing this is not: encoding, which is a word that gets used interchangeably and should not be.",
+          "pause": 0.28
+        },
+        {
+          "cue": "base64",
+          "say": "Base sixty-four is a common way to turn bytes into printable letters, and here is the same sentence through it.",
+          "show": "Base64 is a common way to turn bytes into printable letters, and here is the same sentence through it.",
+          "pause": 0.28
+        },
+        {
+          "cue": "looks",
+          "say": "It looks scrambled, and it is a little longer than the original, but it is not encrypted, because there is no key anywhere in it.",
+          "pause": 0.28
+        },
+        {
+          "cue": "reverse",
+          "say": "Anyone can run it backwards and get the sentence out; that is the whole point of it: it moves bytes through systems that only accept text.",
+          "pause": 0.28
+        },
+        {
+          "cue": "hexnot",
+          "say": "The hex dump from the plaintext scene is not encryption either, for the same reason: it is the same bytes written in a different notation.",
+          "pause": 0.28
+        },
+        {
+          "cue": "rule2",
+          "say": "So here is the test: if it can be reversed without a key, it is encoding; if it cannot, it is encryption.",
+          "pause": 0.28
+        },
+        {
+          "cue": "ask",
+          "say": "A box anyone can open is not a lock; remember that, because it comes up every time a product calls something encrypted.",
+          "pause": 0.28
+        },
+        {
+          "cue": "full",
+          "say": "Now put all three names on one screen, plaintext, key, ciphertext, and run the whole thing from the top."
+        }
+      ]
+    },
+    {
+      "id": "proof",
+      "chapter": "07 / THE FULL RUN",
+      "pre": 0.45,
+      "hold": 1.6,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "start",
+          "say": "Here is the complete run, in order, exactly as it happened on this machine, with nothing left out.",
+          "pause": 0.28
+        },
+        {
+          "cue": "version",
+          "say": "OpenSSL three point six point two, from April two thousand twenty-six.",
+          "show": "OpenSSL 3.6.2, from April 2026.",
+          "pause": 0.28
+        },
+        {
+          "cue": "p1",
+          "say": "The plaintext: thirty-one bytes, ay ess see eye eye text, readable by anyone.",
+          "show": "The plaintext: 31 bytes, ASCII text, readable by anyone.",
+          "pause": 0.28
+        },
+        {
+          "cue": "p2",
+          "say": "Encrypt with the password river lantern seventy-seven.",
+          "show": "Encrypt with the password river-lantern-77.",
+          "pause": 0.28
+        },
+        {
+          "cue": "p3",
+          "say": "The ciphertext: forty-eight bytes, OpenSSL enc'd data, unreadable.",
+          "show": "The ciphertext: 48 bytes, \"openssl enc'd data with salted password\", unreadable.",
+          "pause": 0.28
+        },
+        {
+          "cue": "p4",
+          "say": "Decrypt with the same password; the sentence comes back; compare says identical.",
+          "show": "Decrypt with the same password; the sentence comes back; cmp says identical.",
+          "pause": 0.28
+        },
+        {
+          "cue": "p5",
+          "say": "Decrypt with river lantern seventy-eight instead: bad decrypt, exit code one.",
+          "show": "Decrypt with river-lantern-78 instead: \"bad decrypt\", exit code 1.",
+          "pause": 0.28
+        },
+        {
+          "cue": "p6",
+          "say": "Same file, same command, one digit different in the key, and the outcome flips from a sentence to an error.",
+          "pause": 0.28
+        },
+        {
+          "cue": "p7",
+          "say": "Nothing here depended on the message being short or the password being special; a ten-gigabyte file goes through the same two commands.",
+          "pause": 0.28
+        },
+        {
+          "cue": "p8",
+          "say": "Every number in this run is in the artifacts folder for this episode, so you can reproduce it yourself.",
+          "pause": 0.28
+        },
+        {
+          "cue": "count",
+          "say": "Count what it took: two commands, one password, one file in, one file out; that is the entire mechanism.",
+          "pause": 0.28
+        },
+        {
+          "cue": "p9",
+          "say": "That is the claim, shown rather than asserted, and you can run every line of it yourself."
+        }
+      ]
+    },
+    {
+      "id": "takeaway",
+      "chapter": "08 / TAKEAWAY",
+      "pre": 0.45,
+      "hold": 1.2,
+      "gap": 0.7,
+      "captions": [
+        {
+          "cue": "three",
+          "say": "Three words now have exact meanings: plaintext is the readable original; ciphertext is the transformed result; the key is what makes the transformation reversible.",
+          "pause": 0.28
+        },
+        {
+          "cue": "verbs",
+          "say": "Encryption is the transformation in one direction; decryption is the same transformation back, with the key.",
+          "pause": 0.28
+        },
+        {
+          "cue": "scope",
+          "say": "This command is the simplest shape of encryption there is: a password, a lock, a file; what it leaves out is what the rest of this course adds.",
+          "pause": 0.28
+        },
+        {
+          "cue": "failure",
+          "say": "And you have now met the one failure that matters at this level: not a broken lock, but a key nobody can produce again.",
+          "pause": 0.28
+        },
+        {
+          "cue": "recognize",
+          "say": "From here on, when someone says a file is encrypted, you know what to ask: where is the key, and who holds it."
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "chapter": "09 / WRITTEN VERSION",
+      "pre": 0.45,
+      "hold": 3.0,
+      "gap": 0.5,
+      "captions": [
+        {
+          "cue": "bridge",
+          "say": "The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE] slash crypto slash one slash E P zero three.",
+          "show": "The written version of this episode, every source I cited, and a plain definition of every term you just heard are at [SITE]/crypto/1/ep03.",
+          "pause": 0.3
+        },
+        {
+          "cue": "next",
+          "say": "Next episode: The Secret That Isn't Secret: Kerkoffs's Principle.",
+          "show": "Next episode: The Secret That Isn't Secret — Kerckhoffs's Principle."
+        }
+      ]
+    }
+  ]
+}

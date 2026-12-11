@@ -3,7 +3,10 @@
 // crimson for attacker interception and failed verification.
 
 export const C = {
-  canvas: "#ECEFF3",
+  // Near-white graph-paper canvas with light lattice lines — Suren's approved background (2026-12-11).
+  canvas: "#FBFCFE",
+  gridLine: "#DFE5F3",
+  gridSize: 96,
   surface: "#FFFFFF",
   chrome: "#F5F7FA",
   codeBg: "#F8FAFC",

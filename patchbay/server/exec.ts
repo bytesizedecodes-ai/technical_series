@@ -1,4 +1,4 @@
-// Runs one external command for a job, streaming its output lines to the job log.
+// Runs one external command (ffprobe or ffmpeg), collecting its output.
 import { spawn, type ChildProcess } from "node:child_process";
 
 export type CommandOptions = {

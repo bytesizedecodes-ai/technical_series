@@ -10,6 +10,51 @@ const TONE = {
   danger: { border: C.danger, headerBg: C.dangerSoft, statusBg: C.dangerTint, statusInk: C.dangerInk, stripe: C.danger },
 } as const;
 
+/** The episode canvas: near-white graph paper in the channel's lattice lines. Set once, full-frame. */
+export const Lattice: React.FC<{ style?: CSSProperties }> = ({ style }) => (
+  <div
+    style={{
+      position: "absolute",
+      inset: 0,
+      backgroundColor: C.canvas,
+      backgroundImage: `linear-gradient(${C.gridLine} 1px, transparent 1px), linear-gradient(90deg, ${C.gridLine} 1px, transparent 1px)`,
+      backgroundSize: `${C.gridSize}px ${C.gridSize}px`,
+      ...style,
+    }}
+  />
+);
+
+/** Borderless alert: colour carried by the tinted fill and the text itself — no border strokes. */
+export const Callout: React.FC<{
+  tone?: "accent" | "danger";
+  label?: string;
+  children: ReactNode;
+  style?: CSSProperties;
+}> = ({ tone = "accent", label, children, style }) => {
+  const th = TONE[tone];
+  return (
+    <div
+      style={{
+        background: th.headerBg,
+        borderRadius: 6,
+        padding: "14px 20px",
+        fontFamily: F.sans,
+        fontSize: 22,
+        color: th.statusInk,
+        display: "flex",
+        alignItems: "baseline",
+        gap: 12,
+        ...style,
+      }}
+    >
+      {label && (
+        <span style={{ fontFamily: F.mono, fontWeight: 600, whiteSpace: "nowrap" }}>{label}</span>
+      )}
+      <span style={{ fontWeight: 500 }}>{children}</span>
+    </div>
+  );
+};
+
 /** Authentic DevTools / protocol inspector window — crisp 1px rules, 6px radius, no decorative fluff. */
 export const Pane: React.FC<{
   title: string;

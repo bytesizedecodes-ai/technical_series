@@ -1,4 +1,4 @@
-// Server-sent events hub: every state change in Patchbay is pushed to open browsers.
+// Server-sent events hub: tells open browsers when the files on disk changed, so they read the catalog again.
 import type { ServerResponse } from "node:http";
 
 export type LiveEvent = { type: string; episode_id?: string | null; [key: string]: unknown };

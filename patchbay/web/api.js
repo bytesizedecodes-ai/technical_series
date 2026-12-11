@@ -25,19 +25,14 @@ async function request(url, options) {
   return data;
 }
 
-const json = (method) => (url, body) =>
-  request(url, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
-
 export const api = {
   get: (url) => request(url),
-  post: json("POST"),
-  put: json("PUT"),
 };
 
 /** A repository file, served by Patchbay. */
 export const fileUrl = (path) => `/api/files?path=${encodeURIComponent(path)}`;
 
-/** Live updates. Named events: `event` (activity), `change` (state moved), `trace` (a run's stream). */
+/** Live updates. The named event is `change`: a file in the repository was added, removed or rewritten. */
 export function subscribe(handlers, { episode } = {}) {
   const source = new EventSource(`/api/events${episode ? `?episode=${encodeURIComponent(episode)}` : ""}`);
   for (const [name, handler] of Object.entries(handlers)) {

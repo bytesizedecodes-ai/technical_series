@@ -13,7 +13,7 @@ In July 2025 YouTube renamed "repetitious content" to "inauthentic content", and
    - *How we stay compliant:* open immediately on the concrete technical thesis (no fluff intro, no recap padding, no subscribe begging), deliver verifiable mechanics, and cite primary specifications on screen and in the description.
 3. **AI Personas Related to Sensitive Topics**
    - *What triggers it:* synthetic "expert" avatars/voices presenting as authorities.
-   - *How we stay compliant:* record **human voiceover** (`voice/<ep>/`) rather than publishing raw TTS. Treat local Kokoro TTS as a private timing/preview draft only.
+   - *How we stay compliant:* the narration is **Suren's own cloned voice**, generated locally from his reference recording — never a synthetic persona or a preset speaker — and his own recordings in `voice/<ep>/` replace the clone for their cues whenever he drops them in. Whether he ticks YouTube's altered-content box for his own clone is his decision, not ZCode's.
 
 ## 2. Altered or Synthetic Content Disclosure Label
 Per YouTube Help (`support.google.com/youtube/answer/14328491`):
@@ -23,10 +23,10 @@ Per YouTube Help (`support.google.com/youtube/answer/14328491`):
   - Production aids such as LLM-assisted research, scripting, captions, or audio cleanup/normalisation.
 - **Disclosure IS required** for:
   - Realistic synthetic video, images, or audio that a viewer could mistake for real footage, a real event, or a real person's voice/likeness.
-- **Practical rule for this channel:** Do not generate photorealistic AI B-roll, deepfake news clips, or fake human faces/voices. Combine original code-rendered diagrams + your own real voiceover + real screen captures/specs.
+- **Practical rule for this channel:** Do not generate photorealistic AI B-roll, deepfake news clips, or fake human faces/voices. Combine original code-rendered diagrams + Suren's own voice (his clone, or his own takes in `voice/<ep>/`) + real screen captures/specs.
 
 ## 3. Pre-Upload Episode Checklist
-- [ ] Human voiceover merged from `voice/<ep>/` (0 TTS cues in final publish render).
+- [ ] Narration source stated honestly in the report: Suren's cloned voice, his own takes from `voice/<ep>/`, or which cues of each.
 - [ ] Every technical claim, version, header, and date verified against primary sources; sources shown on the closing frame and pasted into the YouTube description.
 - [ ] Visual layout varies across scenes and introduces fresh subject-specific artifacts compared to prior episodes.
 - [ ] No burned-in subtitle boxes (upload `out/<ep>-*.srt` as YouTube Closed Captions instead).

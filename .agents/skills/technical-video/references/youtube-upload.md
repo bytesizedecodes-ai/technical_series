@@ -14,7 +14,8 @@ there.
 
 ## The document: `build/<ep>/youtube/package.md`
 
-Written in the master review, after Suren approves the master and before he uploads. One section per
+Written in the render pass — start it while the master renders, so Suren's review of the film is the
+only thing left before he uploads; re-check it against his feedback. One section per
 field of Studio's details page, in this order, each ready to copy:
 
 1. **Title** — the one to use, then two alternatives. YouTube's limit is 100 characters; stay under 60

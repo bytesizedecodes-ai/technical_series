@@ -41,7 +41,8 @@ Use this repo's DevTools / protocol-inspector visual system (`src/theme.ts`, `sr
 ## Repo Layout
 
 - `src/episodes/<ep>/script.json` — scene-by-scene narration (`say` for spoken pronunciation vs `show`
-  for `.srt` captions); the narration speaks at the cloned voice's natural pace.
+  for `.srt` captions). Every script sets `"speed": 0.86`: the pace of the narration Suren approved
+  (about 160 words per minute; the clone's un-set pace is 18% faster and has never been approved).
 - `src/episodes/<ep>/Scenes.tsx` & `Explainer.tsx` — Remotion scenes synced via `at("cue")` from generated
   `timeline.json`.
 - `src/Root.tsx` — Remotion composition registration (`1920x1080`, `30 fps`); every episode registers

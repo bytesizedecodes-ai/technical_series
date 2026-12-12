@@ -1,0 +1,66 @@
+$ openssl version
+OpenSSL 3.6.2 7 Apr 2026 (Library: OpenSSL 3.6.2 7 Apr 2026)
+[exit 0]
+
+$ pdfinfo ../FIPS-197-upd1.pdf | egrep "Title|Author|CreationDate|Pages"
+Title:           Advanced Encryption Standard (AES)
+Author:          National Institute of Standards and Technology
+CreationDate:    Mon May  8 19:41:30 2023 IST
+Pages:           46
+[exit 0]
+
+$ shasum -a 256 ../FIPS-197-upd1.pdf
+62c86eb567f13edb8f71826e985da870b04ef6381634f303cdb16e84d47becd1  ../FIPS-197-upd1.pdf
+[exit 0]
+
+$ wc -c -l ../FIPS-197-upd1.pdf
+    5082 1184436 ../FIPS-197-upd1.pdf
+[exit 0]
+
+$ pdftotext -f 4 -l 4 ../FIPS-197-upd1.pdf - | head -12
+FIPS 197
+
+A DVANCED E NCRYPTION S TANDARD (AES)
+
+Federal Information
+Processing Standards Publication 197
+Published: November 26, 2001
+Updated: May 9, 2023
+
+Announcing the
+ADVANCED ENCRYPTION STANDARD (AES)
+Federal Information Processing Standards Publications (FIPS) are developed by NIST under 15
+[exit 0]
+
+$ printf "Meet me at the fountain.\n" > note.txt
+[exit 0]
+
+$ openssl enc -aes-256-cbc -pbkdf2 -salt -in note.txt -out note.enc -pass pass:paper-tiger-42
+[exit 0]
+
+$ openssl enc -d -aes-256-cbc -pbkdf2 -in note.enc -out note.dec -pass pass:paper-tiger-42
+[exit 0]
+
+$ cmp note.txt note.dec && echo identical
+identical
+[exit 0]
+
+$ grep -c Rijndael ../FIPS-197-upd1.pdf
+6
+[grep exit 0 (1 = no match, expected: the PDF is compressed)]
+
+$ openssl list -cipher-commands | tr " " "\n" | grep -i aes
+aes-128-cbc
+aes-128-ecb
+aes-192-cbc
+aes-192-ecb
+aes-256-cbc
+aes-256-ecb
+[exit 0]
+
+$ openssl enc -aes-256-cbc -pbkdf2 -salt -in note.txt -out note-again.enc -pass pass:paper-tiger-42
+[exit 0]
+
+$ cmp -l note.enc note-again.enc | wc -l
+      40
+[exit 0]

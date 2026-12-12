@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { Composition } from "remotion";
 import { ArtSheet } from "./ArtSheet";
 import { EP_META as EP03_META, Explainer as Ep03 } from "./episodes/ep03/Explainer";
+import { EP_META as EP04_META, Explainer as Ep04 } from "./episodes/ep04/Explainer";
 import { EP_META as EP05_META, Explainer as Ep05 } from "./episodes/ep05/Explainer";
 import { Thumbnail, THUMBNAIL_SIZE } from "./Thumbnail";
 
@@ -28,6 +29,14 @@ export const RemotionRoot: FC = () => (
       component={Ep03}
       durationInFrames={EP03_META.frames}
       fps={EP03_META.fps}
+      width={1920}
+      height={1080}
+    />
+    <Composition
+      id="ep04"
+      component={Ep04}
+      durationInFrames={EP04_META.frames}
+      fps={EP04_META.fps}
       width={1920}
       height={1080}
     />

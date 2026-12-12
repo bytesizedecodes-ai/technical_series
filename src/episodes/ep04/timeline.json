@@ -1,0 +1,375 @@
+{
+  "id": "ep04",
+  "title": "The Secret That Isn't Secret — Kerckhoffs's Principle",
+  "fps": 30,
+  "audio": "audio/ep04/narration.wav",
+  "duration": 518.048,
+  "scenes": [
+    {
+      "id": "hook",
+      "chapter": "01 / THE PUBLIC DOCUMENT",
+      "start": 0,
+      "end": 49.916,
+      "captions": [
+        {
+          "cue": "the-document",
+          "show": "Here is the public document the last episode promised. It describes, step by step, the very lock inside that command.",
+          "start": 1,
+          "end": 9.049
+        },
+        {
+          "cue": "free-to-read",
+          "show": "Anyone can read it. No account, no payment. Its title page says so, in plain words: this publication is available free of charge.",
+          "start": 9.449,
+          "end": 19.663
+        },
+        {
+          "cue": "the-myth",
+          "show": "Old advice said the opposite: keep how a lock is built secret, and nobody can open it. This document does the reverse.",
+          "start": 20.163,
+          "end": 28.093
+        },
+        {
+          "cue": "still-holds",
+          "show": "The lock it describes is the one from the last episode. The sentence locked with it still says nothing to anyone without the secret phrase.",
+          "start": 28.593,
+          "end": 37.133
+        },
+        {
+          "cue": "thesis",
+          "show": "The instructions are public, and the lock still holds, provided the key stays secret. Its strength lives in the key, not in secrecy about how it works.",
+          "start": 37.633,
+          "end": 48.016
+        }
+      ]
+    },
+    {
+      "id": "stakes",
+      "chapter": "02 / THE MYTH",
+      "start": 49.916,
+      "end": 91.994,
+      "captions": [
+        {
+          "cue": "older-idea",
+          "show": "There is an older idea about locks like this one. It says: keep how the lock is built secret, and nobody can open it.",
+          "start": 49.916,
+          "end": 58.384
+        },
+        {
+          "cue": "same-design",
+          "show": "Notice what that idea rests on. The design, meaning how the lock is built, is the same for every user. One leak, and the trust of all of them is gone at once.",
+          "start": 58.884,
+          "end": 69.771
+        },
+        {
+          "cue": "the-question",
+          "show": "So the question worth asking of any lock is simple. What, exactly, is the secret here: the design, or the key?",
+          "start": 70.271,
+          "end": 78.601
+        },
+        {
+          "cue": "line",
+          "show": "By the end of this episode you will be able to answer it for any lock you meet, and to say which answer is the safe one.",
+          "start": 79.101,
+          "end": 86.776
+        },
+        {
+          "cue": "start",
+          "show": "Start with the document itself, and give its parts their names.",
+          "start": 87.176,
+          "end": 91.294
+        }
+      ]
+    },
+    {
+      "id": "names",
+      "chapter": "03 / THE DOCUMENT",
+      "start": 91.994,
+      "end": 185.014,
+      "captions": [
+        {
+          "cue": "title-page",
+          "show": "The title page names the document: Advanced Encryption Standard. Below it, the publisher: the National Institute of Standards and Technology, shortened to NIST.",
+          "start": 91.994,
+          "end": 103.143
+        },
+        {
+          "cue": "dates",
+          "show": "Two dates sit under the title. Published November 26, 2001. Updated May 9, 2023. The update changed no technical detail.",
+          "start": 103.643,
+          "end": 115.164
+        },
+        {
+          "cue": "standard",
+          "show": "A document like this is called a standard. It describes something exactly, so that anyone who builds it builds the same thing. This one is a FIPS: a Federal Information Processing Standard.",
+          "start": 115.664,
+          "end": 129.874
+        },
+        {
+          "cue": "final",
+          "show": "It is final: the finished, settled version, not a draft. A draft is a version still open for comment, before it settles.",
+          "start": 130.374,
+          "end": 138.925
+        },
+        {
+          "cue": "algorithm",
+          "show": "And the instructions inside the document have their own name. An algorithm is a finite set of step-by-step instructions: feed something in, follow the steps, get a result out.",
+          "start": 139.425,
+          "end": 151.633
+        },
+        {
+          "cue": "three",
+          "show": "The document specifies three versions of the lock, named by the length of their keys, in bits: 128 bits, 192 bits, and 256 bits.",
+          "start": 152.133,
+          "end": 163.451
+        },
+        {
+          "cue": "where-the-key-sits",
+          "show": "Read closely, and one thing stands out. The document spends its pages on the instructions. The key is a short input, handed to those instructions.",
+          "start": 163.951,
+          "end": 174.891
+        },
+        {
+          "cue": "question",
+          "show": "Which leaves the real question. If the instructions were secret, and one day they leaked, what would be left to protect the sentence?",
+          "start": 175.291,
+          "end": 183.314
+        }
+      ]
+    },
+    {
+      "id": "principle",
+      "chapter": "04 / THE PRINCIPLE",
+      "start": 185.014,
+      "end": 279.995,
+      "captions": [
+        {
+          "cue": "eighteen-eighty-three",
+          "show": "The answer was written down long before this lock existed. In 1883, a paper on military cryptography listed what a good system must satisfy.",
+          "start": 185.014,
+          "end": 195.634
+        },
+        {
+          "cue": "second-condition",
+          "show": "Its second condition, in the original French, says the system must not require secrecy, and must be able to fall into the enemy's hands without inconvenience.",
+          "start": 196.134,
+          "end": 206.224
+        },
+        {
+          "cue": "plain-words",
+          "show": "In plain words: assume the attacker studies your lock. Build it so that even knowing every step, opening it still needs the key.",
+          "start": 206.724,
+          "end": 215.758
+        },
+        {
+          "cue": "third-condition",
+          "show": "Its third condition is about the key, the one thing kept secret. The key must be able to be communicated, and remembered without written notes, and changed at will by the people using it.",
+          "start": 216.258,
+          "end": 228.533
+        },
+        {
+          "cue": "why",
+          "show": "Two reasons sit underneath. The design is shared by everyone who uses the lock, so a leak ruins everyone at once. A key belongs to one user, so a leak means changing one thing.",
+          "start": 229.033,
+          "end": 242.673
+        },
+        {
+          "cue": "two-secrets",
+          "show": "So there are two things that could be kept secret. The design, and the key. This paper says: choose the key. It is the one that can be changed.",
+          "start": 243.173,
+          "end": 253.495
+        },
+        {
+          "cue": "the-name",
+          "show": "That demand has a name, after its author. Kerckhoffs's principle: the system must be built to stay safe even when everything about it except the key is public, provided the key stays secret.",
+          "start": 253.995,
+          "end": 267.145
+        },
+        {
+          "cue": "obscurity",
+          "show": "And relying on the other secret, the secrecy of the design, has a name too. Security through obscurity: safe only while nobody looks.",
+          "start": 267.645,
+          "end": 278.295
+        }
+      ]
+    },
+    {
+      "id": "shannon",
+      "chapter": "05 / THE WORKING RULE",
+      "start": 279.995,
+      "end": 337.831,
+      "captions": [
+        {
+          "cue": "nineteen-forty-nine",
+          "show": "Sixty-six years later, a paper on the theory of secrecy systems made the same demand its working rule.",
+          "start": 279.995,
+          "end": 287.138
+        },
+        {
+          "cue": "knows-the-system",
+          "show": "Its sentence is short. Assume that the enemy knows the system being used.",
+          "start": 287.638,
+          "end": 292.817
+        },
+        {
+          "cue": "objection",
+          "show": "That sounds unrealistic. Often the attacker does not know what system was used. The paper raises that objection itself, and answers it twice.",
+          "start": 293.317,
+          "end": 303.678
+        },
+        {
+          "cue": "answer-one",
+          "show": "First answer: the demand is weaker than it looks. If you do not know which of several systems was used, you can treat that choice as part of the key.",
+          "start": 304.178,
+          "end": 313.566
+        },
+        {
+          "cue": "answer-two",
+          "show": "Second answer: the demand is the one already ordinary in cryptographic studies. It is pessimistic, and hence safe. In the long run it is realistic, because any system is eventually found out.",
+          "start": 314.066,
+          "end": 328.052
+        },
+        {
+          "cue": "games",
+          "show": "So the rule for builders is blunt. Never let your safety rest on the hope that nobody has looked at how your lock is built.",
+          "start": 328.552,
+          "end": 336.131
+        }
+      ]
+    },
+    {
+      "id": "process",
+      "chapter": "06 / CHOSEN IN THE OPEN",
+      "start": 337.831,
+      "end": 404.257,
+      "captions": [
+        {
+          "cue": "call",
+          "show": "This lock was not picked in private. In 1997, NIST called publicly for submitted algorithms, designs offered for a new standard.",
+          "start": 337.831,
+          "end": 348.094
+        },
+        {
+          "cue": "fifteen",
+          "show": "Submissions arrived from the cryptographic community around the world. On August 20, 1998, NIST announced fifteen of them.",
+          "start": 348.594,
+          "end": 358.827
+        },
+        {
+          "cue": "five",
+          "show": "Public comment followed. From the fifteen, five finalists were selected for deeper analysis. The field was invited to attack every one of them.",
+          "start": 359.327,
+          "end": 368.461
+        },
+        {
+          "cue": "selected",
+          "show": "On October 2, 2000, the selection was announced. One design was chosen. A draft standard was then published for public review, in February 2001.",
+          "start": 368.961,
+          "end": 380.165
+        },
+        {
+          "cue": "final-again",
+          "show": "On November 26, 2001, the final standard was published: FIPS 197. The document you saw at the start.",
+          "start": 380.665,
+          "end": 389.81
+        },
+        {
+          "cue": "the-point",
+          "show": "Fifteen became five became one, each step in public. Nobody's safety rested on the design staying secret. It rested on the key staying yours.",
+          "start": 390.31,
+          "end": 402.557
+        }
+      ]
+    },
+    {
+      "id": "proof",
+      "chapter": "07 / SEE IT YOURSELF",
+      "start": 404.257,
+      "end": 469.776,
+      "captions": [
+        {
+          "cue": "now-you",
+          "show": "Now you. Open the document yourself. Its title page gives the full title and the publisher, the two dates, and the line saying it is available free of charge.",
+          "start": 404.257,
+          "end": 415.261
+        },
+        {
+          "cue": "read-the-design",
+          "show": "Read a little of the design. The steps are written out for anyone: how the data is transformed, step by step. Nothing there is hidden.",
+          "start": 415.761,
+          "end": 424.722
+        },
+        {
+          "cue": "rerun",
+          "show": "Then run the lock from the last episode, exactly as before. Same sentence file, same command, same secret phrase.",
+          "start": 425.222,
+          "end": 435.043
+        },
+        {
+          "cue": "identical",
+          "show": "Unlock it with the same phrase. Compare the files. They are identical, as before. The design being public changed nothing.",
+          "start": 435.543,
+          "end": 444.191
+        },
+        {
+          "cue": "the-test",
+          "show": "That is the test this whole episode taught. Hand the design to the attacker. Keep only the key. The sentence still cannot be read without it. That is where the secret lives.",
+          "start": 444.691,
+          "end": 456.637
+        },
+        {
+          "cue": "caution",
+          "show": "And one caution, carried over from the last episode. This command is for learning. Its check that a file is unchanged stays weak, design or no design.",
+          "start": 457.137,
+          "end": 468.076
+        }
+      ]
+    },
+    {
+      "id": "takeaway",
+      "chapter": "08 / TAKEAWAY",
+      "start": 469.776,
+      "end": 500.655,
+      "captions": [
+        {
+          "cue": "takeaway",
+          "show": "Here is what you can do now. When someone claims a lock is safe, ask one question: is the secret the design, or is it the key?",
+          "start": 469.776,
+          "end": 478.136
+        },
+        {
+          "cue": "remember",
+          "show": "And remember which secret a good lock uses. The design can be public, tested, and known to the attacker. The key is yours alone, and it can be changed.",
+          "start": 478.636,
+          "end": 489.569
+        },
+        {
+          "cue": "next-artifact",
+          "show": "Next episode takes this same lock apart. The same file will be locked two different ways, so you can see what the way of locking changes.",
+          "start": 490.069,
+          "end": 498.755
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "chapter": "09 / NEXT: TWO WAYS TO LOCK",
+      "start": 500.655,
+      "end": 515.748,
+      "captions": [
+        {
+          "cue": "bridge",
+          "show": "Every source I cited, and a plain definition of every term you just heard, are in the description of this video.",
+          "start": 500.655,
+          "end": 507.95
+        },
+        {
+          "cue": "next",
+          "show": "Next episode: Anatomy of a Cipher — Plaintext, Key, Ciphertext, Mode.",
+          "start": 508.25,
+          "end": 515.048
+        }
+      ]
+    }
+  ]
+}

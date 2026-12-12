@@ -106,4 +106,5 @@ the master, not with a third round.
 ## After his feedback
 
 Whatever he corrects about the look of the film is a lesson about this standard: add it to the *Decisions*
-section of the skill if it changes a rule, or to `technical-video`'s *What Went Wrong* if it was a slip.
+section of the skill if it changes a rule, or to the lessons log
+(`technical-video/references/episode-0-lessons.md`) if it was a slip.

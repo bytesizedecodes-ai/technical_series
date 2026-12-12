@@ -32,3 +32,8 @@
 - [ ] The evidence supports the exact wording.
 - [ ] Dates and versions are current enough for the episode.
 - [ ] Unknowns are explicitly recorded.
+- [ ] Every security claim is one of the four kinds (demonstrated attack, theoretical weakness, research finding, policy recommendation) and says which it is.
+- [ ] An incident's date and its advisory's date are recorded apart.
+- [ ] Every algorithm that appears carries its status: final FIPS, draft, or selected but not standardized (FN-DSA and HQC as of 2026).
+- [ ] Every term in the planned script is introduced by an earlier episode of the glossary, or is defined at first use here (the teaching rules in `docs/curriculum/README.md`).
+- [ ] Every artifact the film will show — a command, an output, a header, a dump, a quotation — was recorded from a real run or copied from the real file; nothing was retyped from memory.

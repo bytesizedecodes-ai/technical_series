@@ -1,5 +1,9 @@
 # Teaching method
 
+> This is the within-beat teaching guidance for any technical subject. The structure of an episode of this
+> series — hook, stakes, mechanism, proof, takeaway, bridge, sources — belongs to
+> `docs/curriculum/README.md`, which is the authority and is not replaced by the progression below.
+
 ## Core principle
 The viewer should be able to explain the idea in their own words after watching. A sequence of correct facts is not automatically a lesson.
 

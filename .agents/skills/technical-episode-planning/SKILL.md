@@ -1,6 +1,7 @@
 ---
 name: technical-episode-planning
 description: Plan an individual technical education episode by defining its audience, scope, learning outcomes, prerequisites, concept sequence, complexity, and research questions. Use before researching or scripting a new episode, or when revising an episode's instructional scope.
+when_to_use: Use first in Pass 1, before any research or scripting, to write build/<ep>/episode-brief.md for a new episode; and when an episode's scope, prerequisites or length is questioned. It hands the brief to technical-research-and-fact-checking and writes nothing else.
 ---
 
 # Technical Episode Planning
@@ -9,6 +10,11 @@ description: Plan an individual technical education episode by defining its audi
 Create a rigorous, teachable episode brief for a technical YouTube course. Decide **what the viewer should understand and be able to do**, not the exact narration or scene design.
 
 This skill is reusable across cryptography, cybersecurity, AI, DevOps, SRE, networking, cloud, Linux, infrastructure and related technical subjects.
+
+**In this repository three documents outrank this page**: `AGENTS.md` (the passes and the gates),
+`docs/curriculum/README.md` (how an episode is taught — the hook method, the recipe, the term rules) and the
+course slate `docs/curriculum/cryptography.md` (what each episode is). The brief copies from them and never
+contradicts them.
 
 ## Activation
 Use this skill when:
@@ -37,10 +43,17 @@ If the topic or episode identifier is missing, ask one concise clarification. Do
 - Check for duplication, gaps, premature concepts and terminology already introduced.
 - Preserve the approved curriculum unless the user explicitly requests a change.
 - If a conflict or curriculum gap exists, describe it and recommend a resolution; do not silently rewrite the slate.
+- In this repository the slate is `docs/curriculum/cryptography.md`: four courses — Beginner, Intermediate,
+  Advanced and Enterprise — and every row already fixes the episode's **title**, its **hook type** (one of the
+  eight in `docs/curriculum/README.md`), the **on-screen artifact** and the **terms it introduces**. Copy them
+  into the brief; do not invent others. Write the course reference as the slate does (`C1 · 0`).
+- The rows are a chain. Record what the previous episode's closing tease promised — the first cue must call
+  back to it without recapping — and which artifact this episode owes the next one.
 
 ### 2. Define the viewer
 State:
-- intended learner level (beginner, intermediate or advanced);
+- intended learner level — for the slate, its course (Beginner, Intermediate, Advanced or Enterprise; the
+  audience table is section 1 of `docs/curriculum/README.md`);
 - assumed technical background;
 - what the viewer likely knows already;
 - what must be explained from first principles.
@@ -59,6 +72,14 @@ Create three explicit lists:
 - **Briefly mention:** useful context that must not become a detour.
 
 Identify likely misconceptions and terms requiring careful definition.
+
+List four kinds of term, the classification ep05's `sources.md` used and the script review checks:
+- **introduces** — each gets a glossary row with this episode as its first episode;
+- **names but does not teach** — handed to a later episode on air;
+- **deliberately never spoken** — it belongs to a later episode;
+- **glossed at first use** — ordinary words that need a plain meaning.
+
+The glossary at the end of the slate is the source of truth: no term is used before its episode.
 
 ### 5. Build the concept dependency sequence
 Order concepts from prerequisite to consequence. Explain why each concept must precede the next.
@@ -85,6 +106,17 @@ Recommend a duration range and a target duration. Use the following as a plannin
 
 Do not pad an episode to reach a duration. Do not omit necessary explanation merely to fit a target. The final duration is refined after the script is drafted and its spoken word count is estimated using the approved narration pace in project instructions. Preserve the configured voice speed; do not change it to force a duration.
 
+**In this repository** — Suren's decision of 2026-12-12: episode length is dynamic for every episode, the
+cryptography slate included, and the earlier fixed 10–15 minute target is retired (the record is in
+`docs/curriculum/README.md`):
+- Turn the target into words with the measured budget: at the approved narration pace the film carries about
+  **150 spoken words per minute** (ep05: 1,781 words → 11:44; ep03: 1,515 → 10:11). The figure, and the pace
+  behind it, belong to `technical-voice-production`.
+- The target and the cue budget per beat go into the brief and are approved with the script at Gate 1.
+- The recipe in `docs/curriculum/README.md` remains the reference budget for a 12-minute episode: the same
+  beats in the same order, whatever the length.
+- The narration pace (`"speed": 0.86`) is never changed to fit a duration.
+
 ### 7. Create research questions
 Provide specific questions the research skill must answer:
 - definitions and formal properties;
@@ -105,10 +137,18 @@ Suggest a suitable explanation pattern, such as:
 
 This is a recommendation, not a final script or storyboard.
 
+Two things are not recommended but declared:
+- The **hook type**: one of the eight of `docs/curriculum/README.md` — Artifact, Failure, Contrast, News,
+  Myth, Puzzle, Timeline, Tour — the slate row's choice unless Suren changes it. The script review rejects a
+  first cue that is not one of them, so the brief is where it is declared.
+- The **structure**: it is the curriculum's (hook, stakes, mechanism, proof, takeaway, bridge). The patterns
+  above choose how the mechanism is taught; they do not replace it.
+
 ## Output contract
 Create `build/<ep>/episode-brief.md` containing:
 
-1. Episode identity and course position
+1. Episode identity and course position — the slate's course reference, the hook type, and the YouTube title
+   once it is approved at Gate 1
 2. Topic statement
 3. Target audience and prerequisites
 4. 3–5 measurable learning outcomes
@@ -121,7 +161,11 @@ Create `build/<ep>/episode-brief.md` containing:
 11. Suggested teaching approach
 12. Open decisions or curriculum conflicts
 
-If the repository uses a different established location or format, follow it and report the deviation rather than creating a competing convention.
+In this repository the location is exactly `build/<ep>/episode-brief.md` — `AGENTS.md` lists it as a Pass 1
+artifact — and the format is [references/episode-brief-template.md](references/episode-brief-template.md),
+which carries this series' extra fields (the course reference, the hook type, the term plan, the chain, the
+length target). If another repository uses a different established location or format, follow it and report
+the deviation rather than creating a competing convention.
 
 ## Quality checklist
 - [ ] The episode has a clear reason to exist in the course.
@@ -139,4 +183,6 @@ If the repository uses a different established location or format, follow it and
 - Do not claim facts are verified; mark them as questions for research.
 - Do not change course slate entries or global design rules.
 - Do not start voice, storyboard, scene or render work.
-- Hand the approved brief to `technical-research-and-fact-checking`.
+- Hand the brief to `technical-research-and-fact-checking`. The brief has no gate of its own: Suren approves
+  it together with the script and the thumbnail at Gate 1. An open decision or curriculum conflict listed in
+  the brief is his to settle — ask before research goes far.

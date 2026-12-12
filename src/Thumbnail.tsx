@@ -8,8 +8,8 @@ import { useFonts } from "./fonts";
 // the title lines and the episode number — and everything else is the fixed frame. It is typeset, never
 // made with an image generator: an image model spells words wrongly, and this text is real text.
 // The measurements below are the template's own proportions at 1280×720; `npm run thumbnail` renders it
-// three times larger, which is the size YouTube asks for. The rules are in the technical-video skill,
-// references/thumbnail-template.md.
+// three times larger, which is the size YouTube asks for. The rules are in the youtube-thumbnail-and-title
+// skill, references/thumbnail-template.md.
 
 export type ThumbnailProps = {
   /** The course the episode belongs to, from 1: the badge at the top right. */

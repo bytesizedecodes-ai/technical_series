@@ -16,7 +16,10 @@ passes on every episode — research, build, review — alongside `AGENTS.md` an
 | 🔴 **Advanced — Proofs, Internals, Quantum Frontier** (18 episodes) | Security engineers, architects, senior developers and researchers with applied-crypto experience, or anyone who finished Intermediate | Can read an RFC, spec or paper; basic linear algebra and probability | — |
 | 🟣 **Enterprise — Post-Quantum Migration** (21 episodes) | CISOs, security architects, risk and compliance leads at banks and large companies planning the PQC move — or anyone who finished Intermediate | Knows what an HSM, a CA and a core-banking vendor are; reads audit reports and architecture diagrams comfortably | Any mathematics; algorithm internals (Course 3 covers those, and Enterprise never requires them) |
 
-Target length: **10–15 minutes** per episode (recipe below is built for 12).
+Target length: **set per episode by its topic's complexity** — Suren's decision of 2026-12-12, which
+retired the earlier fixed 10–15 minute target. The planning bands are in the `technical-instructional-script`
+skill; the target is recorded in the episode's brief and approved with the script. The recipe below is the
+reference budget for a 12-minute episode.
 
 ## 2. The four teaching rules
 
@@ -51,7 +54,7 @@ relies on them; HSM/KMS key management sits in Intermediate, and the Enterprise 
 
 Every episode opens on a **real artifact**, never a tease. No clickbait, no "in this video"
 recap, no subscribe plea — consistent with the monetization rules in
-`.agents/skills/technical-video/references/youtube-monetization.md`. The brief declares
+`.agents/skills/youtube-publishing-and-monetization/references/youtube-monetization.md`. The brief declares
 the hook type; the research pass writes the hook as the first cue; the review pass rejects
 any hook that is not one of these eight.
 
@@ -79,10 +82,15 @@ callbacks to it without recapping. A playlist then plays like a series: a viewer
 episode knows exactly what puzzle the next one opens. The review pass rejects a script whose
 closing hook teases nothing.
 
-## 4. The 12-minute recipe
+## 4. The recipe (budgeted at 12 minutes)
 
 Pace from ep01 is about ten seconds per cue, so a 12-minute episode is **about 70 cues**
 (10 min ≈ 60, 15 min ≈ 90). The research pass budgets cues per beat before writing.
+
+The times in the table are a 12-minute episode. An episode with a shorter or longer target keeps the same
+beats in the same order; its cue budget per beat is set in the brief (`technical-episode-planning`) and
+approved with the script at Gate 1. At the approved narration pace the film carries about 150 spoken words
+per minute.
 
 | Time | Beat | What is on screen | Cue budget |
 |---|---|---|---|
@@ -137,7 +145,8 @@ on any of them in a script, a storyboard, the built narration or a scene.
       or is defined at first use in this episode.
 - [ ] New terms added to the glossary with this episode as their introduction.
 - [ ] Recurring terms reuse the glossary definition verbatim.
-- [ ] Cue budget matches the beat table; total length inside 10–15 minutes.
+- [ ] Cue budget matches the brief's target; the length is marked as an estimate and replaced by the
+      measured figure after the first build.
 - [ ] Bridge cue present, under 30 s, pointing at the video's description — which then holds the sources
       and the episode's terms.
 - [ ] Nothing personal: no name, repository, project path, home path, site address or placeholder in the

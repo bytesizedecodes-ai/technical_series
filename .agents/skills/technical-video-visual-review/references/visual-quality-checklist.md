@@ -16,9 +16,12 @@ Score each dimension as Pass / Needs correction / Not applicable.
 | Compliance | Are all banned visual treatments absent? |
 
 ## Severity
-- Blocker: must fix before approval.
-- Major: fix before approval unless the user explicitly accepts the trade-off.
-- Minor: polish.
-- Observation: optional idea.
+One vocabulary for the whole series — the design skill's
+(`professional-technical-video-design/references/quality-checklist.md`, the authority):
+- Serious: must be fixed before the render — wrong technical meaning, a privacy leak, unreadable essential
+  content, a missing screen or cue, a broken mandatory design rule, or anything on that checklist's serious list.
+  A single serious frame fails the episode whatever the score says.
+- Minor: polish — fix if the fix is small, otherwise report it with the film.
+- Observation: an optional idea, not required for approval.
 
 A review is not a vote or an automatic approval. Record evidence and let the user decide.

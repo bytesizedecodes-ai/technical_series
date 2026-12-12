@@ -6,11 +6,12 @@ local **Qwen3-TTS 1.7B narration in Suren's own cloned voice** (the reference re
 set: the film, its captions, a thumbnail typeset from the series template, and the package.
 
 Before researching, scripting, designing scenes, or rendering an episode, read and follow:
-- `.agents/skills/technical-video/SKILL.md` (also linked as the `technical-video` skill)
+- `.agents/skills/technical-video/SKILL.md` (also linked as the `technical-video` skill): the workflow map — which of the ten specialised skills owns each step
 - `.agents/skills/professional-technical-video-design/SKILL.md` (the design standard for every screen; mandatory before scenes or storyboards)
-- `.agents/skills/technical-video/references/youtube-monetization.md`
-- `.agents/skills/technical-video/references/thumbnail-template.md` (the one thumbnail frame every episode uses)
-- `.agents/skills/technical-video/references/youtube-upload.md` (what each episode needs for YouTube Studio)
+- the specialised skill for the step at hand, named in *How Episodes Get Made* below
+- `.agents/skills/youtube-publishing-and-monetization/references/youtube-monetization.md`
+- `.agents/skills/youtube-thumbnail-and-title/references/thumbnail-template.md` (the one thumbnail frame every episode uses)
+- `.agents/skills/youtube-publishing-and-monetization/references/youtube-upload.md` (what each episode needs for YouTube Studio)
 - `docs/curriculum/README.md` (the teaching method; `cryptography.md` is the episode slate)
 
 ## Visual Design Standard (Do Not Mix Legacy Brand Rules)
@@ -76,8 +77,8 @@ blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply 
 - `voice/reference/` — Suren's voice-clone reference recording + exact transcript (private, not committed).
 - `voice/<ep>/` — drop folder for real human takes (`.m4a`, `.wav`, `.mp3`, `.aac`, `.flac`, `.ogg`;
   per-cue `<cue>.m4a` or per-scene `scene-<sceneId>.m4a`); a take replaces the clone for its cue.
-- `build/<ep>/` — `sources.md`, `voiceover-script.md`, `captions.srt`, `youtube/package.md`; narration
-  chunks and the draft track are regenerated and not committed.
+- `build/<ep>/` — `episode-brief.md`, `sources.md`, `voiceover-script.md`, `captions.srt`,
+  `youtube/package.md`; narration chunks and the draft track are regenerated and not committed.
 - `out/` — what is uploaded to YouTube (`<ep>-<slug>.mp4`, `<ep>-<slug>.srt`, `<ep>-thumbnail.png`) and
   `stills/` review frames per render (`<ep>/<tag>/manifest.json` and, from the storyboard, `review.md`).
 - `docs/artwork/` — the thumbnail template every episode's thumbnail follows, and artwork plates.
@@ -107,6 +108,8 @@ blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply 
 - Node + `ffmpeg` + the approved `uv`/`tools/qwen-tts` narration engine; nothing else global
   (no Homebrew formulas) without explicit approval. System Python 3.9 untouched; `ffmpeg` has no
   `drawtext` filter (all text/graphics render in Remotion).
+- Never use the `video-agent-kit` speech or observation tools; narration, review frames and renders go
+  through this repository's commands (`npm run voice`, `npm run still`, `npm run render`).
 - Do not use paid Z.ai web search/reader tools; use free keyless web search/fetch or `curl`.
 - Do not generate photorealistic AI B-roll or synthetic personas; every episode uses code-rendered
   diagrams, and the narration voice is **Suren's own cloned voice** generated locally. A real human
@@ -121,6 +124,9 @@ blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply 
   any of them, and on a placeholder, in a script, a storyboard, the built narration or a scene.
 
 ## Pre-Delivery Verification Checklist
+
+The commands that run items 4 and 5, with their thresholds, are in the `technical-video-render-and-verify`
+skill; the review of item 2 is `technical-video-visual-review`'s.
 
 1. `npm run typecheck` passes cleanly — the TypeScript check and the design check (type floor,
    storyboard, no flashing screen, nothing personal).
@@ -147,22 +153,29 @@ There is no agent team. ZCode does every pass, prompted by Suren in the ZCode ap
 viewer. An episode moves through **three passes** with a gate after each, and every approval happens in
 chat, from Suren — never from a file state, a step being next, or ZCode's own judgement:
 
-1. **Research pass** — verify primary sources, write `build/<ep>/sources.md` +
-   `src/episodes/<ep>/script.json` and the thumbnail title in `src/episodes/<ep>/meta.json`, run
+1. **Research pass** — plan the episode (`technical-episode-planning`), verify primary sources
+   (`technical-research-and-fact-checking`), write `build/<ep>/episode-brief.md`,
+   `build/<ep>/sources.md` and `src/episodes/<ep>/script.json` (`technical-instructional-script`), and
+   the thumbnail title in `src/episodes/<ep>/meta.json` (`youtube-thumbnail-and-title`); run
    `npm run voice -- <ep> --check` and `npm run thumbnail -- <ep>`. The review checklist audits
    claims against sources, the term check, the hook chain, and the thumbnail. **Gate: Suren approves
-   the script and the thumbnail.**
-2. **Build pass** — `npm run voice -- <ep>`, write the storyboard (`storyboard.json`), build the scenes from
-   the shared components, `npm run typecheck`, `npm run still -- <ep> --tag <N>`, and present the frames.
+   the script and the thumbnail** (the brief with them).
+2. **Build pass** — `npm run voice -- <ep>` (`technical-voice-production`), write the storyboard
+   (`storyboard.json`, `technical-visual-storyboard`), build the scenes from the shared components
+   (`technical-remotion-scene-builder`), `npm run typecheck`, `npm run still -- <ep> --tag <N>` and
+   review the frames (`technical-video-visual-review`), and present them.
    **Gate: Suren approves the scenes** (and drops real takes into `voice/<ep>/` whenever ready — every
    build merges what is there).
-3. **Render pass** — `npm run render -- <ep>`, the full verification (ffprobe / ebur128 / caption-window
-   energy / 2×2 sheet / thumbnail), and the YouTube upload package (film, captions, thumbnail,
-   `build/<ep>/youtube/package.md` — the checklist is in the skill). **Gate: Suren watches the master
+3. **Render pass** — `npm run render -- <ep>` and the full verification (ffprobe / ebur128 / caption-window
+   energy / 2×2 sheet / thumbnail) (`technical-video-render-and-verify`), and the YouTube upload package
+   (film, captions, thumbnail, `build/<ep>/youtube/package.md` — `youtube-publishing-and-monetization`).
+   **Gate: Suren watches the master
    and approves**; he uploads the `.mp4`, the `.srt`, the thumbnail and the package's text to YouTube
    Studio himself.
 
-The full per-pass checklists, the evidence-classification rules, the hook chain and the term check live
-in `.agents/skills/technical-video/SKILL.md`; what every screen must look like lives in
-`.agents/skills/professional-technical-video-design/SKILL.md`; the teaching rules live in
-`docs/curriculum/README.md`. There is no task board: the files on disk are the record, and Patchbay shows them.
+Each pass's instructions and checklists live in its skill: the evidence-classification rules in
+`technical-research-and-fact-checking`, the script review (the hook chain and the term check) in
+`technical-instructional-script`. The teaching rules live in `docs/curriculum/README.md`; what every screen
+must look like lives in `.agents/skills/professional-technical-video-design/SKILL.md`; the lessons of past
+episodes live in `.agents/skills/technical-video/references/episode-0-lessons.md`. No skill approves its own
+output or skips a gate. There is no task board: the files on disk are the record, and Patchbay shows them.

@@ -1,6 +1,19 @@
 # Source hierarchy and research practice
 
+## This series' order
+The proven order of the series, kept when the skills were consolidated on 2026-12-12:
+
+1. **NIST/CSRC and IETF RFCs** — the standards.
+2. **NSA/CISA/NCSC advisories.**
+3. **Vendor security blogs** (Google, Cloudflare, Microsoft) **and official project documentation.**
+4. **Peer-reviewed papers.**
+
+- **If a claim survives only on a secondary source, say so in `sources.md`.**
+- A core protocol, cryptographic or security claim is never left on a secondary source alone: it stays
+  *unresolved* in the claim ledger until a primary source is found.
+
 ## Preferred source types
+The general hierarchy, reusable outside this series. Where it and the order above differ, the order above wins.
 
 | Priority | Source type | Best use |
 |---|---|---|
@@ -16,6 +29,7 @@
 - A research paper's result is bounded by its assumptions, methods and publication date.
 - A vulnerability record may be incomplete or later revised; check the original advisory.
 - A secondary source is not a substitute for an accessible primary source on a core claim.
+- An incident's date is not its advisory's date: record both, apart.
 
 ## Source record fields
 Record:
@@ -31,3 +45,7 @@ Record:
 
 ## Research discipline
 Use exact source wording only when necessary and keep quotations short. Prefer precise paraphrase with a traceable section reference. Never fabricate a citation, section number or publication date.
+
+Do not cite a search-result snippet as evidence when the underlying source can be opened. Search is free and
+keyless only (`AGENTS.md`: no paid search or reader tools — free keyless web search and fetch, or `curl`). A
+page that cannot be opened is a claim not made: list it under the unverified items.

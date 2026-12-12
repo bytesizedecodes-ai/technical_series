@@ -1,12 +1,21 @@
 ---
 name: technical-visual-storyboard
 description: Convert approved narration cues into a cue-by-cue visual plan, choosing concept, technical-diagram or practical-demonstration screens with one clear visual idea per screen. Use after narration and timeline generation, before building Remotion scenes.
+when_to_use: Use in Pass 2, after Gate 1 and after `npm run voice` has written timeline.json, to write src/episodes/<ep>/storyboard.json — always before any scene is built. The design rules it must follow are professional-technical-video-design's; this skill owns the procedure and the file's exact shape.
 ---
 
 # Technical Visual Storyboard
 
 ## Objective
 Translate what the viewer hears into a visual explanation that improves comprehension. A storyboard is not a list of decorative images or a literal transcription of narration.
+
+**Every visual rule is `professional-technical-video-design`'s** — [its SKILL.md](../professional-technical-video-design/SKILL.md),
+its [references/screen-recipes.md](../professional-technical-video-design/references/screen-recipes.md) and its
+[references/quality-checklist.md](../professional-technical-video-design/references/quality-checklist.md). The canvas, the type, the five
+colour roles, the three categories, one idea per screen, the banned visuals: this page repeats none of them,
+it only says how the storyboard is written. **The storyboard comes first.** Episode 0's first screens were built
+with no written plan of what each cue's picture should carry, and every scene had to be rebuilt: no scene is
+written before `storyboard.json` exists.
 
 ## Activation
 Use after the script has passed Gate 1 and narration/timeline are available. It must precede scene implementation.
@@ -33,15 +42,15 @@ For each cue, identify:
 Do not assume every sentence requires a new screen. Combine related cues where the same visual idea remains clear.
 
 ### 2. Select screen category
-Use the project's established categories:
+Use the project's established categories — as the design skill defines them (its *The three screen categories* is the authority; these lines are only a reminder):
 - **A — Concept explanation:** define, compare or clarify an idea.
-- **B — Technical diagram:** show architecture, sequence, protocol, data flow or relationships.
+- **B — Technical diagram:** show architecture, sequence, protocol, data flow or relationships. A three-column comparison (`Table`) and a numbered process (`Steps`) are diagrams too.
 - **C — Practical demonstration:** show a real command, code sample, terminal output or operational procedure.
 
-Choose the category that best serves the learning goal. Do not use a category merely for variety.
+Choose the category that best serves the learning goal. Do not use a category merely for variety. Let the subject decide the number of screens and the mix — never assume an episode needs a given number (ep05, a healthy mix: 39 screens for 75 cues, 35 of concept, 17 of diagram, 23 of demonstration).
 
 ### 3. Define one primary idea
-Every screen must have one dominant instructional idea. State it in one concise sentence.
+Every screen must have one dominant instructional idea. State it in one concise sentence — the design check allows the idea **16 words at most**.
 If a screen needs several unrelated messages, split it or simplify it.
 
 ### 4. Specify visual evidence
@@ -61,9 +70,13 @@ Do not invent protocol steps, packet fields, commands or outputs.
 - Avoid motion that distracts from technical relationships.
 - Do not create flashing or rapid repetitive effects.
 - Keep key information visible long enough to read.
+- The design skill's timing rules apply and are checked in review: a reveal is timed `at("cue") + offset`, the
+  offset being when the narration says the words (roughly 2.6 words per second at the approved pace); **every
+  landmark of a cue lands before 85% of it** (the review frames are cut there, so a later reveal is invisible
+  in review); a screen on for under five seconds is a flash and the design check refuses it.
 
 ### 6. Vary visual composition thoughtfully
-Use the approved design language while varying geometry and relevant artifacts across scenes and episodes. Do not repeat the same layout mechanically. Variation must support the content, not become decoration.
+Use the approved design language while varying geometry and relevant artifacts across scenes and episodes. Do not repeat the same layout mechanically. Variation must support the content, not become decoration. Scene geometry differs from the previous episode of the same course: it is what keeps YouTube from reading the series as templated (the monetization reference of `youtube-publishing-and-monetization`), while the visual language stays identical.
 
 ### 7. Validate against the design standard
 Apply the professional design skill and its screen recipes. Preserve its canvas, typography, colour roles, margins, banned visuals and component rules. Do not create a parallel design system.
@@ -71,16 +84,39 @@ Apply the professional design skill and its screen recipes. Preserve its canvas,
 ### 8. Produce the storyboard
 Use the exact repository schema. Every narration cue must be accounted for, including cues intentionally sharing a screen. Identify screen ID, cue ID, category and primary idea, plus the supported visual/motion notes.
 
-## Output contract
-Create `src/episodes/<ep>/storyboard.json` using the existing schema. Include:
-- one row per narration cue;
-- screen identifier;
-- category A/B/C;
-- one primary idea;
-- relevant screen recipe or component;
-- timing/motion notes in supported fields.
+## The storyboard file
 
-If the schema cannot represent a necessary note, put it in a companion planning note rather than adding unsupported JSON properties.
+`src/episodes/<ep>/storyboard.json` has exactly this shape (ep05 is the reference):
+
+```json
+{
+  "ep": "ep05",
+  "note": "One sentence saying what the file is.",
+  "screens": [
+    { "id": "count", "scene": "wiretap", "category": "C", "layout": "terminal · two results", "title": "Search the whole recording for the password" }
+  ],
+  "cues": [
+    { "cue": "count", "screen": "count", "idea": "The password appears once on the plain line, zero times on the secure one." }
+  ]
+}
+```
+
+- `screens` — one entry per screen: its `id`; the `scene` it belongs to (a scene id in `script.json`); its
+  `category`, `A`, `B` or `C`; a free-text `layout` naming the recipe in the design skill's screen-recipes
+  terms; and the screen's `title`, its one-sentence heading.
+- `cues` — **one row per narration cue**: the cue id, the screen it belongs to, and the one `idea` the picture
+  carries at that cue. Consecutive cues may share a screen; no cue is left without a row.
+
+`npm run typecheck` (`scripts/design-check.mjs`) fails the episode when:
+- a cue has no row, a row names a screen that is not declared, or a row's cue is not a cue in `script.json`;
+- an idea is empty or longer than **16 words**;
+- a screen has no category `A`, `B` or `C`, or is declared for a scene that does not exist;
+- the scenes declare a different number of `<Screen>` blocks than the storyboard has screens (once the scenes exist);
+- a screen is on for less than **five seconds** — a flash;
+- a `title`, `idea` or `layout` carries something personal or a placeholder.
+
+## Output contract
+Create `src/episodes/<ep>/storyboard.json` in the exact shape under *The storyboard file*: a `screens` list (id, scene, category, layout, title) and a `cues` list with one row per narration cue (cue, screen, idea). The `layout` names the screen recipe; timing and motion notes the schema cannot hold go in a companion planning note, never in an unsupported JSON property.
 
 ## Quality checklist
 - [ ] Every cue is represented.
@@ -99,4 +135,4 @@ If the schema cannot represent a necessary note, put it in a companion planning 
 - Do not build or edit Remotion scene code.
 - Do not invent new screen categories or visual styles.
 - Do not use generated photorealistic B-roll or synthetic personas.
-- Do not approve scenes; hand off to the scene-builder and then visual review.
+- Do not approve scenes; hand off to the scene-builder and then visual review (`technical-remotion-scene-builder`, then `technical-video-visual-review`). Gate 2 is Suren's (`AGENTS.md`).

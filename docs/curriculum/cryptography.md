@@ -1,6 +1,7 @@
 # Cryptography — Four-Course Curriculum
 
-106 episodes, 10–15 minutes each, built with the method in `README.md`. Every row is one
+106 episodes, each as long as its topic needs — the method in `README.md` sets the length per
+episode. Every row is one
 episode: the hook that opens it, the real artifact on screen, and the terms it introduces
 (the glossary at the end is the source of truth for rule 1 and rule 2). The rows are a chain:
 each episode closes by handing to the next one, so the playlist plays as one continuing story

@@ -20,8 +20,9 @@ The standard is more than this document. Three things carry it, and they are kep
 - **The quality gate** — `npm run typecheck` (it runs `scripts/design-check.mjs`) and the frame review
   against [references/quality-checklist.md](references/quality-checklist.md).
 
-Production — research, narration, rendering, the upload package — is the `technical-video` skill. This skill
-owns what the viewer sees. Layouts, measurements and every component's props are in
+Production — research, narration, rendering, the upload package — is the ten specialised skills under
+`.agents/skills/`, routed by the `technical-video` skill. This skill owns what the viewer sees. Layouts,
+measurements and every component's props are in
 [references/screen-recipes.md](references/screen-recipes.md); read it when writing scenes.
 
 ## What a professional screen is

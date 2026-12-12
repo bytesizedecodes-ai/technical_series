@@ -30,7 +30,8 @@ not the layout, not the type, not the colours.
 | The paper | the whole frame | `#F4F5F7` |
 
 Urbanist is the closest open-licensed face to the reference (its letters were measured against the
-reference's own). It is used for thumbnails only — episodes keep IBM Plex. The course list is read from
+reference's own). It is used for thumbnails only — episodes use Inter and IBM Plex Mono, the standard of
+the `professional-technical-video-design` skill. The course list is read from
 the `Course N — …` headings of the episode's curriculum file, so it never disagrees with the curriculum.
 
 ## The three things that change
@@ -83,4 +84,10 @@ desktop. Uploading a custom thumbnail needs a verified account.
 - [ ] Nothing differs from `docs/artwork/thumbnail-template.png` but the course number, the title lines
       and the episode number.
 - [ ] Course and episode numbers match `meta.json` and the curriculum row.
-- [ ] The file is a 3840×2160 PNG under 50 MB; Patchbay's Package tab says *Ready for YouTube*.
+- [ ] The file is a 3840×2160 PNG under 50 MB. Patchbay's Package tab shows it beside the film.
+
+  ```
+  ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name -of csv=p=0 out/<ep>-thumbnail.png
+  ```
+
+  It prints `png,3840,2160` when the file is right.

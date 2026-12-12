@@ -1,0 +1,142 @@
+---
+name: technical-episode-planning
+description: Plan an individual technical education episode by defining its audience, scope, learning outcomes, prerequisites, concept sequence, complexity, and research questions. Use before researching or scripting a new episode, or when revising an episode's instructional scope.
+---
+
+# Technical Episode Planning
+
+## Objective
+Create a rigorous, teachable episode brief for a technical YouTube course. Decide **what the viewer should understand and be able to do**, not the exact narration or scene design.
+
+This skill is reusable across cryptography, cybersecurity, AI, DevOps, SRE, networking, cloud, Linux, infrastructure and related technical subjects.
+
+## Activation
+Use this skill when:
+- starting a new episode;
+- assessing whether an existing topic is too broad or too narrow;
+- checking an episode against the course sequence;
+- defining prerequisites, learning outcomes or scope;
+- deciding whether a topic needs one episode or a multi-part treatment.
+
+Do not use it to perform detailed source verification, write final narration, design screens, generate audio or render video. Hand those tasks to their respective skills.
+
+## Required inputs
+Use available repository context first:
+- episode identifier, course and proposed topic;
+- `docs/curriculum/cryptography.md` or the applicable course slate;
+- `docs/curriculum/README.md`;
+- relevant previous and following episode briefs/scripts, if available;
+- project instructions in `AGENTS.md`.
+
+If the topic or episode identifier is missing, ask one concise clarification. Do not invent an episode number or curriculum position.
+
+## Workflow
+
+### 1. Understand the course position
+- Identify the course, level, episode number and neighbouring topics.
+- Check for duplication, gaps, premature concepts and terminology already introduced.
+- Preserve the approved curriculum unless the user explicitly requests a change.
+- If a conflict or curriculum gap exists, describe it and recommend a resolution; do not silently rewrite the slate.
+
+### 2. Define the viewer
+State:
+- intended learner level (beginner, intermediate or advanced);
+- assumed technical background;
+- what the viewer likely knows already;
+- what must be explained from first principles.
+
+Avoid assuming specialist knowledge that has not been introduced.
+
+### 3. Define measurable learning outcomes
+Create 3–5 outcomes using observable verbs such as explain, distinguish, trace, calculate, configure, interpret or evaluate.
+Avoid vague outcomes such as “understand cybersecurity”.
+Each outcome must be assessable from the planned explanation or example.
+
+### 4. Establish scope
+Create three explicit lists:
+- **In scope:** concepts that must be taught.
+- **Out of scope:** related concepts deliberately deferred.
+- **Briefly mention:** useful context that must not become a detour.
+
+Identify likely misconceptions and terms requiring careful definition.
+
+### 5. Build the concept dependency sequence
+Order concepts from prerequisite to consequence. Explain why each concept must precede the next.
+Identify any prerequisite that belongs in an earlier episode. Do not conceal missing prerequisites.
+
+### 6. Assess complexity and recommend duration
+Duration is **dynamic, based on topic complexity**, not a fixed 12-minute requirement.
+
+Estimate complexity using:
+- number of distinct concepts and dependencies;
+- mathematical or protocol depth;
+- number of steps in the mechanism;
+- number of misconceptions to resolve;
+- need for worked examples or demonstrations;
+- amount of prerequisite explanation;
+- cognitive load and likely learner level.
+
+Recommend a duration range and a target duration. Use the following as a planning guide, not a rigid rule:
+- 5–8 minutes: one focused idea, low prerequisite burden;
+- 8–12 minutes: several connected ideas with a simple example;
+- 12–18 minutes: multi-stage mechanism, protocol flow or worked example;
+- 18–25 minutes: advanced topic with substantial dependencies, proof, configuration or case study;
+- above 25 minutes: consider splitting into coherent episodes unless the user wants a deep-dive.
+
+Do not pad an episode to reach a duration. Do not omit necessary explanation merely to fit a target. The final duration is refined after the script is drafted and its spoken word count is estimated using the approved narration pace in project instructions. Preserve the configured voice speed; do not change it to force a duration.
+
+### 7. Create research questions
+Provide specific questions the research skill must answer:
+- definitions and formal properties;
+- how the mechanism works step by step;
+- relevant standards/specifications and versions;
+- security properties and limitations;
+- real-world use and implementation caveats;
+- known attacks, failure modes or misconceptions;
+- which claims require careful qualification.
+
+Separate essential questions from optional enrichment.
+
+### 8. Recommend a teaching approach
+Suggest a suitable explanation pattern, such as:
+- problem → concept → mechanism → example → limitations → recap;
+- threat → control → operation → failure mode;
+- architecture → data flow → trust boundaries → operational implications.
+
+This is a recommendation, not a final script or storyboard.
+
+## Output contract
+Create `build/<ep>/episode-brief.md` containing:
+
+1. Episode identity and course position
+2. Topic statement
+3. Target audience and prerequisites
+4. 3–5 measurable learning outcomes
+5. In-scope / out-of-scope / briefly-mentioned concepts
+6. Ordered concept dependency map
+7. Key misconceptions and terminology risks
+8. Complexity assessment with rationale
+9. Recommended duration range and target
+10. Essential and optional research questions
+11. Suggested teaching approach
+12. Open decisions or curriculum conflicts
+
+If the repository uses a different established location or format, follow it and report the deviation rather than creating a competing convention.
+
+## Quality checklist
+- [ ] The episode has a clear reason to exist in the course.
+- [ ] It does not duplicate neighbouring episodes.
+- [ ] Outcomes are observable and limited to 3–5.
+- [ ] Scope is realistic for the recommended duration.
+- [ ] Prerequisites are explicit.
+- [ ] Concept order is pedagogically sound.
+- [ ] Duration is justified by complexity, not habit.
+- [ ] Research questions are specific and verifiable.
+- [ ] No unsupported technical facts are presented as verified.
+
+## Boundaries and handoff
+- Do not write `script.json`.
+- Do not claim facts are verified; mark them as questions for research.
+- Do not change course slate entries or global design rules.
+- Do not start voice, storyboard, scene or render work.
+- Hand the approved brief to `technical-research-and-fact-checking`.

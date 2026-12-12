@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { courseProgress, episodeSummary, scan, summaries, voiceCoverage, type Catalog, type Episode } from "../server/catalog.ts";
-import { EP01_TITLE, PITCHES, PNG_HEADER, SCRIPT, repository } from "./fixtures.ts";
+import { EP01_TITLE, PNG_HEADER, SCRIPT, repository } from "./fixtures.ts";
 
 const episodeOf = (catalog: Catalog, id: string): Episode => {
   const episode = catalog.episodes.find((item) => item.id === id);
@@ -176,18 +176,6 @@ test("the course counts the episodes that were started for its rows", (t) => {
   assert.deepEqual(course?.levels.map((level) => [level.number, level.declared, level.started, level.rendered]), [[1, 30, 1, 1], [2, 1, 0, 0]], "a level without a declared count has as many as its table lists");
 });
 
-test("pitch sets are read from docs/pitches, and a broken file says so instead of hiding", (t) => {
-  const fx = repository();
-  t.after(fx.cleanup);
-  const [broken, notes] = scan(fx.root).pitches;
-  assert.deepEqual([broken?.id, broken?.file.path, broken?.error], ["broken", "docs/pitches/broken.json", "docs/pitches/broken.json is not readable JSON."], "the newest file comes first, and it is the broken one");
-  assert.deepEqual([notes?.id, notes?.title, notes?.created, notes?.seed, notes?.chosen, notes?.episode, notes?.pitches.length, notes?.error], ["ep02-notes", PITCHES.title, PITCHES.created, PITCHES.seed, 1, "ep02", 2, null]);
-
-  // An episode takes the thesis of the pitch that was chosen for it.
-  fx.write("docs/pitches/ep04-notes.json", JSON.stringify({ ...PITCHES, episode: "ep04", chosen: 0 }));
-  assert.equal(episodeOf(scan(fx.root), "ep04").thesis, "A lock anyone can inspect.");
-});
-
 test("what changed is one list, newest first, with the kind of file and the episode it belongs to", (t) => {
   const fx = repository();
   t.after(fx.cleanup);
@@ -221,8 +209,6 @@ test("what changed is one list, newest first, with the kind of file and the epis
     "src/episodes/ep01/timeline.json": "timeline:ep01",
     "src/episodes/ep01/script.json": "script:ep01",
     "docs/curriculum/cryptography.md": "course:-",
-    "docs/pitches/ep02-notes.json": "pitches:ep02",
-    "docs/pitches/broken.json": "pitches:-",
   });
   assert.equal(changes[0]?.path, "out/ep09-teaser.mp4");
 });

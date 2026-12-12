@@ -7,6 +7,8 @@
 - [ ] The lesson includes enough explanation to make the mechanism understandable.
 - [ ] A practical or worked example is included when it materially helps.
 - [ ] The recap reinforces the main ideas.
+- [ ] The nine-step progression is honoured (problem, why, analogy, picture, mechanism, gradual
+      maths, lab, real applications, limitations); notation never precedes intuition.
 
 ## Accuracy
 - [ ] Key claims map to the research claim ledger.
@@ -62,7 +64,12 @@ Until 2026-12-12 this list was in the `technical-video` skill, beside the per-ep
 - [ ] The thesis is spoken in one sentence inside the hook; the artifact is real; the hook promises nothing
       the episode does not deliver.
 - [ ] The cue budget matches the brief's target, and the length is marked as an estimate.
-- [ ] The audience level is respected — the course the episode belongs to.
+- [ ] The audience level is respected — the level (1–6) the episode belongs to, with its prerequisites
+      recalled or actively used, never assumed.
+- [ ] The seven moves are present: a real problem, an analogy, a visual mechanism, the actual mechanism,
+      a practical demonstration where appropriate, the industry connection, and a test of understanding.
+      The nine-step ladder is honoured for each new concept, and maths (if any) arrives gradually — small
+      numbers first, notation last.
 - [ ] Standards status is said for every algorithm that appears (final, draft, or selected).
 - [ ] One artifact per beat; no beat is "a diagram" without a real subject.
 - [ ] The bridge cue is present, under 30 s, pointing at the video's description — which the package must

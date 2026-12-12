@@ -5,12 +5,13 @@ the storyboard all read it, and the script review writes its record into section
 scenes at Gate 2. It has no gate of its own.
 
 ## 1. Episode identity
-- Course:
-- Level:
+- Level (1–6):
+- Course number (the level number the production pipeline uses):
 - Episode:
 - Topic:
-- Position in course:
-- Course reference, as the slate writes it: `C1 · 0`
+- Position in level:
+- Slate reference, as `cryptography.md` writes it: `C1 · 4`
+- Prerequisites (the slate's *Needs*; each must be recalled or actively used, never assumed):
 - Hook type (one of the eight in `docs/curriculum/README.md` — the slate row's choice):
 - On-screen artifact (the slate row's):
 - YouTube title (proposed beside the thumbnail by `youtube-thumbnail-and-title`, approved with the scenes at
@@ -19,6 +20,7 @@ scenes at Gate 2. It has no gate of its own.
 
 ## 2. Viewer profile
 - Intended learner:
+- What this level assumes (the audience table in `docs/curriculum/README.md` §0):
 - Assumed knowledge:
 - Prerequisites to explain:
 
@@ -45,6 +47,21 @@ By the end, the viewer will be able to:
 | Order | Concept | Why it comes here | Dependency |
 |---|---|---|---|
 
+- Maths step (the slate row's arithmetic, or "none"; taught with a small numerical example before
+  any notation — `docs/curriculum/README.md` §1.3):
+- Nine-step progression check — which beat carries each step:
+| Step | Beat |
+|---|---|
+| 1. The problem, in everyday language | |
+| 2. Why it matters | |
+| 3. An analogy or simple example | |
+| 4. A visual explanation | |
+| 5. The actual technical mechanism | |
+| 6. Mathematics, gradually | |
+| 7. A code demonstration or lab, where appropriate | |
+| 8. Real-world engineering applications | |
+| 9. Limitations and misconceptions | |
+
 The chain:
 - What the previous episode's closing tease promised (the first cue calls back to it):
 - The artifact this episode teases for the next one:
@@ -66,6 +83,10 @@ The chain:
 -
 ### Optional
 -
+### Source plan
+- Learn from (the approved library, by this episode's level — `source-library.md`):
+- Verify against (the standard or primary document for every core claim):
+- Licensing check for anything reproduced:
 
 ## 9. Suggested teaching approach
 -

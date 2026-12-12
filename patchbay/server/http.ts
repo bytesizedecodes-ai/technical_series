@@ -90,7 +90,6 @@ export function createApp(cfg: Config, catalog: Watcher, hub: Hub, measure: Meas
       root: cfg.root,
       courses: courseProgress(current),
       episodes: summaries(current),
-      pitch_sets: current.pitches.length,
       method: method ? "docs/curriculum/README.md" : null,
     };
   };
@@ -160,11 +159,10 @@ export function createApp(cfg: Config, catalog: Watcher, hub: Hub, measure: Meas
     }
     if (head === "state") return sendJson(res, 200, state());
     if (head === "activity") return sendJson(res, 200, { changes: catalog.current.changes.slice(0, Math.min(400, Number(url.searchParams.get("limit")) || 120)) });
-    if (head === "pitches") return sendJson(res, 200, { pitches: catalog.current.pitches });
     if (head === "courses" && !id) return sendJson(res, 200, { courses: catalog.current.courses });
     if (head === "courses" && id && !third) {
       const course = catalog.current.courses.find((item) => item.id === id);
-      if (!course) throw new HttpError(404, `There is no course called ${id}.`);
+      if (!course) throw new HttpError(404, `There is no curriculum document called ${id}.`);
       return sendJson(res, 200, { course });
     }
     if (head === "episodes" && !id) return sendJson(res, 200, { episodes: summaries(catalog.current) });

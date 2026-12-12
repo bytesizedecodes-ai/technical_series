@@ -1,9 +1,9 @@
-// Home: how far each course has come, what is being worked on, and what changed in the repository lately.
+// Home: how far each programme and its courses have come, what is being worked on, and what changed in the repository lately.
 import { api } from "../api.js";
 import { h, icon, timeAgo } from "../dom.js";
 import { Button, Card, CardDescription, CardHeader, CardTitle } from "../components.js";
 import { changeRow, collapse } from "./activity.js";
-import { courseCard } from "./courses.js";
+import { courseEntries, courseCard } from "./courses.js";
 import { errorState, loadingState, pageHead, tag } from "../ui.js";
 import { flags } from "../status.js";
 
@@ -12,13 +12,13 @@ export function homeView(main, app) {
   const workBox = h("div", { class: "episode-list" });
   const feed = h("ol", { class: "feed" });
   const stats = h("div", { class: "stats" });
-  const head = pageHead("Home", null, Button({ as: "a", href: "/courses", variant: "outline" }, icon("book"), "Courses"), Button({ as: "a", href: "/pitches", variant: "outline" }, icon("list"), "Pitches"));
+  const head = pageHead("Home", null, Button({ as: "a", href: "/courses", variant: "outline" }, icon("book"), "Courses"));
 
   const draw = (state, changes) => {
     const episodes = state.episodes;
     stats.replaceChildren(
       ...[
-        ["Courses", state.courses.length],
+        ["Courses", state.courses.reduce((n, course) => n + (course.levels?.length ?? 0), 0)],
         ["Planned episodes", state.courses.reduce((n, course) => n + course.planned, 0)],
         ["Episodes on disk", episodes.length],
         ["With a video", episodes.filter((episode) => episode.status.video).length],
@@ -27,8 +27,8 @@ export function homeView(main, app) {
     );
     coursesBox.replaceChildren(
       ...(state.courses.length
-        ? state.courses.map((course) => courseCard(course))
-        : [Card({}, CardHeader({}, CardTitle({}, "No course yet"), CardDescription({}, "A course is a document in docs/curriculum/: one table of episodes per level.")))]),
+        ? courseEntries(state.courses).map(({ programme, level }) => courseCard(programme, level))
+        : [Card({}, CardHeader({}, CardTitle({}, "No course yet"), CardDescription({}, "A curriculum is a document in docs/curriculum/: one table of episodes per course (level).")))]),
     );
     const open = episodes.filter((episode) => !episode.status.published);
     workBox.replaceChildren(
@@ -40,14 +40,14 @@ export function homeView(main, app) {
               h(
                 "div",
                 { class: "episode-row__what" },
-                h("div", { class: "episode-row__id" }, h("span", { class: "mono" }, episode.id), episode.course ? tag(`course ${episode.course.level} · ${episode.course.number}`) : null),
+                h("div", { class: "episode-row__id" }, h("span", { class: "mono" }, episode.id), episode.course ? tag(`C${episode.course.level} · ${episode.course.number}`) : null),
                 h("div", { class: `episode-row__title${episode.title === episode.id ? " muted" : ""}` }, episode.title === episode.id ? (episode.status.research ? "No script yet — research material only" : "No script yet") : episode.title),
               ),
               flags(episode),
               h("span", { class: "episode-row__when small muted nowrap" }, timeAgo(episode.updated_at), icon("chevronRight")),
             ),
           )
-        : [h("p", { class: "muted" }, "Every episode on disk is published.")]),
+        : [h("p", { class: "muted" }, episodes.length ? "Every episode on disk is published." : "No episode on disk yet — the first script starts the programme.")]),
     );
     feed.replaceChildren(...collapse(changes).slice(0, 10).map(changeRow));
   };

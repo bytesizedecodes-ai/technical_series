@@ -7,7 +7,6 @@ import { errorState, loadingState, pageHead } from "../ui.js";
 
 const GROUPS = {
   course: ["Course plan", "plan"],
-  pitches: ["Pitches", "plan"],
   research: ["Research", "research"],
   sources: ["Sources", "research"],
   script: ["Script", "write"],
@@ -49,7 +48,7 @@ export function activityView(main, app) {
   const filter = Select(
     { "aria-label": "Show", class: "w-auto", onchange: (event) => { area = event.target.value; draw(); } },
     h("option", { value: "all", selected: "" }, "Everything"),
-    h("option", { value: "plan" }, "Plans and pitches"),
+    h("option", { value: "plan" }, "Course plans"),
     h("option", { value: "research" }, "Research and sources"),
     h("option", { value: "write" }, "Script and narration"),
     h("option", { value: "build" }, "Scenes and recordings"),

@@ -111,12 +111,12 @@ export function episodeView(main, id, app) {
     headKey = key;
     const { course } = episode;
     const crumbs = course
-      ? Breadcrumb({ class: "workbench__crumbs" }, BreadcrumbList({}, BreadcrumbItem({}, BreadcrumbLink({ href: "/courses" }, "Courses")), BreadcrumbSeparator(), BreadcrumbItem({}, BreadcrumbLink({ href: `/courses/${course.id}` }, course.id)), BreadcrumbSeparator(), BreadcrumbItem({}, BreadcrumbPage({}, `Course ${course.level} · ${course.number}`))))
+      ? Breadcrumb({ class: "workbench__crumbs" }, BreadcrumbList({}, BreadcrumbItem({}, BreadcrumbLink({ href: "/courses" }, "Courses")), BreadcrumbSeparator(), BreadcrumbItem({}, BreadcrumbLink({ href: `/courses/${course.id}` }, course.id)), BreadcrumbSeparator(), BreadcrumbItem({}, BreadcrumbPage({}, `C${course.level} · ${course.number}`))))
       : Breadcrumb({ class: "workbench__crumbs" }, BreadcrumbList({}, BreadcrumbItem({}, BreadcrumbLink({ href: "/episodes" }, "Episodes")), BreadcrumbSeparator(), BreadcrumbItem({}, BreadcrumbPage({}, "Not in a course"))));
     const facts = [
       episode.script ? `${by(episode.script.scenes, "scene")} · ${by(episode.script.cues, "cue")} · ${by(episode.script.words, "word")}` : null,
       episode.timeline ? mmss(episode.timeline.data.duration) : null,
-      episode.planned ? `episode ${episode.course.number} of ${episode.course.title}` : null,
+      episode.planned ? `course ${episode.course.level} · episode ${episode.course.number}` : null,
     ].filter(Boolean);
     // replaceChildren turns a null into the text "null"; two text runs beside each other share one gap; and
     // a node used twice is moved, not copied. So every fact and every separator is its own span.
@@ -147,8 +147,8 @@ export function episodeView(main, id, app) {
         CardContent(
           {},
           kv([
-            ["Course", episode.course ? h("a", { class: "linkish", href: `/courses/${episode.course.id}` }, episode.course.title) : "Not linked to one"],
-            ["Position", episode.course ? `course ${episode.course.level} · episode ${episode.course.number}` : null],
+            ["Programme", episode.course ? h("a", { class: "linkish", href: `/courses/${episode.course.id}` }, episode.course.title) : "Not linked to one"],
+            ["Course", episode.course ? `C${episode.course.level} · episode ${episode.course.number}` : null],
             ["Hook", episode.planned?.hook],
             ["On screen", episode.planned?.artifact],
             ["Introduces", episode.planned?.terms?.length ? h("span", { class: "terms" }, ...episode.planned.terms.map((term) => tag(term))) : null],

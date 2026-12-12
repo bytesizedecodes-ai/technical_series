@@ -23,8 +23,10 @@ skill disagree, the skill is right and this page is stale — fix the page.
 | --- | --- |
 | The passes, the gates, the guardrails, the commands, the pre-delivery checklist | `AGENTS.md` |
 | How an episode is taught — the hooks, the recipe, the term rules, the bridge | `docs/curriculum/README.md` (the slate: `docs/curriculum/cryptography.md`) |
+| The approved explanation sources, by learner level | `docs/curriculum/source-library.md` |
+| The audit — every old episode's new home, the gaps fixed and what is deferred | `docs/curriculum/prerequisite-audit.md` |
 | What every screen looks like — mandatory before a storyboard or a scene | `professional-technical-video-design` |
-| The pictures every screen draws — one library for all four courses | `professional-technical-video-design/references/image-library.md`; the sheet `docs/artwork/image-library.png` (`npm run art`) |
+| The pictures every screen draws — one library for all six levels | `professional-technical-video-design/references/image-library.md`; the sheet `docs/artwork/image-library.png` (`npm run art`) |
 | The mistakes already made once, and why each rule exists | [references/episode-0-lessons.md](references/episode-0-lessons.md), [references/episode-1-lessons.md](references/episode-1-lessons.md) |
 
 ## The three passes and their skills

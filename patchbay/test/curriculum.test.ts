@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { parseCourse, plain, stripEmoji, titleKey } from "../server/curriculum.ts";
 import { COURSE, EP01_TITLE } from "./fixtures.ts";
 
@@ -47,6 +50,29 @@ test("a level without a number keeps its place in the document", () => {
 test("a level heading is read in either letter case", () => {
   const doc = parseCourse("x", "# X\n\n## course 3 — Advanced Cryptography: Proofs, Internals, Quantum Frontier (15)\n\n| # | Title | Hook | On-screen artifact | Introduces |\n|---|---|---|---|---|\n| 1 | A | Myth | B | c |\n");
   assert.deepEqual([doc.levels[0].number, doc.levels[0].title, doc.levels[0].declared], [3, "Advanced Cryptography: Proofs, Internals, Quantum Frontier", 15]);
+});
+
+test("a six-level heading names the course once, without repeating its level", () => {
+  const doc = parseCourse("x", "# X\n\n## Course 4 — Level 4 · PQC Foundations — Understanding the Quantum Threat (16)\n\n| # | Title | Hook | On-screen artifact | Introduces |\n|---|---|---|---|---|\n| 1 | A | Myth | B | c |\n");
+  assert.deepEqual([doc.levels[0].number, doc.levels[0].title, doc.levels[0].declared], [4, "PQC Foundations — Understanding the Quantum Threat", 16]);
+});
+
+test("the repository's slate is the six-level programme Patchbay shows", () => {
+  const root = fileURLToPath(new URL("../..", import.meta.url));
+  const slate = parseCourse("cryptography", fs.readFileSync(path.join(root, "docs/curriculum/cryptography.md"), "utf8"));
+  assert.deepEqual(
+    slate.levels.map((level) => [level.number, level.title, level.declared, level.episodes.length]),
+    [
+      [1, "Beginner — Cryptography Fundamentals", 27, 27],
+      [2, "Beginner to Intermediate — Public-Key Cryptography", 18, 18],
+      [3, "Intermediate — Cryptographic Engineering", 33, 33],
+      [4, "PQC Foundations — Understanding the Quantum Threat", 16, 16],
+      [5, "Advanced PQC — Post-Quantum Algorithms", 22, 22],
+      [6, "Advanced Engineering — Real-World PQC Implementation and Migration", 23, 23],
+    ],
+    "every level is a course, and the counts match the slate",
+  );
+  assert.equal(slate.levels.reduce((n, level) => n + level.episodes.length, 0), 139);
 });
 
 test("text helpers drop the emoji the headings open with and squeeze the whitespace", () => {

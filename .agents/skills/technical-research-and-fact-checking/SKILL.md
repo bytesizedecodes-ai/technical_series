@@ -16,6 +16,14 @@ written in. The general workflow on this page adds to them. Search is **free and
 paid search or reader tools — free keyless web search and fetch, or `curl`), and a page that cannot be opened
 is a claim not made.
 
+**Start from the approved source library, by learner level** (`docs/curriculum/source-library.md`,
+adopted 2026-12-13, extending the 2026-12-12 list): Beginner-friendly material first for introductory
+episodes (Khan Academy, CrypTool Online, Computerphile, Cloudflare Learning Centre); visual and
+interactive explanations preferred; university materials as supplements; papers only for advanced
+episodes (Levels 4–6, and only after the fundamentals). The library finds the *explanation*; the
+standards below still *verify* it. Never copy another educator's script, diagrams or presentation,
+and check licensing before reproducing anything.
+
 ## Activation
 Use after an episode brief exists and before final narration is written. It may also be used independently to audit an existing technical explanation.
 
@@ -187,6 +195,8 @@ instead of creating a competing one.
 - [ ] Every artifact the film will show was recorded from a real run, or is labelled illustrative.
 - [ ] `sources.md` opens with the title line and carries the course reference on line 3.
 - [ ] Search was free and keyless; pages that could not be opened are listed as unverified.
+- [ ] The explanation started from the approved source library for this level, and every core
+      claim is still verified against a standard — the library never replaces verification.
 - [ ] Nothing personal: no site address, repository or path that could reach the film (`AGENTS.md`).
 
 ## Boundaries and handoff

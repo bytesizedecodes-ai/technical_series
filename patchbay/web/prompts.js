@@ -8,7 +8,7 @@ const nextTag = (tag) => {
   return match ? `v${Number(match[1]) + 1}` : "v2";
 };
 
-const where = (episode) => (episode.course ? `${episode.course.id}, course ${episode.course.level} episode ${episode.course.number}` : "not linked to a course");
+const where = (episode) => (episode.course ? `C${episode.course.level} · ${episode.course.number} in ${episode.course.id}` : "not linked to a course");
 
 const approve = "Show me the result and wait for my approval before the next step.";
 

@@ -20,7 +20,7 @@ contradicts them.
 Use this skill when:
 - starting a new episode;
 - assessing whether an existing topic is too broad or too narrow;
-- checking an episode against the course sequence;
+- checking an episode against the level sequence;
 - defining prerequisites, learning outcomes or scope;
 - deciding whether a topic needs one episode or a multi-part treatment.
 
@@ -28,7 +28,7 @@ Do not use it to perform detailed source verification, write final narration, de
 
 ## Required inputs
 Use available repository context first:
-- episode identifier, course and proposed topic;
+- episode identifier, level and proposed topic;
 - `docs/curriculum/cryptography.md` or the applicable course slate;
 - `docs/curriculum/README.md`;
 - relevant previous and following episode briefs/scripts, if available;
@@ -38,22 +38,25 @@ If the topic or episode identifier is missing, ask one concise clarification. Do
 
 ## Workflow
 
-### 1. Understand the course position
-- Identify the course, level, episode number and neighbouring topics.
+### 1. Understand the level position
+- Identify the level, episode number and neighbouring topics.
 - Check for duplication, gaps, premature concepts and terminology already introduced.
 - Preserve the approved curriculum unless the user explicitly requests a change.
 - If a conflict or curriculum gap exists, describe it and recommend a resolution; do not silently rewrite the slate.
-- In this repository the slate is `docs/curriculum/cryptography.md`: four courses — Beginner, Intermediate,
-  Advanced and Enterprise — and every row already fixes the episode's **title**, its **hook type** (one of the
-  eight in `docs/curriculum/README.md`), the **on-screen artifact** and the **terms it introduces**. Copy them
-  into the brief; do not invent others. Write the course reference as the slate does (`C1 · 0`).
+- In this repository the slate is `docs/curriculum/cryptography.md`: six progressive levels — Level 1
+  Beginner, Level 2 Beginner to Intermediate, Level 3 Intermediate, Level 4 PQC Foundations, Level 5
+  Advanced PQC and Level 6 Advanced Engineering — and every row already fixes the episode's **title**, its
+  **hook type** (one of the eight in `docs/curriculum/README.md`), the **on-screen artifact**, the **terms it
+  introduces** and the episodes/arithmetic it **needs**. Copy them into the brief; do not invent others.
+  Write the reference as the slate does (`C1 · 4`, where the course number is the level). Check
+  `docs/curriculum/prerequisite-audit.md` for the old-episode mapping and anything deliberately deferred.
 - The rows are a chain. Record what the previous episode's closing tease promised — the first cue must call
   back to it without recapping — and which artifact this episode owes the next one.
 
 ### 2. Define the viewer
 State:
-- intended learner level — for the slate, its course (Beginner, Intermediate, Advanced or Enterprise; the
-  audience table is section 1 of `docs/curriculum/README.md`);
+- intended learner level — its level (1–6) in the slate; the audience table is section 0 of
+  `docs/curriculum/README.md`;
 - assumed technical background;
 - what the viewer likely knows already;
 - what must be explained from first principles.
@@ -84,6 +87,11 @@ The glossary at the end of the slate is the source of truth: no term is used bef
 ### 5. Build the concept dependency sequence
 Order concepts from prerequisite to consequence. Explain why each concept must precede the next.
 Identify any prerequisite that belongs in an earlier episode. Do not conceal missing prerequisites.
+
+Declare the episode's **maths step** (the nine-step progression and maths policy in
+`docs/curriculum/README.md` §1.3; the slate's *Needs* column and `prerequisite-audit.md`): which
+arithmetic idea, if any, this episode first needs, taught with a small numerical example before any
+notation — or "none" if it needs none. Never let an episode assume untaught maths.
 
 ### 6. Assess complexity and recommend duration
 Duration is **dynamic, based on topic complexity**, not a fixed 12-minute requirement.
@@ -169,7 +177,7 @@ length target). If another repository uses a different established location or f
 the deviation rather than creating a competing convention.
 
 ## Quality checklist
-- [ ] The episode has a clear reason to exist in the course.
+- [ ] The episode has a clear reason to exist in the level.
 - [ ] It does not duplicate neighbouring episodes.
 - [ ] Outcomes are observable and limited to 3–5.
 - [ ] Scope is realistic for the recommended duration.
@@ -178,11 +186,13 @@ the deviation rather than creating a competing convention.
 - [ ] Duration is justified by complexity, not habit.
 - [ ] Research questions are specific and verifiable.
 - [ ] No unsupported technical facts are presented as verified.
+- [ ] The maths step is declared (the slate's *Needs* arithmetic, or "none") and the nine-step progression is planned,
+      inside the recipe's beats.
 
 ## Boundaries and handoff
 - Do not write `script.json`.
 - Do not claim facts are verified; mark them as questions for research.
-- Do not change course slate entries or global design rules.
+- Do not change slate entries or global design rules.
 - Do not start voice, storyboard, scene or render work.
 - Hand the brief to `technical-research-and-fact-checking`. The brief has no gate of its own: Suren reads it
   with the scenes at Gate 2, and the script review writes its record into its last section. An open decision

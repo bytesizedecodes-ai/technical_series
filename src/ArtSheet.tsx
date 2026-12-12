@@ -14,7 +14,7 @@ const SIZE = 184;
 export const ArtSheet: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: C.canvas }}>
     <div style={{ position: "absolute", left: 56, top: 40, ...text(24, C.accent, 600), letterSpacing: "0.08em" }}>ILLUSTRATION LIBRARY</div>
-    <div style={{ position: "absolute", left: 56, top: 78, ...heading(44) }}>Every picture the series draws, in code, for all four courses</div>
+    <div style={{ position: "absolute", left: 56, top: 78, ...heading(44) }}>Every picture the series draws, in code, for all six levels</div>
     <div style={{ position: "absolute", left: 56, top: 140, ...text(24, C.muted) }}>
       {ART_NAMES.length} pictures · each is placed with x, y, size and a colour role (blue · red · green · grey) · drawn in src/components/Art.tsx
     </div>

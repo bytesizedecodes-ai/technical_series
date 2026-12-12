@@ -12,7 +12,7 @@ const row = (episode) =>
     h(
       "div",
       { class: "episode-row__what" },
-      h("div", { class: "episode-row__id" }, h("span", { class: "mono" }, episode.id), episode.course ? tag(`course ${episode.course.level} · ${episode.course.number}`) : tag("outside a course")),
+      h("div", { class: "episode-row__id" }, h("span", { class: "mono" }, episode.id), episode.course ? tag(`C${episode.course.level} · ${episode.course.number}`) : tag("outside a course")),
       // An episode with no script has no title yet: the id is already above, so the row says what is there instead.
       h("div", { class: `episode-row__title${episode.title === episode.id ? " muted" : ""}` }, episode.title === episode.id ? (episode.status.research ? "No script yet — research material only" : "No script yet") : episode.title),
       h("div", { class: "episode-row__meta mono muted" }, [
@@ -27,7 +27,7 @@ const row = (episode) =>
 
 export function episodesView(main, app) {
   const list = h("div", { class: "episode-list" });
-  const head = pageHead("Episodes", null, copyButton("Start the next episode of the cryptography course and show me the script for approval before you build anything.", "Copy a request", "Copied. Paste it into ZCode."));
+  const head = pageHead("Episodes", null, copyButton("Start the next episode of the six-level cryptography programme and show me the script for approval before you build anything.", "Copy a request", "Copied. Paste it into ZCode."));
 
   const draw = (episodes) => {
     head.querySelector(".count")?.remove();

@@ -1,4 +1,4 @@
-// The teaching method of the courses: docs/curriculum/README.md as it is written.
+// The teaching method of the six-level programme: docs/curriculum/README.md as it is written.
 import { api } from "../api.js";
 import { h } from "../dom.js";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Card } from "../components.js";

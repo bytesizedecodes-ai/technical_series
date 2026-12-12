@@ -7,6 +7,7 @@
     "fonts": "node scripts/copy-fonts.mjs",
     "voice": "node scripts/build-voice.mjs",
     "script": "node scripts/check-script.mjs",
+    "curriculum": "node scripts/check-curriculum.mjs",
     "studio": "remotion studio src/index.ts",
     "still": "node scripts/stills.mjs",
     "thumbnail": "node scripts/thumbnail.mjs",

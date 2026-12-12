@@ -26,7 +26,7 @@ browser also loads `tailwind-merge` out of `node_modules` as `/vendor/tailwind-m
   Suren's prompts in the ZCode app. Nothing in the viewer writes to the repository, and nothing in it
   advances a stage or treats "the next step" as approval — approvals happen in chat, from Suren.
 - **The console looks like the videos.** Same DevTools / protocol-inspector system as `src/theme.ts`:
-  cool neutral canvas, white panes, hairline borders, IBM Plex Sans and Mono, and only two accents
+  cool neutral canvas, white panes, hairline borders, Inter and IBM Plex Mono, and only two accents
   (cobalt for the active path, crimson for what needs attention or failed). Icons are drawn as SVG in
   `web/dom.js`, never emoji. Motion only where it explains something, and none under
   `prefers-reduced-motion`.
@@ -48,17 +48,17 @@ browser also loads `tailwind-merge` out of `node_modules` as `/vendor/tailwind-m
 | --- | --- |
 | `server/index.ts` | Entry point: loads config, starts the watcher and the server, opens the browser. |
 | `server/config.ts` | Resolves the repository root and host/port from the environment (`PATCHBAY_ROOT`, `PATCHBAY_HOST`, `PATCHBAY_PORT`, `PATCHBAY_NO_OPEN`). |
-| `server/catalog.ts` | The read model. Scans courses, pitches and every episode: what exists, its status flags, frames, videos, the thumbnail (its size read from the PNG header, checked against what YouTube takes), voice coverage, research extras, changes list, signature. |
-| `server/curriculum.ts` | Parses `docs/curriculum/*.md` into course → levels → modules → episode rows (the `# / Title / Hook / On-screen artifact / Introduces` tables). |
+| `server/catalog.ts` | The read model. Scans courses and every episode: what exists, its status flags, frames, videos, the thumbnail (its size read from the PNG header, checked against what YouTube takes), voice coverage, research extras, changes list, signature. |
+| `server/curriculum.ts` | Parses `docs/curriculum/*.md` into programme → courses (levels) → modules → episode rows (the `# / Title / Hook / On-screen artifact / Introduces` tables). |
 | `server/watch.ts` | Re-scans about every 2 s; publishes through `onChange` when the signature changed. |
-| `server/http.ts` | The read-only API (`/api/state`, `/api/episodes`, `/api/courses`, `/api/pitches`, `/api/activity`, `/api/files` with byte ranges, `/api/events`), localhost-only; serves the web folder and `/vendor/tailwind-merge.js`; tests substitute a scripted `Measure`. |
+| `server/http.ts` | The read-only API (`/api/state`, `/api/episodes`, `/api/courses`, `/api/activity`, `/api/files` with byte ranges, `/api/events`), localhost-only; serves the web folder and `/vendor/tailwind-merge.js`; tests substitute a scripted `Measure`. |
 | `server/verify.ts` | Measures an encoded master: `ffprobe`, ebur128 loudness, per-caption-window audio energy, the 2×2 sheet extractor. ZCode runs the same checks before delivery. |
 | `server/events.ts`, `server/exec.ts` | The publish/subscribe hub behind the event stream; a small wrapper around `child_process`. |
 | `web/app.js`, `web/api.js`, `web/dom.js`, `web/ui.js` | Routing and refresh, API calls, element and icon helpers, shared pieces (badges, file rows, the lightbox, markdown). |
 | `web/player.js`, `web/viewer.js` | The video player (cue timeline, chapters, captions toggle, A–B loop, speed) and the full-size frame viewer (zoom, pan, keyboard, per-frame notes). |
 | `web/notes.js`, `web/status.js`, `web/prompts.js` | Frame notes kept in `localStorage` and turned into one prompt; live status dots; the "Ask ZCode" prompt suggestions. |
 | `web/components.js` | shadcn/ui's components as functions over `h()`: Button, Badge, Card, Tabs, Dialog, Alert, Field with Input/Textarea/Select, Checkbox and Switch, Table, Breadcrumb, Empty, Accordion, Progress, Separator — and `cn`. |
-| `web/views/*.js` | One module per page: `home`, `courses`, `course`, `episodes`, `episode` (composing the tabs), `episode-screens`, `episode-video`, `episode-script`, `episode-files`, `method`, `pitches`, `activity`. |
+| `web/views/*.js` | One module per page: `home`, `courses`, `course`, `episodes`, `episode` (composing the tabs), `episode-screens`, `episode-video`, `episode-script`, `episode-files`, `method`, `activity`. |
 | `web/styles.css` → `web/app.css` | The stylesheet source: the tokens, Tailwind, shadcn's base, and Patchbay's own pieces. `npm run build:css` compiles it; `app.css` is committed so the server works when started directly, and `npm start` rebuilds it first. |
 | `test/*.test.ts` | `node:test` files over a fixture repository (`test/fixtures.ts`): catalog, curriculum, the API, syntax guards (type stripping, imports, component props, no-Hermes), verification. |
 
@@ -84,7 +84,7 @@ seconds and pushes a `change` event, so a page redraws while ZCode is still writ
 ## How to verify
 
 ```
-cd patchbay && npm test            # 44 tests: catalog, curriculum, the API, syntax guards, verification
+cd patchbay && npm test            # 46 tests: catalog, curriculum, the API, syntax guards, verification
 cd patchbay && npm run typecheck
 ```
 

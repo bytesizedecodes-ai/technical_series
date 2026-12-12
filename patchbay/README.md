@@ -2,7 +2,7 @@
 
 A local, read-only viewer for the Technical Series repository. It shows what ZCode makes: the review
 screens of each render, the videos with their player and delivery checks, the course plan and every
-episode's research, script and sources, the pitch sets, and what changed on disk lately. It never starts
+episode's research, script and sources, and what changed on disk lately. It never starts
 work and never writes to the repository — you prompt ZCode in its own app, ZCode makes the files, and
 Patchbay shows them the moment they appear.
 
@@ -20,11 +20,10 @@ Node's own modules, and `npm start` rebuilds the stylesheet first.
 | Page | Shows |
 | --- | --- |
 | **Home** | Progress per course (planned, started, rendered, published), what changed recently, what is next. |
-| **Courses** | The curriculum: every course, its levels and modules as tables — title, hook, on-screen artifact, terms, and a status column that links to the episode. |
+| **Courses** | The curriculum: every course (a level of the programme) as a card with its progress; open one for its modules and episode rows — title, hook, on-screen artifact, terms, and a status column that links to the episode. |
 | **Episodes** | Every `epXX` on disk, including research-only folders. |
 | **Episode** | A large viewport with an inspector rail beside it. Tabs: **Screens** (review frames by scene, with captions, a full-size viewer with zoom and per-frame notes), **Video** (a player with cue timeline, chapters, captions toggle, keyboard shortcuts, frame stepping and A–B loop, plus the delivery checks), **Script** (scenes and cues, with pronunciation and human coverage), **Sources**, **Voiceover** (your recordings, playback, what they cover), **Package** (the YouTube thumbnail and the package with copy buttons), **Files** (everything else, including research artifacts). |
 | **Method** | `docs/curriculum/README.md`, the teaching and production method. |
-| **Pitches** | Every pitch set with the chosen pitch marked. |
 | **Activity** | Recent file changes, grouped by episode. |
 
 Where an episode page would otherwise dead-end, the inspector rail offers **Ask ZCode** prompts you can
@@ -45,7 +44,7 @@ cd patchbay && npm test            # catalog, curriculum parser, the read-only A
 cd patchbay && npm run typecheck
 ```
 
-The verification tests measure the real delivered master (`out/course-1/00.episode1/what-is-cryptography.mp4`) when it is present.
+The verification tests measure the delivered master in an episode's upload folder when one is present.
 
 ## Where things live
 
@@ -53,7 +52,7 @@ The verification tests measure the real delivered master (`out/course-1/00.episo
   `build/<ep>/` (sources, captions, recording sheet, narration, YouTube package),
   `public/audio/<ep>/narration.wav`, `out/stills/<ep>/<tag>/` (review frames per render, with
   `manifest.json`), `out/course-<level>/<module>.episode<number>/` (each episode's upload set: the film, its captions,
-  `thumbnail.png` and a copy of `package.md`; Patchbay's Upload-folder pane shows the folder), `out/stills/…`, `docs/` (curriculum, pitches).
+  `thumbnail.png` and a copy of `package.md`; Patchbay's Upload-folder pane shows the folder), `out/stills/…`, `docs/` (curriculum).
 - `patchbay/data/` — Patchbay's own log. The old production database stays there as a record; the viewer
   no longer opens it. Not committed.
 

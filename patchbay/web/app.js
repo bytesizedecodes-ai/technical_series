@@ -11,7 +11,6 @@ import { episodeView } from "./views/episode.js";
 import { episodesView } from "./views/episodes.js";
 import { homeView } from "./views/home.js";
 import { methodView } from "./views/method.js";
-import { pitchesView } from "./views/pitches.js";
 
 const MARK = h(
   "svg",
@@ -31,7 +30,6 @@ const VIEWS = [
   { pattern: /^\/method$/, tab: "courses", title: "Method", mount: (main) => methodView(main, app) },
   { pattern: /^\/episodes$/, tab: "episodes", title: "Episodes", mount: (main) => episodesView(main, app) },
   { pattern: /^\/episodes\/(ep\d+)$/, tab: "episodes", title: "Episode", mount: (main, match) => episodeView(main, match[1], app) },
-  { pattern: /^\/pitches$/, tab: "pitches", title: "Pitches", mount: (main) => pitchesView(main, app) },
   { pattern: /^\/activity$/, tab: "activity", title: "Activity", mount: (main) => activityView(main, app) },
 ];
 
@@ -51,7 +49,7 @@ function topbar(active) {
     "header",
     { class: "topbar", id: "topbar" },
     h("a", { class: "wordmark", href: "/", "aria-label": "Patchbay, home" }, MARK, h("span", { class: "wordmark__name" }, "PATCHBAY"), h("span", { class: "wordmark__sub" }, "TECHNICAL SERIES")),
-    h("nav", { "aria-label": "Sections" }, TabsList({}, tab("/", "home", "Home"), tab("/courses", "courses", "Courses"), tab("/episodes", "episodes", "Episodes"), tab("/pitches", "pitches", "Pitches"), tab("/activity", "activity", "Activity"))),
+    h("nav", { "aria-label": "Sections" }, TabsList({}, tab("/", "home", "Home"), tab("/courses", "courses", "Courses"), tab("/episodes", "episodes", "Episodes"), tab("/activity", "activity", "Activity"))),
     h("div", { class: `topbar__status${app.live ? "" : " live--off"}`, role: "status" }, h("span", { class: "live" }, h("i", { class: "live__dot", "aria-hidden": "true" }), app.live ? "watching the repository" : "reconnecting…")),
   );
 }

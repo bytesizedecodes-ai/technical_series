@@ -2,7 +2,7 @@
   "name": "patchbay",
   "version": "0.1.0",
   "private": true,
-  "description": "Patchbay — a local, read-only viewer for the Technical Series repository: the screens, films, courses, episodes and pitches that ZCode produces.",
+  "description": "Patchbay — a local, read-only viewer for the Technical Series repository: the screens, films, courses and episodes that ZCode produces.",
   "type": "module",
   "scripts": {
     "start": "npm run build:css && node server/index.ts",

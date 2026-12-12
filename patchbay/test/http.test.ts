@@ -137,7 +137,6 @@ test("the state endpoint summarises the whole repository", async () => {
   const body = JSON.parse(res.text) as Record<string, unknown>;
   assert.equal(body.root, h.fx.root);
   assert.equal(body.method, "docs/curriculum/README.md", "the method document is named for the pages that render it");
-  assert.equal(body.pitch_sets, 2);
   assert.deepEqual((body.courses as { id: string }[]).map((course) => course.id), ["cryptography"]);
   assert.ok((body.episodes as { id: string; title: string }[]).some((episode) => episode.id === "ep01" && episode.title === EP01_TITLE));
 });
@@ -161,7 +160,6 @@ test("every list and detail route answers from the catalog, and unknown names ar
 
   const activity = JSON.parse((await h.get("/api/activity")).text) as { changes: { path: string }[] };
   assert.equal(activity.changes[0]?.path, "out/ep09-teaser.mp4");
-  assert.equal(((JSON.parse((await h.get("/api/pitches")).text) as { pitches: unknown[] }).pitches).length, 2);
 });
 
 test("the API is read-only and localhost-only, and unknown routes say so", async () => {

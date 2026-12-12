@@ -1,5 +1,5 @@
 // Patchbay — a viewer for the Technical Series repository. It shows what is on disk: screens, videos,
-// courses, pitches. ZCode makes the files; Patchbay only reads them.
+// courses. ZCode makes the files; Patchbay only reads them.
 //   npm start                 → http://127.0.0.1:4173 (opens the browser)
 //   npm start -- --no-open    → same, without opening a browser tab
 import { execFile } from "node:child_process";
@@ -38,7 +38,7 @@ async function main() {
   const port = await listen(server, cfg.port, cfg.host);
   const url = `http://${cfg.host}:${port}`;
   const first = catalog.current;
-  console.log(`\n  Patchbay — Technical Series\n  ${url}\n\n  Reading ${cfg.root}\n  ${first.episodes.length} episode${first.episodes.length === 1 ? "" : "s"} on disk, ${first.courses.length} course${first.courses.length === 1 ? "" : "s"}, ${first.pitches.length} pitch set${first.pitches.length === 1 ? "" : "s"}\n`);
+  console.log(`\n  Patchbay — Technical Series\n  ${url}\n\n  Reading ${cfg.root}\n  ${first.episodes.length} episode${first.episodes.length === 1 ? "" : "s"} on disk, ${first.courses.length} course${first.courses.length === 1 ? "" : "s"}\n`);
 
   const openBrowser = !process.argv.includes("--no-open") && process.env.PATCHBAY_NO_OPEN !== "1" && process.stdout.isTTY;
   if (openBrowser) execFile("open", [url], () => undefined);

@@ -1,5 +1,14 @@
 # Source hierarchy and research practice
 
+## Where explanations come from — the approved library
+Find the *explanation* in `docs/curriculum/source-library.md` (adopted 2026-12-13,
+extending the 2026-12-12 list), picked by learner level: beginner-friendly and visual first (Khan
+Academy Cryptography, CrypTool Online, Computerphile, Cloudflare Learning Centre), university
+materials as supplements, and research papers only for advanced episodes (Levels 4–6, after the
+fundamentals). The library never replaces verification: every core claim is still checked against
+the order below. Never copy another educator's script, diagrams or presentation; check licensing
+before reproducing anything.
+
 ## This series' order
 The proven order of the series, kept when the skills were consolidated on 2026-12-12:
 

@@ -83,18 +83,6 @@ Between the tables: not an episode.
 | cryptography | C1 · 1 | The art of keeping a message secret |
 `;
 
-export const PITCHES = {
-  title: "Cryptography, from nothing",
-  created: "2026-12-10T10:00:00.000Z",
-  seed: "cryptography for someone who has never touched it",
-  chosen: 1,
-  episode: "ep02",
-  pitches: [
-    { title: "What Is Cryptography?", thesis: "A lock anyone can inspect.", why_now: "Every browser uses it.", artifacts: ["An encrypted file"], sources: ["https://csrc.nist.gov/glossary"], risk: "Familiarity is assumed by most explainers." },
-    { title: "The Secret That Isn't Secret", thesis: "The method is public.", why_now: "Kerckhoffs in 1883.", artifacts: ["FIPS 197"], sources: ["https://nvlpubs.nist.gov/"], risk: "None." },
-  ],
-};
-
 /** One second apart, in the order listed, so "what changed last" is never a tie. */
 export function repository(): Fixture {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "patchbay-repo-"));
@@ -115,8 +103,6 @@ export function repository(): Fixture {
 
   write("docs/curriculum/README.md", "# Teaching & Production Method\n\nFoundations live in Beginner.\n");
   write("docs/curriculum/cryptography.md", COURSE);
-  json("docs/pitches/ep02-notes.json", PITCHES);
-  write("docs/pitches/broken.json", "{ not json");
   write("src/Root.tsx", 'export const Root = () => <><Composition id="Explainer" /><Composition id="ep04" /></>;\n');
 
   json("src/episodes/ep01/script.json", SCRIPT);

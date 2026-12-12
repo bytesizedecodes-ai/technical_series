@@ -12,7 +12,9 @@ Before researching, scripting, designing scenes, or rendering an episode, read a
 - `.agents/skills/youtube-publishing-and-monetization/references/youtube-monetization.md`
 - `.agents/skills/youtube-thumbnail-and-title/references/thumbnail-template.md` (the one thumbnail frame every episode uses)
 - `.agents/skills/youtube-publishing-and-monetization/references/youtube-upload.md` (what each episode needs for YouTube Studio)
-- `docs/curriculum/README.md` (the teaching method; `cryptography.md` is the episode slate)
+- `docs/curriculum/README.md` (the teaching method; `cryptography.md` is the six-level episode slate)
+- `docs/curriculum/source-library.md` (the approved explanation sources by level) and
+  `docs/curriculum/prerequisite-audit.md` (how the slate was derived and what is deferred)
 
 ## Visual Design Standard (Do Not Mix Legacy Brand Rules)
 
@@ -32,7 +34,7 @@ one place (the code that carries it is `src/theme.ts` and `src/components/`):
   `storyboard.json`.
 - **Every screen carries a picture** (Suren's word, 2026-12-12: "too much of words, no images reused in the
   screens… images should be created and reused across the 4 courses we planned… images creation is must for
-  easy understanding"). At least one picture drawn **in code** — SVG in React, from the one library
+  easy understanding"; the plan is now six levels). At least one picture drawn **in code** — SVG in React, from the one library
   `src/components/Art.tsx`, the series' own line and five colour roles — and at most 40 of the episode's own
   words beside it. One thing has one picture in the whole series. Never an image-generation tool or model
   ("i dont want you to create images using mcp"), never a photograph or a stock icon set. What a real
@@ -62,6 +64,31 @@ one place (the code that carries it is `src/theme.ts` and `src/components/`):
 
 Older ByteSized Decodes styling in global memory (dot-grid `#D8D8D8`, warm off-white `#F8F8F8`, dusty
 blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply in this repo.
+
+## Curriculum — Six Progressive Levels
+
+The programme in `docs/curriculum/` has six levels, taught in order. Each level is one **course** in
+the production pipeline, so `meta.json`'s `course`/`level`, the thumbnail's course number and the
+upload folder `out/course-<level>/` still carry the level number. The slate reference `C1 · 4` means
+Course 1 (Level 1), episode 4.
+
+| Level | Name | Episodes |
+|---|---|---|
+| 1 | Beginner — Cryptography Fundamentals | 27 |
+| 2 | Beginner to Intermediate — Public-Key Cryptography | 18 |
+| 3 | Intermediate — Cryptographic Engineering | 33 |
+| 4 | PQC Foundations — Understanding the Quantum Threat | 16 |
+| 5 | Advanced PQC — Post-Quantum Algorithms | 22 |
+| 6 | Advanced Engineering — Real-World PQC Implementation and Migration | 23 |
+
+Every episode follows the seven-move method and the nine-step concept ladder in
+`docs/curriculum/README.md`: a real problem, an analogy, a visual mechanism, the real mechanism,
+gradual mathematics, a practical demonstration where appropriate, the industry connection, the
+limitations, and a knowledge check in the description. The mathematics is taught in small numbers
+before notation; lattices are drawn before LWE and Module-LWE are named. Every episode declares the
+episodes and arithmetic it needs, and the term rules forbid using a term before the episode that
+introduces it. Research starts from the approved source library for the episode's level, and every
+core claim is verified against a standard or primary document.
 
 ## Repo Layout
 
@@ -114,6 +141,7 @@ blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply 
 | Export human recording sheet | `npm run voice -- <ep> --script` |
 | Print what each cue will say (pronunciation check) | `npm run voice -- <ep> --check` |
 | Check a script by rule (pace setting, cue ids, later-episode terms, the bridge cue) and, once built, the narration's pace | `npm run script -- <ep>` |
+| Check the six-level slate (headings, counts, prerequisites, duplicate terms, sources) | `npm run curriculum` |
 | Build narration + `timeline.json` + `.srt` (cloned voice + human takes) | `npm run voice -- <ep>` |
 | Render one review frame per cue + contact sheets + manifest + `review.md` | `npm run still -- <ep> --tag <tag>` |
 | Render every picture of the library onto one sheet (`docs/artwork/image-library.png`) | `npm run art` |

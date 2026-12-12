@@ -116,6 +116,11 @@ Write for listening, not silent reading:
   revisited in its own episode.
 - **Three questions** — the knowledge check — go to the description, one per key beat, answered nowhere on
   screen. Draft them with the script and keep them for the package.
+- **The concept ladder:** each new concept follows the nine-step progression in
+  `docs/curriculum/README.md` §1.2 (problem → why it matters → analogy → picture → mechanism →
+  gradual maths → lab → real applications → limitations), inside the recipe's beats. Maths is
+  introduced with small numerical examples and equations explained step by step; formal notation
+  comes only after intuition; lattices are drawn visually before LWE and Module-LWE are named.
 
 ## Dynamic episode duration
 
@@ -269,6 +274,8 @@ YouTube title are shown with the scenes.
 - [ ] The bridge cue is present, in its fixed wording, pointing at the description.
 - [ ] `npm run script` passes, and new terms have glossary rows.
 - [ ] Nothing personal, and no placeholder, in any cue.
+- [ ] The nine-step progression is honoured for each new concept, and maths (if any) arrives
+      gradually — small numbers first, notation last.
 
 ## Boundaries and handoff
 - Do not perform new research silently; send gaps back to the research skill.

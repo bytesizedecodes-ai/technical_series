@@ -1,6 +1,6 @@
-// A course document (docs/curriculum/<course>.md): a title, an introduction, and one section per level,
-// each made of modules that hold one table of episodes. Everything else in the document (a glossary, the
-// sources) is kept as markdown for the page to render.
+// A curriculum document (docs/curriculum/<course>.md): a title, an introduction, and one section per
+// course (level), each made of modules that hold one table of episodes. Everything else in the document
+// (a glossary, the sources) is kept as markdown for the page to render.
 
 export type PlannedEpisode = { number: number; title: string; hook: string; artifact: string; terms: string[] };
 export type Module = { title: string; episodes: PlannedEpisode[] };
@@ -82,11 +82,27 @@ function plannedEpisodes(table: Table): PlannedEpisode[] {
   });
 }
 
-/** `Course 1 — Cryptography Foundations: From Zero to Post-Quantum (30)`. */
+/**
+ * `Course 1 — Level 1 · Beginner — Cryptography Fundamentals (27)`, and the older
+ * `Course 1 — Cryptography Foundations: From Zero to Post-Quantum (30)`.
+ */
 function levelHeading(text: string): { number: number | null; title: string; declared: number | null } {
-  const match = /^course\s+(\d+)\s*[—–-]\s*(.*?)(?:\s*\((\d+)\))?$/i.exec(plain(text));
-  if (!match) return { number: null, title: plain(text), declared: null };
-  return { number: Number(match[1]), title: match[2].trim(), declared: match[3] ? Number(match[3]) : null };
+  let heading = plain(text);
+  const count = /\s*\((\d+)\)\s*$/.exec(heading);
+  const declared = count ? Number(count[1]) : null;
+  if (count) heading = heading.slice(0, count.index).trim();
+
+  const course = /^course\s+(\d+)\s*(?:[—–-]\s*)?(.*)$/i.exec(heading);
+  let number = course ? Number(course[1]) : null;
+  let title = course ? course[2].trim() : heading;
+
+  // The six-level slate writes both numbers in one heading: `Course 1 — Level 1 · …`.
+  const level = /^level\s+(\d+)\s*[·:—–-]\s*(.*)$/i.exec(title);
+  if (level) {
+    title = level[2].trim();
+    if (number == null) number = Number(level[1]);
+  }
+  return { number, title, declared };
 }
 
 /** Splits a block of lines where the `marker` headings are; the text before the first heading comes first. */

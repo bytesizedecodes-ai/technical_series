@@ -20,6 +20,3 @@ open, and what would be worth doing. Keep it short and true — remove what is d
   He decides when to commit, and whether the default branch `patchbay` merges it.
 - **The old database.** `patchbay/data/patchbay.db` stays on disk as a record of the Hermes era. The
   viewer never opens it; deleting it is his call.
-- **ep03's chosen pitch.** The four pitches of ep03 were exported from the old database to
-  `docs/pitches/ep03-cryptography.json` with the pitch he chose (the first) marked. Review it, and move
-  ep03 forward by prompting ZCode when ready.

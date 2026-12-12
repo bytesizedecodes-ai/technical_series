@@ -111,7 +111,7 @@ number. An episode that explains, draws and demonstrates (ep05: 39 screens, 35 c
 Suren's rule (2026-12-12, on the first build of Course 1 · Episode 1 — "i see too much fo words, no images
 reused int he screns… images shuld be created and re used across the 4 coruses we palnned… images creation is
 must for easy understanding"): image creation is mandatory, and the pictures are one library shared by all
-four courses.
+six levels.
 
 - **Every screen draws at least one picture.** The picture is the subject of the screen; the words name it.
   A screen of words alone is not built, whatever its category.
@@ -301,7 +301,7 @@ to crate images using mcp...simple computer image can be generate din html scree
 
 - **A picture on every screen**, and at most 40 of the episode's own words beside it. The ban on "cartoon
   icons" stands: the pictures are line drawings in the series' own line and colours.
-- **Drawn in code, in one library** (`src/components/Art.tsx`), reused across the four courses. Never an image
+- **Drawn in code, in one library** (`src/components/Art.tsx`), reused across the six levels. Never an image
   model, a photograph or a stock icon set.
 - **Real artifacts are not replaced.** A command, an output, a file's bytes and a quoted source stay as
   recorded; the picture carries the idea, the artifact carries the evidence.

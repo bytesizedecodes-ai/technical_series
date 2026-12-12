@@ -1,5 +1,5 @@
-// One course: every episode it plans, level by level and module by module, with the episode that was
-// made for each row and how far it has come. The glossary and the sources follow as written.
+// One programme: every course it plans, level by level and module by module, with the episode that
+// was made for each row and how far it has come. The glossary and the sources follow as written.
 import { api } from "../api.js";
 import { h, icon, num } from "../dom.js";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardHeader, CardTitle, Progress, ProgressIndicator } from "../components.js";
@@ -10,7 +10,7 @@ import { flags } from "../status.js";
 const episodeFor = (episodes, courseId, level, number) => episodes.find((episode) => episode.course?.id === courseId && episode.course.level === level && episode.course.number === number) ?? null;
 
 const askFor = (course, level, planned) =>
-  `Write the script for ${course.id}, course ${level.number} · episode ${planned.number}: "${planned.title}" (hook: ${planned.hook}; on screen: ${planned.artifact}). Follow the technical-video skill, then show me the script for approval.`;
+  `Write the script for ${course.id} C${level.number} · ${planned.number}: "${planned.title}" (level ${level.number}, episode ${planned.number}; hook: ${planned.hook}; on screen: ${planned.artifact}). Follow the technical-video skill, then show me the script for approval.`;
 
 const planRow = (course, level, planned, episode) =>
   h(
@@ -49,6 +49,8 @@ export function courseView(main, courseId, app) {
       h(
         "div",
         { class: "row small mono muted" },
+        `${num(course.levels.length)} courses`,
+        h("span", { class: "dotsep" }, "·"),
         `${num(total)} episodes planned`,
         h("span", { class: "dotsep" }, "·"),
         `${num(course.levels.reduce((n, level) => n + level.started, 0))} started`,
@@ -60,7 +62,7 @@ export function courseView(main, courseId, app) {
       ...course.levels.map((level) =>
         h(
           "section",
-          { class: "level" },
+          { class: "level", id: `c${level.number}` },
           h(
             "div",
             { class: "level__head" },
@@ -87,11 +89,14 @@ export function courseView(main, courseId, app) {
   const load = async () => {
     try {
       const [one, all] = await Promise.all([api.get(`/api/courses/${courseId}`), api.get("/api/episodes")]);
-      if (!main.contains(crumbs)) {
-        main.replaceChildren(crumbs, body);
-        window.scrollTo(0, 0);
-      }
+      const first = !main.contains(crumbs);
+      if (first) main.replaceChildren(crumbs, body);
       draw(one.course, all.episodes);
+      if (first) {
+        const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+        if (target) target.scrollIntoView({ block: "start" });
+        else window.scrollTo(0, 0);
+      }
     } catch (error) {
       body.replaceChildren(errorState(error.message, () => void load(), `Nothing to show for ${courseId}`));
       if (!main.contains(crumbs)) main.replaceChildren(crumbs, body);

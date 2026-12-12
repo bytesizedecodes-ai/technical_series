@@ -1,34 +1,25 @@
-// Every course, one card each: how many of its episodes are planned, started, rendered and published.
+// Every course (a level of a programme), one card each: how many of its episodes are planned,
+// started, rendered and published.
 import { api } from "../api.js";
 import { h, icon } from "../dom.js";
 import { Button, Card, CardDescription, CardHeader, CardTitle, Progress, ProgressIndicator } from "../components.js";
-import { emptyState, errorState, loadingState, markdown, pageHead } from "../ui.js";
+import { emptyState, errorState, loadingState, pageHead } from "../ui.js";
 
-/** A course as a card: its levels as rows, each with a bar of the episodes that have been started. */
-export function courseCard(course, { intro = false } = {}) {
-  const levels = course.levels ?? [];
-  const total = (key) => levels.reduce((n, level) => n + (Number(level[key]) || 0), 0);
-  const planned = total("declared") || levels.length;
-  const started = total("started");
-  const rendered = total("rendered");
-  const published = total("published");
+/** Every course in the curriculum, with the programme it belongs to. */
+export const courseEntries = (programmes) =>
+  (programmes ?? []).flatMap((programme) => (programme.levels ?? []).map((level) => ({ programme, level })));
+
+/** A course as a card, linking to its section of the programme page. */
+export function courseCard(programme, level) {
+  const planned = level.declared ?? level.episodes?.length ?? 0;
   return Card(
-    { as: "a", href: `/courses/${course.id}`, class: "course-card" },
-    CardHeader({}, CardTitle({}, course.title), CardDescription({}, `${started} of ${planned} episodes started · ${rendered} with a video · ${published} published`)),
-    intro && course.intro ? h("div", { class: "course-card__intro" }, ...[...markdown(course.intro).children].map((paragraph) => h("p", null, ...[...paragraph.childNodes]))) : null,
+    { as: "a", href: `/courses/${programme.id}#c${level.number}`, class: "course-card" },
+    CardHeader({}, CardTitle({}, `C${level.number} — ${level.title}`), CardDescription({}, `${programme.id} · ${level.started} of ${planned} episodes started · ${level.rendered} with a video · ${level.published} published`)),
     h(
       "div",
-      { class: "course-card__levels" },
-      ...levels.map((level) =>
-        h(
-          "div",
-          { class: "course-card__level" },
-          h("span", { class: "mono course-card__no" }, `C${level.number}`),
-          h("span", { class: "course-card__name" }, level.title),
-          Progress({ class: "course-card__bar", "aria-label": `${level.started} of ${level.declared ?? level.episodes?.length ?? 0} started` }, ProgressIndicator({ width: `${(level.declared ?? 0) ? (level.started / level.declared) * 100 : 0}%` })),
-          h("span", { class: "mono small muted nowrap" }, `${level.started}/${level.declared ?? level.episodes?.length ?? 0} started · ${level.rendered} video`),
-        ),
-      ),
+      { class: "course-card__progress" },
+      Progress({ class: "course-card__bar", "aria-label": `${level.started} of ${planned} started` }, ProgressIndicator({ width: planned ? (level.started / planned) * 100 : 0 })),
+      h("span", { class: "mono small muted nowrap" }, `${level.started}/${planned} started · ${level.rendered} video`),
     ),
   );
 }
@@ -38,12 +29,13 @@ export function coursesView(main, app) {
   const head = pageHead("Courses", null, Button({ as: "a", href: "/method", variant: "outline" }, icon("doc"), "Method"));
 
   const draw = (courses) => {
+    const entries = courseEntries(courses);
     head.querySelector(".count")?.remove();
-    head.querySelector("h1")?.append(h("span", { class: "count" }, courses.length));
+    head.querySelector("h1")?.append(h("span", { class: "count" }, entries.length));
     list.replaceChildren(
-      ...(courses.length
-        ? courses.map((course) => courseCard(course, { intro: true }))
-        : [Card({}, emptyState({ title: "No course yet", text: "A course is a document in docs/curriculum/: a title, and one table of episodes per level. Ask ZCode for one and it appears here." }))]),
+      ...(entries.length
+        ? entries.map(({ programme, level }) => courseCard(programme, level))
+        : [Card({}, emptyState({ title: "No course yet", text: "The curriculum is a document in docs/curriculum/: a title, and one table of episodes per course (level). Ask ZCode for one and it appears here." }))]),
     );
   };
 

@@ -54,15 +54,12 @@ export type Episode = {
   updated_at: number;
 };
 
-export type Pitch = { title: string; thesis: string; why_now: string; artifacts: string[]; sources: string[]; risk: string };
-export type PitchSet = { id: string; file: FileRef; title: string; created: string | null; seed: string | null; chosen: number | null; episode: string | null; pitches: Pitch[]; error: string | null };
-
 export type Change = FileRef & { episode_id: string | null; group: string };
 
 export type LevelView = Course["levels"][number] & { started: number; rendered: number; published: number };
 export type CourseView = Omit<Course, "levels"> & { file: FileRef; levels: LevelView[] };
 
-export type Catalog = { scanned_at: number; signature: string; courses: CourseView[]; episodes: Episode[]; pitches: PitchSet[]; changes: Change[] };
+export type Catalog = { scanned_at: number; signature: string; courses: CourseView[]; episodes: Episode[]; changes: Change[] };
 
 export type EpisodeSummary = {
   id: string;
@@ -340,31 +337,6 @@ function readEpisode(root: string, id: string, outFiles: FileRef[], rootSource: 
   };
 }
 
-function readPitches(root: string): PitchSet[] {
-  return listDir(root, "docs/pitches")
-    .filter((name) => /\.json$/i.test(name))
-    .map((name) => {
-      const file = stat(root, `docs/pitches/${name}`);
-      if (!file) return null;
-      const data = readJson<Record<string, unknown>>(root, file.path);
-      const pitches = Array.isArray(data?.pitches) ? (data.pitches as Pitch[]).filter((pitch) => pitch && typeof pitch === "object" && typeof pitch.title === "string") : [];
-      const text = (value: unknown) => (typeof value === "string" ? value : null);
-      return {
-        id: name.replace(/\.json$/i, ""),
-        file,
-        title: text(data?.title) ?? pitches[0]?.title ?? name,
-        created: text(data?.created),
-        seed: text(data?.seed),
-        chosen: Number.isInteger(data?.chosen) ? (data?.chosen as number) : null,
-        episode: text(data?.episode),
-        pitches,
-        error: !data ? `docs/pitches/${name} is not readable JSON.` : !Array.isArray(data.pitches) ? 'The file has no "pitches" list.' : null,
-      };
-    })
-    .filter((set): set is PitchSet => set != null)
-    .sort((a, b) => b.file.mtime - a.file.mtime);
-}
-
 function readCourses(root: string): CourseView[] {
   return listDir(root, "docs/curriculum")
     .filter((name) => /\.md$/i.test(name) && !/^readme$/i.test(name.replace(/\.md$/i, "")))
@@ -475,20 +447,17 @@ function signatureOf(files: FileRef[]): string {
 export function scan(root: string): Catalog {
   const outFiles = walk(root, "out");
   const courses = readCourses(root);
-  const pitches = readPitches(root);
   const rootSource = readText(root, "src/Root.tsx");
   const episodes: Episode[] = episodeIds(root, outFiles).map((id) => {
     const episode = readEpisode(root, id, outFiles, rootSource, courses);
     const linked = linkCourse(episode, courses);
     const { scriptTitle: _scriptTitle, sourcesHead: _sourcesHead, ...rest } = episode;
-    const chosenSet = pitches.find((set) => set.episode === id && set.chosen != null);
-    const chosen = chosenSet ? chosenSet.pitches[chosenSet.chosen as number] : undefined;
     return {
       ...rest,
       course: linked?.link ?? null,
       planned: linked?.planned ?? null,
       title: episode.meta?.title ?? episode.scriptTitle ?? linked?.planned.title ?? id,
-      thesis: episode.meta?.thesis ?? chosen?.thesis ?? null,
+      thesis: episode.meta?.thesis ?? null,
     };
   });
   const changes: Change[] = [];
@@ -511,7 +480,6 @@ export function scan(root: string): Catalog {
     }
   }
   for (const course of courses) changes.push({ ...course.file, episode_id: null, group: "course" });
-  for (const set of pitches) changes.push({ ...set.file, episode_id: set.episode, group: "pitches" });
   changes.sort((a, b) => b.mtime - a.mtime);
   for (const course of courses) {
     for (const level of course.levels) {
@@ -524,13 +492,13 @@ export function scan(root: string): Catalog {
       }
     }
   }
-  return { scanned_at: Math.floor(Date.now() / 1000), signature: signatureOf(changes), courses, episodes, pitches, changes };
+  return { scanned_at: Math.floor(Date.now() / 1000), signature: signatureOf(changes), courses, episodes, changes };
 }
 
 /** What the list pages need: every episode in one line each. */
 export const summaries = (catalog: Catalog): EpisodeSummary[] => catalog.episodes.map(episodeSummary).sort((a, b) => a.id.localeCompare(b.id));
 
-/** A short statement of each course for the home page. */
+/** A short statement of each programme and its courses for the home page. */
 export function courseProgress(catalog: Catalog) {
   return catalog.courses.map((course) => {
     const levels = course.levels.map((level) => ({ number: level.number, title: level.title, declared: level.declared ?? level.episodes.length, started: level.started, rendered: level.rendered, published: level.published }));

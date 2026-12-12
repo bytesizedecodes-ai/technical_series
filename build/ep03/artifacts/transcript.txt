@@ -1,74 +1,139 @@
+
 $ openssl version
 OpenSSL 3.6.2 7 Apr 2026 (Library: OpenSSL 3.6.2 7 Apr 2026)
+[exit 0]
 
-$ printf 'Meet me at the bridge at nine.\\n' > message.txt
-$ cat message.txt
-Meet me at the bridge at nine.
-$ wc -c message.txt
-31 message.txt
-$ file message.txt
-message.txt: ASCII text
-$ xxd message.txt
-00000000: 4d65 6574 206d 6520 6174 2074 6865 2062  Meet me at the b
-00000010: 7269 6467 6520 6174 206e 696e 652e 0a    ridge at nine..
+$ xxd -v 2>&1 | head -1
+xxd 2025-08-24 by Juergen Weigert et al.
+[exit 0]
 
-$ openssl enc -aes-256-cbc -pbkdf2 -in message.txt -out message.enc -pass pass:river-lantern-77
-$ wc -c message.enc
-48 message.enc
-$ file message.enc
-message.enc: openssl enc'd data with salted password
-$ xxd message.enc
-00000000: 5361 6c74 6564 5f5f c5c3 80e1 d9bc ef1a  Salted__........
-00000010: c7ae 466d be7c bca3 4a98 5e82 75e7 dc25  ..Fm.|..J.^.u..%
-00000020: ca35 ba17 665b 8600 29ae 998b ef74 a4ce  .5..f[..)....t..
+$ uname -srm
+Darwin 27.2.0 arm64
+[exit 0]
 
-$ openssl enc -d -aes-256-cbc -pbkdf2 -in message.enc -out message.dec -pass pass:river-lantern-77
-$ cat message.dec
-Meet me at the bridge at nine.
-$ cmp message.txt message.dec && echo "IDENTICAL"
-IDENTICAL
+$ date -u
+Sat Dec 12 11:41:50 UTC 2026
+[exit 0]
 
-$ openssl enc -d -aes-256-cbc -pbkdf2 -in message.enc -out /dev/null -pass pass:river-lantern-78
-exit=1
-[stderr:]
+$ printf "Meet me at the fountain.\n" > note.txt
+[exit 0]
+
+$ cat note.txt
+Meet me at the fountain.
+[exit 0]
+
+$ wc -c note.txt
+      25 note.txt
+[exit 0]
+
+$ xxd note.txt
+00000000: 4d65 6574 206d 6520 6174 2074 6865 2066  Meet me at the f
+00000010: 6f75 6e74 6169 6e2e 0a                   ountain..
+[exit 0]
+
+$ openssl enc -aes-256-cbc -pbkdf2 -salt -in note.txt -out note.enc -pass pass:paper-tiger-42
+[exit 0]
+
+$ wc -c note.txt note.enc
+      25 note.txt
+      48 note.enc
+      73 total
+[exit 0]
+
+$ xxd note.enc
+00000000: 5361 6c74 6564 5f5f 9359 b56b dd13 06cc  Salted__.Y.k....
+00000010: 475c 9ff9 4039 5f83 085e 55d7 a8f9 311f  G\..@9_..^U...1.
+00000020: c8c5 b1e0 d02a 599b ca9b dc76 9644 ba59  .....*Y....v.D.Y
+[exit 0]
+
+$ head -c 8 note.enc; echo
+Salted__
+[exit 0]
+
+$ strings note.enc
+Salted__
+[exit 0]
+
+$ grep -c fountain note.enc
+0
+[exit 1]
+
+$ openssl enc -d -aes-256-cbc -pbkdf2 -in note.enc -out wrong.dec -pass pass:paper-tiger-43
 bad decrypt
-001347F401000000:error:1C800064:Provider routines:ossl_cipher_unpadblock:bad decrypt:providers/implementations/ciphers/ciphercommon_block.c:107:
+00D30BFB01000000:error:1C800064:Provider routines:ossl_cipher_unpadblock:bad decrypt:providers/implementations/ciphers/ciphercommon_block.c:107:
+[exit 1]
 
-$ openssl enc -d -aes-256-cbc -pbkdf2 -in message.enc -out /dev/null -pass pass:river-lantern-78 (second run, full error)
-bad decrypt
-001347F401000000:error:1C800064:Provider routines:ossl_cipher_unpadblock:bad decrypt:providers/implementations/ciphers/ciphercommon_block.c:107:
-exit=1
+$ wc -c wrong.dec
+      16 wrong.dec
+[exit 0]
 
-$ openssl enc -aes-256-cbc -pbkdf2 -P -pass pass:river-lantern-77   (prints derived key, no encryption)
-salt=24ABC83FE2821F1B
-key=3A06E97B1B1BCAD41243B1F10BED419CA3BEBD1E2AFC9E6FAFABA7E6A9430941
-iv =E05A978D8118B989AB3F22707EEA8BA6
+$ xxd wrong.dec
+00000000: 58cf 0388 8175 5385 8f32 9f14 8652 42f5  X....uS..2...RB.
+[exit 0]
 
-$ base64 message.txt   (encoding, not encryption — reversible with no key)
-base64: invalid argument message.txt
-Usage:	base64 [-Ddh] [-b num] [-i in_file] [-o out_file]
-  -b, --break       break encoded output up into lines of length num
-  -D, -d, --decode  decode input
-  -h, --help        display this message
-  -i, --input       input file (default: "-" for stdin)
-  -o, --output      output file (default: "-" for stdout)
-$ base64 -d <<< $(base64 message.txt)
-base64: invalid argument message.txt
-Usage:	base64 [-Ddh] [-b num] [-i in_file] [-o out_file]
-  -b, --break       break encoded output up into lines of length num
-  -D, -d, --decode  decode input
-  -h, --help        display this message
-  -i, --input       input file (default: "-" for stdin)
-  -o, --output      output file (default: "-" for stdout)
+$ openssl enc -d -aes-256-cbc -pbkdf2 -in note.enc -out note.dec -pass pass:paper-tiger-42
+[exit 0]
 
-### Fixed-salt key comparison (added 2026-12-10)
-$ xxd -s 8 -l 8 -p message.enc   # the salt stored in the file
-c5c380e1d9bcef1a
-$ openssl enc -aes-256-cbc -pbkdf2 -P -S C5C380E1D9BCEF1A -pass pass:river-lantern-77
-salt=C5C380E1D9BCEF1A
-key=0BF207E204AD35F95DAFCA3A453ABCB5BA9449185EA66EB7F67CE1C98836D09D
-iv =C5FABEB32AD82174AD59E502ADE1C619
-$ openssl enc -aes-256-cbc -pbkdf2 -P -S C5C380E1D9BCEF1A -pass pass:river-lantern-78
-salt=C5C380E1D9BCEF1A
-key=7DA369721E4787DBE7EB763C7F205932762E3741C28CE9081E93FBE553641484
-iv =3390C66E7EAD8C684699D86A6A82847D
+$ cat note.dec
+Meet me at the fountain.
+[exit 0]
+
+$ cmp note.txt note.dec && echo identical
+identical
+[exit 0]
+
+$ openssl enc -aes-256-cbc -pbkdf2 -salt -in note.txt -out note-second.enc -pass pass:summer-rain-90
+[exit 0]
+
+$ wc -c note-second.enc
+      48 note-second.enc
+[exit 0]
+
+$ xxd note-second.enc
+00000000: 5361 6c74 6564 5f5f d716 e644 3bd6 6b8d  Salted__...D;.k.
+00000010: 4d8b 23de c52a afa2 b326 1ecc 54e7 dace  M.#..*...&..T...
+00000020: 83f6 0e6d 18de 5987 def3 45f5 e6f0 e915  ...m..Y...E.....
+[exit 0]
+
+$ cmp -l note.enc note-second.enc | wc -l
+      39
+[exit 0]
+
+$ openssl enc -aes-256-cbc -pbkdf2 -salt -in note.txt -out note-again.enc -pass pass:paper-tiger-42
+[exit 0]
+
+$ wc -c note-again.enc
+      48 note-again.enc
+[exit 0]
+
+$ xxd note-again.enc
+00000000: 5361 6c74 6564 5f5f 59dc 04a4 84ed f1bf  Salted__Y.......
+00000010: 71b3 966f 5631 3dec 14b5 8025 ef67 1e87  q..oV1=....%.g..
+00000020: c9a9 5c00 e96c 8169 2823 2007 a000 664b  ..\..l.i(# ...fK
+[exit 0]
+
+$ cmp -l note.enc note-again.enc | wc -l
+      40
+[exit 0]
+
+$ cp note.enc changed.enc
+[exit 0]
+
+$ printf "\x00" | dd of=changed.enc bs=1 seek=20 conv=notrunc status=none
+[exit 0]
+
+$ openssl enc -d -aes-256-cbc -pbkdf2 -in changed.enc -out changed.dec -pass pass:paper-tiger-42
+[exit 0]
+
+$ xxd changed.dec
+00000000: ad14 80ee 3233 0c4e 4503 184a e04f 07e2  ....23.NE..J.O..
+00000010: 6f75 6e74 2169 6e2e 0a                   ount!in..
+[exit 0]
+
+$ tail -c 9 changed.dec
+ount!in.
+[exit 0]
+
+$ cmp note.txt changed.dec && echo identical
+note.txt changed.dec differ: char 1, line 1
+[exit 1]

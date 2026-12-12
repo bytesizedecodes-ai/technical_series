@@ -79,8 +79,11 @@ blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply 
   per-cue `<cue>.m4a` or per-scene `scene-<sceneId>.m4a`); a take replaces the clone for its cue.
 - `build/<ep>/` — `episode-brief.md`, `sources.md`, `voiceover-script.md`, `captions.srt`,
   `youtube/package.md`; narration chunks and the draft track are regenerated and not committed.
-- `out/` — what is uploaded to YouTube (`<ep>-<slug>.mp4`, `<ep>-<slug>.srt`, `<ep>-thumbnail.png`) and
-  `stills/` review frames per render (`<ep>/<tag>/manifest.json` and, from the storyboard, `review.md`).
+- `out/course-<level>/<module>.episode<number>/` — what is uploaded to YouTube, one folder per episode
+  inside its course's (Suren's layout, 2026-12-12): `<slug>.mp4`, `<slug>.srt`, `thumbnail.png` and a copy
+  of the package. `scripts/deliver.mjs` names the folder from `meta.json` and the course plan (Module A is
+  00); `npm run render` writes here and `npm run deliver -- <ep>` (re)copies captions and package. And
+  `out/stills/` review frames per render (`<ep>/<tag>/manifest.json` and, from the storyboard, `review.md`).
 - `docs/artwork/` — the thumbnail template every episode's thumbnail follows, and artwork plates.
 - `patchbay/` — Patchbay, the local read-only viewer for everything this repo makes (screens, videos,
   courses, pitches; see `patchbay/README.md`, `patchbay/DEVELOPING.md` is the map of its code). It never
@@ -94,12 +97,14 @@ blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply 
 | --- | --- |
 | Export human recording sheet | `npm run voice -- <ep> --script` |
 | Print what each cue will say (pronunciation check) | `npm run voice -- <ep> --check` |
+| Check a script by rule (pace setting, cue ids, later-episode terms, the bridge cue) and, once built, the narration's pace | `npm run script -- <ep>` |
 | Build narration + `timeline.json` + `.srt` (cloned voice + human takes) | `npm run voice -- <ep>` |
 | Render one review frame per cue + contact sheets + manifest + `review.md` | `npm run still -- <ep> --tag <tag>` |
 | Open interactive Remotion preview | `npm run studio` |
 | TypeScript check + the design check (type floor, storyboard, no flashing screen, nothing personal) | `npm run typecheck` |
-| Render the YouTube thumbnail (`out/<ep>-thumbnail.png`, 3840x2160 PNG) | `npm run thumbnail -- <ep>` |
-| Render final MP4 + copy `.srt` + make the thumbnail | `npm run render -- <ep>` |
+| Render the YouTube thumbnail (3840x2160 PNG, into the episode's upload folder) | `npm run thumbnail -- <ep>` |
+| Render final MP4 + copy `.srt` + make the thumbnail (all into the episode's upload folder) | `npm run render -- <ep>` |
+| Copy captions + package into the episode's upload folder and list what is there | `npm run deliver -- <ep>` |
 | Start Patchbay (the viewer) | `cd patchbay && npm start` → `http://127.0.0.1:4173` |
 | Patchbay tests and type check | `cd patchbay && npm test` · `cd patchbay && npm run typecheck` |
 
@@ -141,7 +146,8 @@ skill; the review of item 2 is `technical-video-visual-review`'s.
    - `ffmpeg -af ebur128`: integrated loudness near `-16 LUFS`.
    - Audio-vs-timeline RMS check confirming every caption window has active audio energy.
    - 2x2 frame sheet extracted directly from the final MP4 and visually inspected.
-5. Thumbnail `out/<ep>-thumbnail.png`: 3840x2160 PNG under 50 MB; differs from
+5. Thumbnail `thumbnail.png` in the episode's upload folder (`out/course-<level>/<module>.episode<N>/`):
+   3840x2160 PNG under 50 MB; differs from
    `docs/artwork/thumbnail-template.png` only in the course number, the title lines and the episode
    number; its title is legible at about 320 px wide.
 6. Report exact file paths (film, captions, thumbnail, package), verification metrics, the narration
@@ -150,25 +156,34 @@ skill; the review of item 2 is `technical-video-visual-review`'s.
 ## How Episodes Get Made — the ZCode workflow
 
 There is no agent team. ZCode does every pass, prompted by Suren in the ZCode app; Patchbay is only a
-viewer. An episode moves through **three passes** with a gate after each, and every approval happens in
-chat, from Suren — never from a file state, a step being next, or ZCode's own judgement:
+viewer. An episode moves through **three passes**, with Suren's gate after the second and the third, and
+every approval happens in chat, from Suren — never from a file state, a step being next, or ZCode's own
+judgement. The script has no gate (his word, 2026-12-12: ZCode validates and fixes it, and he trusts
+that); its review is automatic and is described under the research pass.
 
 1. **Research pass** — plan the episode (`technical-episode-planning`), verify primary sources
    (`technical-research-and-fact-checking`), write `build/<ep>/episode-brief.md`,
    `build/<ep>/sources.md` and `src/episodes/<ep>/script.json` (`technical-instructional-script`), and
    the thumbnail title in `src/episodes/<ep>/meta.json` (`youtube-thumbnail-and-title`); run
-   `npm run voice -- <ep> --check` and `npm run thumbnail -- <ep>`. The review checklist audits
-   claims against sources, the term check, the hook chain, and the thumbnail. **Gate: Suren approves
-   the script and the thumbnail** (the brief with them).
+   `npm run voice -- <ep> --check` and `npm run thumbnail -- <ep>`. **The script review then runs
+   without a gate**: `npm run script -- <ep>` (the pace setting, cue ids, terms that belong to a later
+   episode, the bridge cue), and an independent read of the script against the review checklist
+   (`technical-instructional-script`) — claims against sources, the term check, the hook chain, the
+   knowledge check, the thumbnail title. Every finding is fixed before Pass 2 starts; the findings and
+   the fixes are recorded in the brief and reported to Suren with the scenes.
 2. **Build pass** — `npm run voice -- <ep>` (`technical-voice-production`), write the storyboard
    (`storyboard.json`, `technical-visual-storyboard`), build the scenes from the shared components
    (`technical-remotion-scene-builder`), `npm run typecheck`, `npm run still -- <ep> --tag <N>` and
-   review the frames (`technical-video-visual-review`), and present them.
-   **Gate: Suren approves the scenes** (and drops real takes into `voice/<ep>/` whenever ready — every
-   build merges what is there).
+   review the frames (`technical-video-visual-review`), and present them with the thumbnail image and
+   the proposed YouTube title.
+   **Gate: Suren approves the scenes, the thumbnail and the YouTube title** (and drops real takes into
+   `voice/<ep>/` whenever ready — every build merges what is there).
 3. **Render pass** — `npm run render -- <ep>` and the full verification (ffprobe / ebur128 / caption-window
    energy / 2×2 sheet / thumbnail) (`technical-video-render-and-verify`), and the YouTube upload package
-   (film, captions, thumbnail, `build/<ep>/youtube/package.md` — `youtube-publishing-and-monetization`).
+   (`build/<ep>/youtube/package.md` — `youtube-publishing-and-monetization`). The render puts the film,
+   its captions, the thumbnail and a copy of the package in the episode's **upload folder**
+   (`out/course-<level>/<module>.episode<number>/`, named by `scripts/deliver.mjs`; `npm run deliver -- <ep>`
+   re-copies captions and package after a change) — the four files Suren uploads to YouTube Studio.
    **Gate: Suren watches the master
    and approves**; he uploads the `.mp4`, the `.srt`, the thumbnail and the package's text to YouTube
    Studio himself.
@@ -177,5 +192,6 @@ Each pass's instructions and checklists live in its skill: the evidence-classifi
 `technical-research-and-fact-checking`, the script review (the hook chain and the term check) in
 `technical-instructional-script`. The teaching rules live in `docs/curriculum/README.md`; what every screen
 must look like lives in `.agents/skills/professional-technical-video-design/SKILL.md`; the lessons of past
-episodes live in `.agents/skills/technical-video/references/episode-0-lessons.md`. No skill approves its own
-output or skips a gate. There is no task board: the files on disk are the record, and Patchbay shows them.
+episodes live in `.agents/skills/technical-video/references/` (`episode-0-lessons.md`,
+`episode-1-lessons.md`). No skill approves its own output or skips a gate. There is no task board: the files
+on disk are the record, and Patchbay shows them.

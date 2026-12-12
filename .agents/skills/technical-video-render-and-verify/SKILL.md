@@ -35,8 +35,9 @@ Use only after the user explicitly approves the scenes at Gate 2. If approval is
 - Check that no personal or repository information appears in narration, screens, captions or metadata.
 
 ### 2. Render with the approved pipeline
-`npm run render -- <ep>` (`scripts/render.mjs`) produces `out/<ep>-<slug>.mp4`, copies the captions beside it
-as `out/<ep>-<slug>.srt`, and makes `out/<ep>-thumbnail.png` again. It checks the thumbnail title before it
+`npm run render -- <ep>` (`scripts/render.mjs`) renders the film into the episode's upload folder —
+`out/course-<level>/<module>.episode<number>/<slug>.mp4`, named by `scripts/deliver.mjs` — copies the captions
+beside it as `<slug>.srt`, copies `build/<ep>/youtube/package.md` there, and makes `thumbnail.png` there again. It checks the thumbnail title before it
 starts the long render, so a missing one stops the run at once with the line to add. The slug comes from
 `--slug`, then `meta.json`, then the script's title.
 
@@ -83,9 +84,8 @@ Report actual command results, measured metrics, output paths, narration provena
 
 ## Output contract
 Use the existing project output paths and names:
-- `out/<ep>-<slug>.mp4`;
-- `out/<ep>-<slug>.srt`;
-- `out/<ep>-thumbnail.png`;
+- the upload folder `out/course-<level>/<module>.episode<number>/` (`scripts/deliver.mjs` names it):
+  `<slug>.mp4`, `<slug>.srt`, `thumbnail.png`, `package.md`;
 - `build/<ep>/youtube/package.md`, written beside this skill by `youtube-publishing-and-monetization`.
 
 The verification report is given **in chat**, for Gate 3; the repository has no report file. Do not invent file

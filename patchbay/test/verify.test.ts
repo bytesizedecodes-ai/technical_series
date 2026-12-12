@@ -16,7 +16,8 @@ const has = (tool: string) => {
   }
 };
 const FFMPEG = has("ffmpeg") && has("ffprobe");
-const EP01 = path.join(REPO, "out/ep01-session-cookie.mp4");
+const MASTER = path.join(REPO, "out/course-1/00.episode1/what-is-cryptography.mp4");
+const MASTER_EP = "ep03";
 
 const EBUR = `[Parsed_ebur128_0 @ 0x7] t: 0.099979 TARGET:-23 LUFS    M: -70.0 LUFS S: -70.0 LUFS     I: -70.0 LUFS       LRA:   0.0 LU
 [Parsed_ebur128_0 @ 0x7] t: 165.699979 TARGET:-23 LUFS    M:   nan S:   nan     I: -16.2 LUFS       LRA:   2.8 LU  TPK:  -4.5  -4.5 dBFS
@@ -138,13 +139,13 @@ test("the verification sheet and frames come out of the encoded file", { skip: F
   }
 });
 
-test("the real ep01 master passes the pre-delivery checklist", { skip: FFMPEG && fs.existsSync(EP01) ? false : "ep01 master or ffmpeg not available" }, async () => {
-  const timeline = JSON.parse(fs.readFileSync(path.join(REPO, "src/episodes/ep01/timeline.json"), "utf8")) as {
+test("the delivered master passes the pre-delivery checklist", { skip: FFMPEG && fs.existsSync(MASTER) ? false : "the delivered master or ffmpeg is not on disk" }, async () => {
+  const timeline = JSON.parse(fs.readFileSync(path.join(REPO, `src/episodes/${MASTER_EP}/timeline.json`), "utf8")) as {
     duration: number;
     scenes: { captions: { cue: string; start: number; end: number }[] }[];
   };
   const windows = timeline.scenes.flatMap((scene) => scene.captions.map((caption) => ({ cue: caption.cue, start: caption.start, end: caption.end })));
-  const result = await verifyVideo(EP01, windows, timeline.duration);
+  const result = await verifyVideo(MASTER, windows, timeline.duration);
   assert.equal(result.pass, true, result.checks.filter((check) => !check.pass).map((check) => `${check.name}: ${check.actual}`).join("; "));
   assert.equal(result.captions.with_audio, windows.length);
 });

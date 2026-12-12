@@ -228,7 +228,8 @@ export const Table: React.FC<{ t: number; columns: ReactNode[]; widths: string; 
           }}
         >
           {row.cells.map((cell, j) => (
-            <div key={j}>{cell}</div>
+            // A plain string is body text at 26 px; an element keeps the style it brings.
+            <div key={j}>{typeof cell === "string" ? <div style={text(26, C.charcoal)}>{cell}</div> : cell}</div>
           ))}
         </div>
       </Show>

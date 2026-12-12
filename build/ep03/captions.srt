@@ -1,299 +1,219 @@
 1
-00:00:01,000 --> 00:00:08,046
-Here is a sentence, sitting in a file called message.txt: meet me at the bridge at nine.
+00:00:01,000 --> 00:00:08,108
+Here is the lock the last episode promised. One sentence, saved in a text file: meet me at the fountain.
 
 2
-00:00:08,346 --> 00:00:15,079
-One command later, the file reads like this: 48 bytes, and not a word of it is readable.
+00:00:08,508 --> 00:00:19,057
+One command locks it. You do not need its words yet. Run it, and out comes a second file: 48 bytes, and no trace of the sentence.
 
 3
-00:00:15,379 --> 00:00:21,348
-The same command in reverse, with the same password, hands the sentence back exactly.
+00:00:19,457 --> 00:00:28,341
+Search that file for the word fountain, and the answer is 0. The file is right there, in plain sight. What it means is not.
 
 4
-00:00:21,648 --> 00:00:27,431
-With a password that is wrong by one digit, it refuses with two words: bad decrypt.
+00:00:28,841 --> 00:00:34,924
+This is cryptography at work. It hides what data means, not the data itself.
 
 5
-00:00:27,731 --> 00:00:38,177
-That is cryptography: transforming a readable message into unreadable ciphertext with a key, so that only someone holding the right key can read it.
+00:00:36,824 --> 00:00:47,326
+In the last episode, a listener on the line read a login as plain letters. The same login on the secure line came out as blocks of bytes that said nothing.
 
 6
-00:00:38,827 --> 00:00:48,066
-A password manager keeps every login you own inside one encrypted file, called a vault, and the only way in is your master password.
+00:00:47,726 --> 00:00:55,989
+The difference was the kind of lock you just saw. One login travelled as it was written. The other travelled encrypted.
 
 7
-00:00:48,346 --> 00:00:53,947
-Forget the master password, and the company cannot get your data back, and that is not a bug.
+00:00:56,489 --> 00:01:06,704
+A file saved on a laptop is data at rest, and a laptop can be taken. The thief holds the file. Whether they hold what it means depends on the lock.
 
 8
-00:00:54,227 --> 00:01:02,278
-Bitwarden's documentation says it plainly: it has "no way to access, retrieve, or reset your master password."
+00:01:07,204 --> 00:01:13,860
+By the end of this episode you will name the three parts of that lock, and see them in any file locked this way.
 
 9
-00:01:02,558 --> 00:01:08,338
-Its security whitepaper adds that it never stores, and cannot access, your cryptographic keys.
+00:01:14,260 --> 00:01:17,715
+So take the lock apart, and give every part its name.
 
 10
-00:01:08,618 --> 00:01:15,592
-Your vault is ciphertext; the key comes from that password; and the company never holds the key.
+00:01:18,415 --> 00:01:27,005
+Start with the file before the lock. It holds the sentence, and anyone who opens it can read it. Data like that is called plaintext.
 
 11
-00:01:15,872 --> 00:01:23,075
-The same fact cuts the other way: someone who copies the vault file walks away with ciphertext, not your logins.
+00:01:27,505 --> 00:01:36,469
+Then the file after the lock: 48 bytes. Open it, and you cannot read it. Data in its locked form is called ciphertext.
 
 12
-00:01:23,355 --> 00:01:29,564
-Whoever holds the key can read the message; everyone else gets what you saw in the first scene.
+00:01:36,969 --> 00:01:43,254
+And the step from one to the other is encryption: changing data so that it hides what it used to mean.
 
 13
-00:01:29,844 --> 00:01:36,133
-Every algorithm, every protocol, and every headline in the rest of this course comes back to that one rule.
+00:01:43,754 --> 00:01:54,122
+Plaintext, encryption, ciphertext. Already you can describe what happened: the text file was encrypted, so the new file is ciphertext.
 
 14
-00:01:36,833 --> 00:01:44,328
-So let's name what you just saw, piece by piece, starting with the sentence itself before any command touched it.
+00:01:54,622 --> 00:02:06,161
+One honest detail. The first 16 bytes are not the sentence. They hold a label the tool writes by default, and a fresh random value. The locked sentence comes after.
 
 15
-00:01:44,608 --> 00:01:50,340
-The readable original, the thing you could open in any text editor, is called the plaintext.
+00:02:06,661 --> 00:02:15,784
+Now the word for the whole craft. Cryptography is the art of changing data so that its meaning is hidden, and of bringing that meaning back.
 
 16
-00:01:50,620 --> 00:01:58,097
-The tool xxd prints a file the way the computer stores it: two hexadecimal characters per byte.
+00:02:16,284 --> 00:02:25,697
+Cryptography has other jobs too, and later episodes take them one by one. This episode is about the first one: hiding what data means.
 
 17
-00:01:58,377 --> 00:02:04,961
-It already ships with every Mac and almost every Linux machine, so you can do this to any file you own.
+00:02:26,097 --> 00:02:34,859
+Which leaves one question, and the command line already showed the answer. What was the lock given, to turn plaintext into ciphertext?
 
 18
-00:02:05,241 --> 00:02:13,938
-4D is the code for a capital M; 65 is a lowercase e; the column on the right just shows those same bytes as letters.
+00:02:36,559 --> 00:02:49,143
+Look at the end of the command, the line you type. After the word pass comes a colon, then a secret phrase. It was typed on the command line, and the locked file never stores it.
 
 19
-00:02:14,218 --> 00:02:22,435
-A byte is one character's worth of storage; this file is 31 bytes, which is the 30 characters of the sentence plus a newline at the end.
+00:02:49,643 --> 00:02:57,850
+The rest of the line holds names you do not need yet. They are for later episodes. Today only the secret phrase matters.
 
 20
-00:02:22,715 --> 00:02:28,301
-That 2E near the end is the full stop, and the 0A after it is the newline.
+00:02:58,350 --> 00:03:09,851
+From that phrase the tool makes the key. A key is the input the lock needs to turn data into ciphertext, and back. Without it, the file stays ciphertext.
 
 21
-00:02:28,581 --> 00:02:36,268
-Because every byte maps straight to a letter, anyone can read this file; no key is required; that is what plaintext means.
+00:03:10,351 --> 00:03:18,937
+So the secret phrase is the thing to keep. The file can travel anywhere and be seen by anyone. The phrase stays with you.
 
 22
-00:02:36,548 --> 00:02:45,366
-The reason to look at it this way: a file is just bytes, and bytes are just numbers, and that is all the computer ever sees.
+00:03:19,437 --> 00:03:29,908
+And here is one thing the secret phrase does not decide: what the locked file looks like. This tool stirs a fresh random value into every file it locks.
 
 23
-00:02:47,266 --> 00:02:52,336
-Now the command that turned it into the unreadable version, one flag at a time.
+00:03:30,308 --> 00:03:40,066
+Lock the same sentence twice, with the same phrase, and you get two different files. So a file that looks different tells you nothing about the key.
 
 24
-00:02:52,616 --> 00:03:07,014
-openssl enc selects the encryption tool; -aes-256-cbc names the lock; -pbkdf2 turns the password into a key.
+00:03:40,566 --> 00:03:47,675
+What the secret phrase decides is whether the sentence comes back. For that, the lock needs to run the other way.
 
 25
-00:03:07,294 --> 00:03:14,232
-You do not need those last two yet; they get their own episodes later; today they are just the name of the lock.
+00:03:49,375 --> 00:04:01,231
+Unlocking is the same command, with one letter added near the front: d, for decrypt. The locked file goes in, a new file comes out. And the secret phrase is the same.
 
 26
-00:03:14,512 --> 00:03:22,065
--in is the plaintext file; -out is where the result goes; -pass is the password.
+00:04:01,731 --> 00:04:09,998
+Run it. Open the new file: meet me at the fountain. It is the original file, all 25 bytes.
 
 27
-00:03:22,345 --> 00:03:29,769
-Press enter, and nothing is printed; a second file just appears on disk: message.enc.
+00:04:10,498 --> 00:04:16,025
+That step is decryption: turning ciphertext back into the plaintext it came from.
 
 28
-00:03:30,049 --> 00:03:38,127
-48 bytes, where the original was 31; encrypted files are not smaller, and sometimes they are a little larger.
+00:04:16,525 --> 00:04:23,666
+Now change the secret phrase by one character. The last number is 43 instead of 42.
 
 29
-00:03:38,407 --> 00:03:46,589
-This is the ciphertext: the same message, transformed so that the bytes no longer mean anything as text.
+00:04:24,166 --> 00:04:30,976
+This time the tool stops, with two words: bad decrypt. The sentence does not come back.
 
 30
-00:03:46,869 --> 00:03:55,471
-The file command agrees: the original was ASCII text; this one is "openssl enc'd data with salted password".
+00:04:31,476 --> 00:04:39,987
+So a locked file does not remember its secret. Anyone can hold the 48 bytes. Without the phrase, it says nothing to them.
 
 31
-00:03:55,751 --> 00:04:06,749
-The first eight bytes spell out "Salted__"; that is OpenSSL's own label for the file, not part of your message; ignore it for now.
+00:04:40,487 --> 00:04:44,606
+Encryption and decryption. Two directions, one key.
 
 32
-00:04:07,029 --> 00:04:14,594
-Everything after that label is punctuation and gibberish in the right-hand column; there is no line of text left to read.
+00:04:45,006 --> 00:04:50,687
+That is the whole lock: plaintext, a key, ciphertext, and the same key to get back.
 
 33
-00:04:14,874 --> 00:04:22,762
-The password you typed appears nowhere in that output; OpenSSL used it to build the key, and then dropped it.
+00:04:52,387 --> 00:05:00,447
+The easy picture is a padlock. But a padlock keeps people away from what it protects. This lock does not.
 
 34
-00:04:23,042 --> 00:04:29,855
-Nothing was hidden or scrambled for show; the bytes were transformed, and the only way back is the key.
+00:05:00,947 --> 00:05:11,008
+Anyone can copy the locked file, send it, store it on a server. In transit or at rest, it is in plain sight the whole way. Without the key, they cannot read it.
 
 35
-00:04:31,955 --> 00:04:38,475
-Which leaves the key: the one part of this whole exchange that is secret, and the only part that has to be.
+00:05:11,508 --> 00:05:19,515
+That is what the title means. Locking a message in plain sight: the data is visible, and its meaning is not.
 
 36
-00:04:38,755 --> 00:04:49,226
-You typed a password, river-lantern-77, and OpenSSL turned it into a key: exactly 32 bytes, no matter how long the password is.
+00:05:20,015 --> 00:05:30,305
+It is what the listener in the last episode ran into. They recorded every byte of the secure login. The bytes that carried it were ciphertext, locked in front of them.
 
 37
-00:04:49,506 --> 00:04:57,251
-How that happens is a topic of its own later; what matters now is that the same password always produces the same key.
+00:05:30,805 --> 00:05:40,438
+Now the limit, and it matters. This command's check that the file is unchanged is weak, and a change can slip past it.
 
 38
-00:04:57,531 --> 00:05:07,432
-The key is the one value that fits this lock; it is not something you type into a website; it is a number the cipher mixes into every byte it outputs.
+00:05:40,938 --> 00:05:49,964
+I changed one byte of the locked file, then unlocked it with the right phrase. No error. Out came a file, and the file was wrong.
 
 39
-00:05:07,712 --> 00:05:18,143
-Notice what OpenSSL did not do: it did not store the key anywhere in the file; the file holds ciphertext and a label, nothing more.
+00:05:50,464 --> 00:05:59,129
+So locking is one job. Noticing a change is another, and this command was never built for it. Its own manual says so.
 
 40
-00:05:18,423 --> 00:05:25,842
-So reverse it: the same command with -d for decrypt, the same lock, and the same password.
+00:06:00,829 --> 00:06:11,581
+Now you. Everything here ran in a terminal. Locking and unlocking took one tool, OpenSSL. You can run the lock and the unlock yourself.
 
 41
-00:05:26,122 --> 00:05:34,635
-Out comes the original sentence, and cmp confirms it is byte-for-byte identical to message.txt.
+00:06:11,981 --> 00:06:23,778
+Step one. Save a sentence in a text file. Mine says: meet me at the fountain. That is 25 bytes: the letters, the spaces, the full stop, and the mark that ends the line.
 
 42
-00:05:34,915 --> 00:05:45,860
-Now change the password's last digit from a seven to an eight; one character different, and the key that comes out is a completely different thirty-two bytes.
+00:06:24,278 --> 00:06:37,072
+Step two. Lock it with this command. Today you need only one part of it: pass, a colon, and your own secret phrase. The other names belong to later episodes.
 
 43
-00:05:46,140 --> 00:05:55,505
-OpenSSL refuses: "bad decrypt" on the error stream, and an exit code of 1, which is a program's way of saying it failed.
+00:06:37,672 --> 00:06:46,286
+Press enter. Nothing is printed. Ask for the size: this sentence takes 25 bytes in, and 48 out.
 
 44
-00:05:55,785 --> 00:06:04,956
-The long line underneath is OpenSSL's internal location for the failure; you do not need to read it; the two words at the top are the message.
+00:06:46,786 --> 00:07:00,317
+Step three. Unlock it: the same line, with a d added, the locked file going in, a new file coming out, and the same secret phrase. Open the result, and there is your sentence.
 
 45
-00:06:05,236 --> 00:06:12,243
-The wrong key still transforms the bytes; the result just is not your message, and the tool can tell.
+00:07:00,817 --> 00:07:07,266
+Compare the two files to be sure. When there is no difference, this line prints the word identical.
 
 46
-00:06:12,523 --> 00:06:18,600
-It cannot tell you what the right key is, or how close you were; only that this one is not it.
+00:07:07,766 --> 00:07:15,861
+Step four. Run the unlock once with a phrase that is wrong. Expect it to stop: bad decrypt.
 
 47
-00:06:18,880 --> 00:06:26,315
-And bad decrypt does not mean the file is damaged; the file is exactly as it was; it means the key is wrong.
+00:07:16,361 --> 00:07:26,771
+Step five, and do not be surprised. Lock the same sentence again, with the same phrase. The new file differs from the first.
 
 48
-00:06:26,595 --> 00:06:36,036
-So the ciphertext can sit anywhere: on a server, in a backup, in a thief's copy; it stays unreadable as long as the key stays with you.
+00:07:27,171 --> 00:07:35,201
+That is the fresh random value doing its job. The lock is not a photocopier. It never has to give the same file twice.
 
 49
-00:06:38,136 --> 00:06:44,581
-One thing this is not: encoding, which is a word that gets used interchangeably and should not be.
+00:07:35,701 --> 00:07:44,268
+Five steps. You turned plaintext into ciphertext, and ciphertext back into plaintext, with one key.
 
 50
-00:06:44,861 --> 00:06:52,014
-Base64 is a common way to turn bytes into printable letters, and here is the same sentence through it.
+00:07:44,768 --> 00:07:51,679
+One caution. This command is good for learning what encryption is. Keep the limit you just saw in mind.
 
 51
-00:06:52,294 --> 00:07:00,280
-It looks scrambled, and it is a little longer than the original, but it is not encrypted, because there is no key anywhere in it.
+00:07:53,379 --> 00:08:03,317
+Here is what you can do now. Look at a locked file and name its three parts: the plaintext it came from, the key it needs, and the ciphertext in front of you.
 
 52
-00:07:00,560 --> 00:07:08,810
-Anyone can run it backwards and get the sentence out; that is the whole point of it: it moves bytes through systems that only accept text.
+00:08:03,817 --> 00:08:10,681
+And remember what a lock does not do. It does not hide the data. It hides what the data means.
 
 53
-00:07:09,090 --> 00:07:17,794
-The hex dump from the plaintext scene is not encryption either, for the same reason: it is the same bytes written in a different notation.
+00:08:11,281 --> 00:08:18,283
+Next episode opens the public document that defines the lock inside this very command, free for anyone to read.
 
 54
-00:07:18,074 --> 00:07:26,112
-So here is the test: if it can be reversed without a key, it is encoding; if it cannot, it is encryption.
-
-55
-00:07:26,392 --> 00:07:34,497
-A box anyone can open is not a lock; remember that, because it comes up every time a product calls something encrypted.
-
-56
-00:07:34,777 --> 00:07:42,181
-Now put all three names on one screen, plaintext, key, ciphertext, and run the whole thing from the top.
-
-57
-00:07:44,081 --> 00:07:49,730
-Here is the complete run, in order, exactly as it happened on this machine, with nothing left out.
-
-58
-00:07:50,010 --> 00:07:55,132
-OpenSSL 3.6.2, from April 2026.
-
-59
-00:07:55,412 --> 00:08:02,612
-The plaintext: 31 bytes, ASCII text, readable by anyone.
-
-60
-00:08:02,892 --> 00:08:06,028
-Encrypt with the password river-lantern-77.
-
-61
-00:08:06,308 --> 00:08:12,510
-The ciphertext: 48 bytes, "openssl enc'd data with salted password", unreadable.
-
-62
-00:08:12,790 --> 00:08:18,243
-Decrypt with the same password; the sentence comes back; cmp says identical.
-
-63
-00:08:18,523 --> 00:08:24,830
-Decrypt with river-lantern-78 instead: "bad decrypt", exit code 1.
-
-64
-00:08:25,110 --> 00:08:32,461
-Same file, same command, one digit different in the key, and the outcome flips from a sentence to an error.
-
-65
-00:08:32,741 --> 00:08:41,712
-Nothing here depended on the message being short or the password being special; a ten-gigabyte file goes through the same two commands.
-
-66
-00:08:41,992 --> 00:08:48,149
-Every number in this run is in the artifacts folder for this episode, so you can reproduce it yourself.
-
-67
-00:08:48,429 --> 00:08:55,947
-Count what it took: two commands, one password, one file in, one file out; that is the entire mechanism.
-
-68
-00:08:56,227 --> 00:09:01,967
-That is the claim, shown rather than asserted, and you can run every line of it yourself.
-
-69
-00:09:04,267 --> 00:09:16,589
-Three words now have exact meanings: plaintext is the readable original; ciphertext is the transformed result; the key is what makes the transformation reversible.
-
-70
-00:09:16,869 --> 00:09:23,902
-Encryption is the transformation in one direction; decryption is the same transformation back, with the key.
-
-71
-00:09:24,182 --> 00:09:35,299
-This command is the simplest shape of encryption there is: a password, a lock, a file; what it leaves out is what the rest of this course adds.
-
-72
-00:09:35,579 --> 00:09:43,280
-And you have now met the one failure that matters at this level: not a broken lock, but a key nobody can produce again.
-
-73
-00:09:43,560 --> 00:09:50,978
-From here on, when someone says a file is encrypted, you know what to ask: where is the key, and who holds it.
-
-74
-00:09:52,878 --> 00:09:59,871
+00:08:20,183 --> 00:08:26,695
 Every source I cited, and a plain definition of every term you just heard, are in the description of this video.
 
-75
-00:10:00,171 --> 00:10:05,177
+55
+00:08:26,995 --> 00:08:32,382
 Next episode: The Secret That Isn't Secret — Kerckhoffs's Principle.

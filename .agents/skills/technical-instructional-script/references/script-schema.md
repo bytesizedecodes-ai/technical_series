@@ -61,5 +61,9 @@ A leftover `"voice"` field in an old script (from the removed Kokoro engine) is 
 - `npm run typecheck` (through `scripts/design-check.mjs`) fails on the owner's name, the repository, a
   home-directory path or a path inside this project — in `say`, in `show` or in the scene label — and on a
   placeholder (any `[UPPERCASE]` word such as `[SITE]`) in what is shown.
-- A repeated cue id is caught by nothing in the build: check it by hand in the Gate 1 review.
-- The term rules of `docs/curriculum/README.md` are checked in the Gate 1 review too.
+- `npm run script` (`scripts/check-script.mjs`) fails on a missing `"speed": 0.86`, a repeated cue id, a
+  term that belongs to a later episode of the glossary, a missing bridge cue, an absolute safety claim,
+  "imagine" or a site address; with a built narration it also fails on a pace far from 160 words per minute.
+- The rest of the term rules of `docs/curriculum/README.md` — a new term defined at first use, a glossary
+  row for it, a recurring term reusing the glossary definition — is the independent read's half of the script
+  review ([script-quality-checklist.md](script-quality-checklist.md)).

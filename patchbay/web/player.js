@@ -140,6 +140,14 @@ export function createPlayer({ video, timeline, voice }) {
 
   const fullscreen = () => void (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.());
 
+  /** Scrolls the list, and only the list, to keep the current line in view. `scrollIntoView` scrolls the page too, which takes the film off screen while it plays. */
+  function follow(line) {
+    const box = transcript.getBoundingClientRect();
+    const at = line.getBoundingClientRect();
+    if (at.top < box.top) transcript.scrollTop += at.top - box.top;
+    else if (at.bottom > box.bottom) transcript.scrollTop += at.bottom - box.bottom;
+  }
+
   /** Everything that follows the playhead: the bar, the clock, the current caption, the current scene and line. */
   function update() {
     const time_ = media.currentTime;
@@ -158,7 +166,7 @@ export function createPlayer({ video, timeline, voice }) {
       if (cue >= 0) {
         const line = transcript.querySelector(`[data-index="${cue}"]`);
         line?.classList.add("is-current");
-        if (!media.paused) line?.scrollIntoView({ block: "nearest" });
+        if (!media.paused && line) follow(line);
       }
     }
     const scene = scenes.findIndex((item) => time_ >= item.start && time_ < item.end);

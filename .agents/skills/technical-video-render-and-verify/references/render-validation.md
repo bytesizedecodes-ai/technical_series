@@ -8,11 +8,14 @@ changed.
 
 Run them from the repository root. A long one-off script goes in a file, never inline `node -e '…'` in zsh.
 Write every output to a **fresh filename** (`/tmp/<ep>-review/…`): the same path can show an older, cached image.
+The film and its thumbnail live in the episode's **upload folder** — `out/course-<level>/<module>.episode<number>/`,
+named by `scripts/deliver.mjs` (`npm run deliver -- <ep>` prints it); below it is written `<dir>`, so the film is
+`<dir>/<slug>.mp4`.
 
 ## 1. The video and audio streams
 
 ```
-ffprobe -v error -print_format json -show_streams -show_format out/<ep>-<slug>.mp4
+ffprobe -v error -print_format json -show_streams -show_format <dir>/<slug>.mp4
 ```
 
 | Property | Expected | ep05, 2026-12-12 |
@@ -29,7 +32,7 @@ ffprobe -v error -print_format json -show_streams -show_format out/<ep>-<slug>.m
 ## 2. Loudness and true peak
 
 ```
-ffmpeg -nostats -i out/<ep>-<slug>.mp4 -filter_complex ebur128=peak=true -f null - 2>&1 | grep -A14 Summary:
+ffmpeg -nostats -i <dir>/<slug>.mp4 -filter_complex ebur128=peak=true -f null - 2>&1 | grep -A14 Summary:
 ```
 
 | Property | Expected | ep05 |
@@ -41,6 +44,11 @@ ffmpeg -nostats -i out/<ep>-<slug>.mp4 -filter_complex ebur128=peak=true -f null
 The voice build normalises the narration track to −16 LUFS; the encoded ep05 film measures −17.0. Report the
 measured value, never the expected one.
 
+A film near −17 means the **track** is short, not the encoding: measure `public/audio/<ep>/narration.wav`
+the same way. ep03 was first built with a single `loudnorm` pass and measured −17.3 in the track and in the
+film; with the build's three-step normalisation (`technical-voice-production`) the same film measures −16.0
+LUFS at a true peak of −3.9 dBFS. The fix is a rebuilt narration and a second render, never a gain on the film.
+
 ## 3. Audio in every caption window
 
 Every caption in `timeline.json` must have audio in the encoded film. Save this as a `.js` file (CommonJS: it
@@ -48,7 +56,7 @@ uses `require`) and run it — same method and threshold as Patchbay's `verify.t
 
 ```js
 // Caption-window energy: every caption in timeline.json must have audio in the encoded MP4.
-//   node /tmp/<ep>-review/caption-energy.js out/<ep>-<slug>.mp4 src/episodes/<ep>/timeline.json
+//   node /tmp/<ep>-review/caption-energy.js <dir>/<slug>.mp4 src/episodes/<ep>/timeline.json
 // Same method and threshold as patchbay/server/verify.ts: 16 kHz mono s16le PCM, RMS below -45 dBFS = silent.
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -85,7 +93,7 @@ the last, with the duration from `timeline.json`:
 
 ```
 node -p "[0.18,0.46,0.74].map(f=>Math.round(f*704.079*30)-1).concat(Math.round((704.079-1)*30)).join(' ')"
-ffmpeg -y -loglevel error -i out/<ep>-<slug>.mp4 -vf "select='eq(n\,3801)+eq(n\,9715)+eq(n\,15630)+eq(n\,21092)',scale=960:-2,tile=2x2:padding=10:margin=10:color=0x0F172A" -frames:v 1 -update 1 /tmp/<ep>-review/sheet-<fresh>.png
+ffmpeg -y -loglevel error -i <dir>/<slug>.mp4 -vf "select='eq(n\,3801)+eq(n\,9715)+eq(n\,15630)+eq(n\,21092)',scale=960:-2,tile=2x2:padding=10:margin=10:color=0x0F172A" -frames:v 1 -update 1 /tmp/<ep>-review/sheet-<fresh>.png
 ```
 
 The numbers shown are ep05's (`3801 9715 15630 21092`); put another episode's in their place. Inspect the sheet
@@ -95,7 +103,7 @@ is the `PRIMARY SOURCES & SPECIFICATIONS` screen. Extract more frames if the she
 ## 5. The thumbnail
 
 ```
-ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name -of csv=p=0 out/<ep>-thumbnail.png
+ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name -of csv=p=0 <dir>/thumbnail.png
 ```
 
 It must print `png,3840,2160` (ep05 did), and the file must be under 50 MB (ep05: 417,876 bytes). `npm run

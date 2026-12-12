@@ -35,12 +35,22 @@ The look of every screen is the `professional-technical-video-design` skill's; n
 - **A `Show` that holds an absolutely positioned part needs `style={FILL}`**, or the part must be positioned
   relative to the `Show`: a transformed block is the containing block of what it holds.
 - A screen is a `<Screen>` inside a `Show` with `style={FILL}`. Its `category` is declared, never drawn: the
-  design check counts the `<Screen>` blocks, and they must equal the storyboard's screens.
+  design check counts the `<Screen>` blocks, and they must equal the storyboard's screens. It counts the
+  literal tags in the source, so two screens produced by one loop count as one: write every screen out.
+- **Painting order.** An absolutely positioned tint — a highlight behind bytes — paints over text that is in
+  normal flow. The text it marks goes in a wrapper of its own (`position: "relative"`) after the tints
+  (Episode 1: every screen with marked bytes showed the tint and hid the bytes).
 
 ## Widths
 
 Mono type is 0.6 em per character: `monoWidth(text, size)` says whether a line fits before it is shown. A
-terminal line that does not fit wraps between its words and is never made smaller.
+terminal line that does not fit wraps between its words and is never made smaller. For scale: a full-width
+window holds about 95 mono characters at 26 or 28 px, and not at 30 px (Episode 1's lock command).
+
+## Highlights on a command
+
+When a highlight names the *n*-th word of a command line, count the words from the command string itself
+(`split(" ")`), never by eye: Episode 1's highlights sat one word off in three places.
 
 ## TypeScript
 
@@ -70,10 +80,10 @@ stills, and compare each caption's frame with the one reviewed before (Episode 0
 ## Tooling notes
 
 All were hit on Episode 0; the stories are in the lessons log
-(`technical-video/references/episode-0-lessons.md`).
+(`technical-video/references/episode-0-lessons.md`; Episode 1's is `episode-1-lessons.md` beside it).
 
 - A long one-off script goes in a file (`node /tmp/<ep>-review/apply.js`), never inline `node -e '…'` in zsh:
-  apostrophes and `&` break the quoting. A CommonJS one-off needs a `.js` name — `.mjs` is an ES module and
+  apostrophes, `&` and backticks break the quoting. A CommonJS one-off needs a `.js` name — `.mjs` is an ES module and
   has no `require`.
 - After a script rewrites a source file, read that file again before using an edit tool on it.
 - Raw audio from ffmpeg is bytes: read it as bytes.

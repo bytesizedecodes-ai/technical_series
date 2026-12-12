@@ -23,7 +23,7 @@ Use after scene implementation and review-frame generation, before Gate 2 approv
 ## Required inputs
 - latest review stills and manifest;
 - storyboard;
-- approved script and timeline;
+- the reviewed script and timeline;
 - research claim ledger and source notes;
 - the design skill and its quality checklist;
 - `AGENTS.md`.
@@ -43,6 +43,9 @@ Inspect the latest files from the current render tag. Never judge from stale cac
   review, so every landmark of a cue is timed before 85% of it — otherwise you will "fix" what is not broken.
 - `node scripts/stills.mjs <ep> --tag <tag>-extra --times a,b,c --sheet 0` renders exact moments: both halves
   of every scene change, and the closing seconds.
+- **Name a frame from `manifest.json` before judging it.** The `-extra` contact sheet is laid out in the order
+  the times were passed, and a cell is easy to attribute to the wrong second (Episode 1: a normal cross-fade
+  was taken for an overlap until the manifest showed which moment the cell was).
 - **A tag is replaced, never merged**: the extra moments need their own tag, and re-rendering a tag replaces
   what it held.
 - **Look at every frame at a fresh filename** before any full render: the same path can show an older, cached image.

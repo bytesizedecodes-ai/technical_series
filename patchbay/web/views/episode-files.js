@@ -159,12 +159,38 @@ function thumbnailPane(episode) {
   );
 }
 
+/** The folder everything goes to YouTube from, with the files it should hold: those on disk as rows, the others named. */
+function uploadPane(episode) {
+  const upload = episode.upload;
+  if (!upload) return null;
+  const name = (file) => file.path.split("/").pop();
+  const row = (file, missing, hint) =>
+    file
+      ? fileRow(file, timeAgo(file.mtime))
+      : h("li", { class: "file-row" }, h("span", { class: "file-row__name" }, missing), h("span", { class: "file-row__meta" }, hint));
+  const renamed = (video, ext) => name(video).replace(/\.(mp4|webm)$/i, ext);
+  const rows = [
+    ...(episode.videos.length ? episode.videos.map((video) => row(video)) : [row(null, "the film.mp4", "not rendered yet")]),
+    ...episode.videos.flatMap((video) => [row(video.srt, renamed(video, ".srt"), "not copied yet")]),
+    row(episode.thumbnail, "thumbnail.png", "not rendered yet"),
+    row(upload.package, "package.md", episode.package ? "not copied yet" : "no package written yet"),
+  ];
+  // The copy is made by `npm run deliver`; a package edited after it was copied is older than its copy should be.
+  const stale = upload.package && episode.package && upload.package.mtime < episode.package.mtime;
+  return pane(
+    "Upload folder",
+    h("span", null, "Everything that goes to YouTube Studio, in one folder: ", h("code", null, `${upload.dir}/`), stale ? `. Its package.md is older than ${episode.package.path}: run npm run deliver -- ${episode.id} to copy it again.` : ". Click a file to open it where it is."),
+    h("ul", { class: "file-list" }, ...rows),
+  );
+}
+
 export function buildPackage(episode, { goTo }) {
   // The thumbnail is part of what goes to YouTube Studio, so it is shown before the package document exists.
+  const upload = uploadPane(episode);
   const thumbnail = thumbnailPane(episode);
   if (!episode.package) {
     return {
-      el: h("div", { class: "stack" }, thumbnail, emptyState({
+      el: h("div", { class: "stack" }, upload, thumbnail, emptyState({
         title: "No YouTube package yet",
         text: "Titles, a description with the primary sources, one chapter per scene, and tags.",
         action: copyButton(suggestions(episode).find((item) => /package/i.test(item.label))?.prompt ?? "", "Copy the request", "Copied. Paste it into ZCode."),
@@ -190,6 +216,7 @@ export function buildPackage(episode, { goTo }) {
   const el = h(
     "div",
     { class: "stack" },
+    upload,
     thumbnail,
     episode.videos.length ? pane("Chapters", "Click one to watch that scene.", chapters) : null,
     documentCard("package.md", "What goes into YouTube Studio.", episode.package, body.el),
@@ -207,7 +234,7 @@ export function buildFiles(episode) {
     ["Script and narration", existing([episode.script, episode.timeline, episode.captions, episode.recording_sheet, ...(episode.narration ?? [])])],
     ["Sources", existing([episode.sources])],
     ["Scenes", episode.scenes?.files ?? []],
-    ["Video, captions and thumbnail", [...episode.videos.flatMap((video) => existing([video, video.srt])), ...existing([episode.thumbnail])]],
+    ["Upload folder — film, captions, thumbnail, package copy", existing([...episode.videos.flatMap((video) => existing([video, video.srt])), episode.thumbnail, episode.upload?.package])],
     ["Voice recordings", episode.voice?.files ?? []],
     ["YouTube package", existing([episode.package])],
     ["Frames", episode.frames.flatMap((set) => [...set.frames, ...set.sheets])],

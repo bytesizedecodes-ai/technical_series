@@ -175,21 +175,21 @@ test("the API is read-only and localhost-only, and unknown routes say so", async
 
 test("files are served with byte ranges, so the player can seek", async () => {
   const h = await app();
-  const full = await h.get("/api/files?path=out/ep01-session-cookie.mp4");
+  const full = await h.get("/api/files?path=out/course-1/00.episode1/session-cookie.mp4");
   assert.equal(full.status, 200);
   assert.equal(full.headers["content-type"], "video/mp4");
   assert.equal(full.text, "....mp4");
 
-  const range = await h.get("/api/files?path=out/ep01-session-cookie.mp4", { Range: "bytes=2-5" });
+  const range = await h.get("/api/files?path=out/course-1/00.episode1/session-cookie.mp4", { Range: "bytes=2-5" });
   assert.equal(range.status, 206);
   assert.equal(range.headers["content-range"], "bytes 2-5/7");
   assert.equal(range.text, "..mp");
 
-  const suffix = await h.get("/api/files?path=out/ep01-session-cookie.mp4", { Range: "bytes=-3" });
+  const suffix = await h.get("/api/files?path=out/course-1/00.episode1/session-cookie.mp4", { Range: "bytes=-3" });
   assert.equal(suffix.status, 206);
   assert.equal(suffix.text, "mp4");
 
-  const past = await h.get("/api/files?path=out/ep01-session-cookie.mp4", { Range: "bytes=7-" });
+  const past = await h.get("/api/files?path=out/course-1/00.episode1/session-cookie.mp4", { Range: "bytes=7-" });
   assert.equal(past.status, 416, "a range past the end of a 7-byte file is unsatisfiable");
 });
 
@@ -217,7 +217,7 @@ test("measuring runs once per film, is cached, and runs again when the film chan
   await h.get("/api/episodes/ep01/measure");
   assert.equal(h.calls.length, 1, "the same film is not measured twice");
 
-  h.fx.touch("out/ep01-session-cookie.mp4", 30);
+  h.fx.touch("out/course-1/00.episode1/session-cookie.mp4", 30);
   h.watcher.refresh();
   await h.get("/api/episodes/ep01/measure");
   assert.equal(h.calls.length, 2, "a re-rendered film is measured again");
@@ -225,7 +225,7 @@ test("measuring runs once per film, is cached, and runs again when the film chan
 
 test("a film that cannot be measured is a 422, not a crash", async () => {
   const h = await app();
-  h.fx.touch("out/ep01-session-cookie.mp4", 30);
+  h.fx.touch("out/course-1/00.episode1/session-cookie.mp4", 30);
   h.watcher.refresh();
   h.failMeasure("no such stream");
   const res = await h.get("/api/episodes/ep01/measure");

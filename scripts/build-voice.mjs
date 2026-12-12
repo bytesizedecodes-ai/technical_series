@@ -174,7 +174,7 @@ const exportVoiceoverSheet = async () => {
     "- **Best animation sync (per cue):** save one short file per cue using the exact filename below (e.g. `login.m4a`).",
     "- **Fastest recording (per scene):** save one continuous take per scene as `scene-<id>.m4a` (e.g. `scene-hook.m4a`).",
     `- Then run \`npm run voice -- ${EP} && npm run render\` — ffmpeg cleans desk rumble, trims dead air, normalises to −16 LUFS, and re-syncs all scene animations automatically.`,
-    "- Pace tip: speak slightly slower than normal conversation (~140–155 wpm) and pause half a beat on dashes and colons.",
+    "- Pace tip: the approved narration runs at about 160 words per minute — slower than your normal conversation; pause half a beat on dashes and colons.",
     `- Narration defaults to Suren's cloned voice (Qwen3-TTS, reference in voice/reference/); any recording in voice/${EP}/ replaces it cue by cue.`,
     "",
   ];
@@ -309,12 +309,29 @@ if (SCRIPT_ONLY) {
     writeWav(mix, RATE, raw);
     await fsp.mkdir(path.dirname(out), { recursive: true });
     // Speech-only track: normalise to -16 LUFS, 48 kHz stereo for YouTube upload.
+    // loudnorm runs twice, the second time with the first pass's measurements: in one pass it stops about
+    // 1.3 LU short of its target (the narration's peaks are tall, so it holds back). The result is then
+    // measured and the last of the difference applied as plain gain behind a look-ahead limiter, which
+    // lands the track on -16.0 within a tenth of a LU.
+    const stderrOf = (args) => spawnSync("ffmpeg", ["-nostats", ...args], { encoding: "utf8", maxBuffer: 1 << 26 }).stderr;
+    const first = JSON.parse(stderrOf(["-i", raw, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"]).match(/\{[\s\S]*\}/)[0]);
     execFileSync("ffmpeg", [
       "-y", "-loglevel", "error", "-i", raw,
-      "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+      "-af", `loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=${first.input_i}:measured_TP=${first.input_tp}:measured_LRA=${first.input_lra}:measured_thresh=${first.input_thresh}:offset=${first.target_offset}`,
       "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le",
       out,
     ]);
+    const lufsOf = (file) => {
+      const read = [...stderrOf(["-i", file, "-filter_complex", "ebur128=peak=true", "-f", "null", "-"]).matchAll(/\bI:\s+(-?[\d.]+) LUFS/g)];
+      return read.length ? Number(read.at(-1)[1]) : NaN;
+    };
+    const trim = Number((-16 - lufsOf(out)).toFixed(2));
+    if (Number.isFinite(trim) && Math.abs(trim) > 0.05) {
+      const trimmed = `${out}.trim.wav`;
+      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", out, "-af", `volume=${trim}dB,alimiter=limit=0.794:attack=5:release=50:level=false`, "-c:a", "pcm_s16le", trimmed]);
+      await fsp.rename(trimmed, out);
+    }
+    console.log(`narration normalised: ${lufsOf(out).toFixed(1)} LUFS integrated (two loudnorm passes, then ${trim >= 0 ? "+" : ""}${trim} dB)`);
 
     const srtTime = (s) => {
       const ms = Math.round(s * 1000);

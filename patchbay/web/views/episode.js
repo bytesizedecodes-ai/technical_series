@@ -38,7 +38,7 @@ const signature = {
   script: (episode) => `${episode.script?.mtime ?? 0}#${episode.timeline?.mtime ?? 0}#${episode.voice?.files.map((file) => file.path).join(",") ?? ""}`,
   sources: (episode) => `${episode.sources?.mtime ?? 0}|${episode.extras.map((file) => file.path).join(",")}`,
   voice: (episode) => `${episode.script?.mtime ?? 0}#${episode.recording_sheet?.mtime ?? 0}#${episode.voice?.files.map((file) => `${file.path}:${file.size}`).join(",") ?? ""}`,
-  package: (episode) => `${episode.package?.mtime ?? 0}#${episode.videos.length}#${episode.thumbnail?.mtime ?? 0}:${episode.thumbnail?.size ?? 0}`,
+  package: (episode) => `${episode.package?.mtime ?? 0}#${episode.upload?.dir ?? ""}:${episode.upload?.package?.mtime ?? 0}:${episode.upload?.package?.size ?? 0}#${episode.videos.length}#${episode.thumbnail?.mtime ?? 0}:${episode.thumbnail?.size ?? 0}`,
   files: (episode) => String(episode.updated_at),
 };
 

@@ -124,6 +124,11 @@ plainly what was *not* demonstrated (ep05: the bank transfer is not demonstrated
 bucket are). The scenes copy from these files and never retype them (`technical-remotion-scene-builder`),
 and every beat needs a real subject — no beat is "a diagram" without one.
 
+**Run a lab whose point is a difference more than once.** When the episode says that two runs of the same
+command give different files (Episode 1: one sentence, one secret phrase, locked three times), the record
+holds every run, and the claim is read off the runs — which bytes stayed and which changed — never off the
+manual's description of what should happen. The scenes then copy the runs that were actually recorded.
+
 ### 7. Record unresolved issues
 List claims that could not be verified, missing source access, version uncertainty and questions requiring expert or human review.
 
@@ -185,9 +190,10 @@ instead of creating a competing one.
 - [ ] Nothing personal: no site address, repository or path that could reach the film (`AGENTS.md`).
 
 ## Boundaries and handoff
-- Do not write or modify the approved narration script.
+- Do not write or modify the narration script.
 - Do not design storyboards or Remotion scenes.
 - Do not silently change the curriculum or episode brief.
 - Do not present an unverified claim as established fact.
-- Do not approve anything: Gate 1 is Suren's (`AGENTS.md`).
+- Do not approve anything: Gate 2 and Gate 3 are Suren's (`AGENTS.md`), and a claim is settled by its
+  source, never by this skill's say-so.
 - Hand `sources.md` and the claim ledger to `technical-instructional-script`.

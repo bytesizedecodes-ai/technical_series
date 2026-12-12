@@ -1,7 +1,7 @@
 ---
 name: technical-instructional-script
-description: Turn an approved episode brief and verified research into clear, accurate, engaging technical teaching narration and the repository's cue-based script format. Use after research and before voice generation.
-when_to_use: Use in Pass 1, after the brief and sources.md exist, to write src/episodes/<ep>/script.json in the exact schema (references/script-schema.md) and to run the pronunciation check before Gate 1; and to audit an existing script against the Gate 1 review. The thumbnail title is written with it (youtube-thumbnail-and-title) and approved with it.
+description: Turn the episode brief and verified research into clear, accurate, engaging technical teaching narration and the repository's cue-based script format. Use after research, for the script review that replaces the script gate, and before voice generation.
+when_to_use: Use in Pass 1, after the brief and sources.md exist, to write src/episodes/<ep>/script.json in the exact schema (references/script-schema.md), to run the pronunciation check and to run the script review (npm run script -- <ep>, then the independent read in references/script-quality-checklist.md); and to review an existing script. The thumbnail title is written with it (youtube-thumbnail-and-title) and approved with the scenes at Gate 2.
 ---
 
 # Technical Instructional Script
@@ -21,13 +21,16 @@ Use after:
 - `build/<ep>/episode-brief.md` exists; and
 - `build/<ep>/sources.md` contains the research and claim ledger.
 
-Pass 1 ends at Gate 1 with three things approved together: the script, the brief and the thumbnail
-(`AGENTS.md`); the thumbnail title is written with the script (`youtube-thumbnail-and-title`).
+Pass 1 ends with the **script review** in place of a gate: since 2026-12-12, at Suren's word, he does not
+approve the script — ZCode validates and fixes it, and he trusts that. The review is step 8 below, and its
+record goes into the brief. The thumbnail title is written with the script (`youtube-thumbnail-and-title`)
+and approved with the scenes at Gate 2.
 
-This skill may audit an existing script, but must not silently replace a human-approved script.
+This skill may audit an existing script, and it fixes what the review finds. It must not hand a script on
+to Pass 2 with a finding open.
 
 ## Required inputs
-- approved episode brief;
+- episode brief;
 - research source file and claim ledger;
 - course curriculum and `docs/curriculum/README.md`;
 - project instructions in `AGENTS.md`;
@@ -155,7 +158,7 @@ cryptography slate included; the record is in `docs/curriculum/README.md`:
 
 - The measured conversion at the approved pace (`"speed": 0.86`) is about **160 spoken words per minute of
   speech**, which is about **150 words per minute of film** once the gaps and holds are added — ep05: 1,781
-  words → 11:44; ep03: 1,515 → 10:11. Count the words of the spoken text (`say`, falling back to `show`).
+  words → 11:44; ep03: 1,266 → 8:35. Count the words of the spoken text (`say`, falling back to `show`).
 - The recipe in `docs/curriculum/README.md` is the reference budget for a 12-minute episode: the same beats
   in the same order. The brief's target sets the cue budget per beat.
 - Mark the length as an **estimate** and replace it with the measured figure after the first build.
@@ -196,9 +199,10 @@ the `PRIMARY SOURCES & SPECIFICATIONS` frame. The "natural transition" is that t
 The schema is exact and is written out field by field in [references/script-schema.md](references/script-schema.md).
 Do not invent fields or alter the production pipeline's expected structure; start from the newest episode's `script.json`.
 
-- **Set `"speed": 0.86` in the script header.** It is the pace of the ep03 narration Suren approved on
-  2026-12-11, about 160 words per minute. With no `speed` the clone speaks at about 188 words per minute —
-  18% faster than the voice he approved. Change the number only when he asks for a different pace. The rule is
+- **Set `"speed": 0.86` in the script header.** It is the pace of the narration Suren approved on
+  2026-12-11 (an earlier episode build, since archived), about 160 words per minute. With no `speed` the
+  clone speaks at about 188 words per minute — 18% faster than the voice he approved. Change the number only
+  when he asks for a different pace. The rule is
   `technical-voice-production`'s; the value is set here, because Episode 0 was first built without it and the
   narration, the scenes and every review frame had to be redone.
 - Spoken text is `say`; the caption is `show`. The narration speaks `say` when it is given, otherwise `show`.
@@ -206,8 +210,8 @@ Do not invent fields or alter the production pipeline's expected structure; star
   while `show` reads "48 bytes"; `say` "twenty twenty-three" while `show` reads "2023"; `say` "em-el-kem" for
   `ML-KEM` — and the caption keeps the correct spelling.
 - **Cue ids are unique across the whole episode**, not only inside a scene: recordings
-  (`voice/<ep>/<cue>.m4a`), review frames and notes are all keyed by cue id, and nothing in the build catches
-  a repeat (Episode 0 had two `three` cues until the later ones became `step-one` … `step-six`).
+  (`voice/<ep>/<cue>.m4a`), review frames and notes are all keyed by cue id. `npm run script` fails on a
+  repeat (Episode 0 had two `three` cues until the later ones became `step-one` … `step-six`).
 - **Nothing personal, in any episode.** Narration, captions and the description never name Suren, the
   repository behind these films, its owner or organisation, a path inside it, a local path or a website
   address; a viewer-facing link goes into the description only when he gives it for that episode. No
@@ -217,7 +221,12 @@ Do not invent fields or alter the production pipeline's expected structure; star
 
 Do not put visual instructions into spoken narration. Keep non-spoken production notes in the supported fields or a separate companion document.
 
-### 8. Run the script checks
+### 8. Run the script review
+There is no script gate: Suren does not approve the script (his word, 2026-12-12), so the review stands in
+his place and is run in full, every time.
+- run `npm run script -- <ep>`: it fails on a missing pace setting, a repeated cue id, a term that belongs
+  to a later episode, a missing bridge cue, an absolute safety claim, "imagine" or a site address, and it
+  prints the estimated length and lists cues far from ten seconds;
 - verify every learning outcome is covered;
 - verify every material factual claim against the claim ledger;
 - check transitions and terminology;
@@ -225,18 +234,20 @@ Do not put visual instructions into spoken narration. Keep non-spoken production
 - run `npm run voice -- <ep> --check`: it prints what each cue will say — read every `say` spelling before
   anything is synthesised (`technical-voice-production`);
 - run `npm run voice -- <ep> --script` when a human reading sheet is wanted: it exports `build/<ep>/voiceover-script.md`;
-- run the Gate 1 script review in [references/script-quality-checklist.md](references/script-quality-checklist.md).
+- run the independent read in [references/script-quality-checklist.md](references/script-quality-checklist.md),
+  fix every finding it reports, and record both in the brief.
 
 ## Output contract
 Create or update:
 - `src/episodes/<ep>/script.json` using the exact existing schema ([references/script-schema.md](references/script-schema.md));
 - `build/<ep>/voiceover-script.md`, the readable narration review copy — **exported, never written by hand**:
   `npm run voice -- <ep> --script` makes it from the script;
-- in chat, for Gate 1: the script, its word count and estimated length, the outcome coverage, the unresolved
-  issues and the filled script review.
+- the review's section of `build/<ep>/episode-brief.md`: what `npm run script` and the independent read
+  found, what was changed, and what stays open for Suren. It is reported to him with the scenes at Gate 2.
 
 Do not create competing script formats. The thumbnail title is written with the script
-(`youtube-thumbnail-and-title`): Pass 1 also runs `npm run thumbnail -- <ep>` and shows it beside the script.
+(`youtube-thumbnail-and-title`): Pass 1 also runs `npm run thumbnail -- <ep>`; the image and the proposed
+YouTube title are shown with the scenes.
 
 ## Quality checklist
 - [ ] Opening is relevant and not misleading.
@@ -256,7 +267,7 @@ Do not create competing script formats. The thumbnail title is written with the 
 - [ ] No cue id is repeated anywhere in the episode.
 - [ ] The hook is one of the eight, is the first cue, and calls back to the previous episode; the closing tease is there.
 - [ ] The bridge cue is present, in its fixed wording, pointing at the description.
-- [ ] The term check passes, and new terms have glossary rows.
+- [ ] `npm run script` passes, and new terms have glossary rows.
 - [ ] Nothing personal, and no placeholder, in any cue.
 
 ## Boundaries and handoff
@@ -264,6 +275,8 @@ Do not create competing script formats. The thumbnail title is written with the 
 - Do not modify the curriculum or approved episode brief without permission.
 - Do not create thumbnails, voice audio, storyboards or scenes.
 - Do not change global design standards.
-- Do not approve the script on the user's behalf.
-- Present the script, word count, estimated runtime and any unresolved issues for Gate 1 review — together
-  with the brief and the thumbnail, which are approved at the same gate (`AGENTS.md`).
+- Do not hand a script on with a finding open, and do not skip the independent read because the mechanical
+  check passed.
+- Carry what the review could not settle — a curriculum conflict, a term with no glossary episode, a length
+  far from the brief's target — into the brief as an open decision, and name it to Suren with the scenes at
+  Gate 2 (`AGENTS.md`).

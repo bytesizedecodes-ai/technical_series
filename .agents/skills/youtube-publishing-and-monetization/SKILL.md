@@ -22,8 +22,8 @@ and re-check it after his feedback. This skill prepares the package; Suren perfo
 stands in for a gate: the package is prepared *for* Gate 3, never instead of it.
 
 ## Required inputs
-- the master as rendered and then verified — `out/<ep>-<slug>.mp4` and `.srt` (`technical-video-render-and-verify`);
-- the title approved at Gate 1 (recorded in the brief) and the approved thumbnail `out/<ep>-thumbnail.png`;
+- the master as rendered and then verified — the film and its captions in the episode's upload folder (`technical-video-render-and-verify`);
+- the title approved at Gate 2 (recorded in the brief) and the approved thumbnail `thumbnail.png` in the upload folder;
 - the final script and the `timeline.json` the master was built from;
 - the course structure (`docs/curriculum/cryptography.md`), for the playlist and the episode's place in it;
 - the narration source, as the last voice build reported it (`technical-voice-production`);
@@ -38,7 +38,7 @@ stands in for a gate: the package is prepared *for* Gate 3, never instead of it.
 - Confirm the final master and captions exist.
 - Use the final timeline to derive chapter timestamps.
 - Ensure metadata describes the final cut, not an earlier script version.
-- Confirm title and thumbnail match the approved Gate 1 package.
+- Confirm title and thumbnail match what Suren approved at Gate 2.
 
 ### 2. Create title and description
 - Use the approved title unless the user requests alternatives.
@@ -87,7 +87,7 @@ page, in this order, each ready to copy:
 1. Title — the one to use and two alternatives, under 60 characters;
 2. Description — thesis, chapters, knowledge check, terms, primary sources;
 3. Tags — 8 to 12;
-4. Thumbnail — `out/<ep>-thumbnail.png` and its title lines;
+4. Thumbnail — `thumbnail.png` in the episode's upload folder, and its title lines;
 5. Studio settings — the reference's table, filled in for this episode, with the decisions that are
    Suren's marked as his (altered content, visibility and publish time).
 
@@ -96,7 +96,7 @@ viewer-facing link Suren approved for this episode. No other package format is i
 
 ## Quality checklist
 - [ ] Metadata matches the final master.
-- [ ] Title and thumbnail are approved.
+- [ ] Title and thumbnail are approved (Gate 2).
 - [ ] Description contains no personal or repository details.
 - [ ] Chapters use actual final timestamps.
 - [ ] Tags are relevant and not stuffed.

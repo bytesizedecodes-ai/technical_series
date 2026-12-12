@@ -1,10 +1,11 @@
 import type { FC } from "react";
 import { Composition } from "remotion";
 import { EP_META as EP05_META, Explainer as Ep05 } from "./episodes/ep05/Explainer";
+import { EP_META as EP03_META, Explainer as Ep03 } from "./episodes/ep03/Explainer";
 import { Thumbnail, THUMBNAIL_SIZE } from "./Thumbnail";
 
 // Every episode registers its composition here under its own id when its scenes are
-// built (ep03's turn is next). ep01, the old reference episode, was retired on
+// built. ep01, the old reference episode, was retired on
 // 2026-12-11 at Suren's word; it lives in ~/Documents/technical-series-archive/ and
 // in git history until then.
 // "Thumbnail" is the one composition every episode shares: `npm run thumbnail` feeds it
@@ -16,6 +17,14 @@ export const RemotionRoot: FC = () => (
       component={Ep05}
       durationInFrames={EP05_META.frames}
       fps={EP05_META.fps}
+      width={1920}
+      height={1080}
+    />
+    <Composition
+      id="ep03"
+      component={Ep03}
+      durationInFrames={EP03_META.frames}
+      fps={EP03_META.fps}
       width={1920}
       height={1080}
     />

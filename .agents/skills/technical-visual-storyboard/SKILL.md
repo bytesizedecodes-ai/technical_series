@@ -1,7 +1,7 @@
 ---
 name: technical-visual-storyboard
-description: Convert approved narration cues into a cue-by-cue visual plan, choosing concept, technical-diagram or practical-demonstration screens with one clear visual idea per screen. Use after narration and timeline generation, before building Remotion scenes.
-when_to_use: Use in Pass 2, after Gate 1 and after `npm run voice` has written timeline.json, to write src/episodes/<ep>/storyboard.json — always before any scene is built. The design rules it must follow are professional-technical-video-design's; this skill owns the procedure and the file's exact shape.
+description: Convert built narration cues into a cue-by-cue visual plan, choosing concept, technical-diagram or practical-demonstration screens with one clear visual idea per screen. Use after narration and timeline generation, before building Remotion scenes.
+when_to_use: Use in Pass 2, after the script review and after `npm run voice` has written timeline.json, to write src/episodes/<ep>/storyboard.json — always before any scene is built. The design rules it must follow are professional-technical-video-design's; this skill owns the procedure and the file's exact shape.
 ---
 
 # Technical Visual Storyboard
@@ -18,10 +18,10 @@ with no written plan of what each cue's picture should carry, and every scene ha
 written before `storyboard.json` exists.
 
 ## Activation
-Use after the script has passed Gate 1 and narration/timeline are available. It must precede scene implementation.
+Use after the script has passed the script review and narration/timeline are available. It must precede scene implementation.
 
 ## Required inputs
-- approved script and narration cue identifiers;
+- the reviewed script and narration cue identifiers;
 - `timeline.json`;
 - `build/<ep>/episode-brief.md`;
 - `build/<ep>/sources.md`;

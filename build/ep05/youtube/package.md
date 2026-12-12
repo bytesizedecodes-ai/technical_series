@@ -103,21 +103,21 @@ information security course
 
 ## 4. Thumbnail
 
-`out/ep05-thumbnail.png` — title lines **WHO CAN READ / YOUR DATA?**, Course 1 · Episode 0.
+`out/course-1/00.episode0/thumbnail.png` — title lines **WHO CAN READ / YOUR DATA?**, Course 1 · Episode 0.
 
 ## 5. Studio settings
 
 | Field | For this episode |
 | --- | --- |
-| Video | `out/ep05-how-cryptography-protects-the-digital-world.mp4` |
-| Thumbnail | `out/ep05-thumbnail.png` |
+| Video | `out/course-1/00.episode0/how-cryptography-protects-the-digital-world.mp4` |
+| Thumbnail | `out/course-1/00.episode0/thumbnail.png` |
 | Playlist | Course 1 — Cryptography Foundations: From Zero to Post-Quantum (Episode 0 first) |
 | Audience | No, it's not made for kids |
 | Age restriction | none |
 | Altered content | **Suren's decision.** The narration is his own cloned voice, generated locally (Qwen3-TTS from his reference recording). This episode contains no human takes. |
 | Automatic chapters | off — the description above supplies them |
 | Tags | from section 3 |
-| Language and captions | English; upload `out/ep05-how-cryptography-protects-the-digital-world.srt` as subtitles |
+| Language and captions | English; upload `out/course-1/00.episode0/how-cryptography-protects-the-digital-world.srt` as subtitles |
 | License and distribution | Standard YouTube License; embedding allowed |
 | Category | Science & Technology |
 | Comments | on |

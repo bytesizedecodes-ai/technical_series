@@ -65,7 +65,7 @@ export function suggestions(episode) {
   if (status.video && !status.package) {
     out.push({
       label: "Write the YouTube package",
-      prompt: `Watch the rendered master of ${id} and write its YouTube package to build/${id}/youtube/package.md, following the technical-video skill: three titles under 60 characters, a description of 120 to 180 words ending with the primary sources, one chapter per scene with times from timeline.json, 8 to 12 tags, and the upload checklist — the film, its captions and the thumbnail out/${id}-thumbnail.png.`,
+      prompt: `Watch the rendered master of ${id} and write its YouTube package to build/${id}/youtube/package.md, following the technical-video skill: three titles under 60 characters, a description of 120 to 180 words ending with the primary sources, one chapter per scene with times from timeline.json, 8 to 12 tags, and the upload checklist. Then put the package beside the film, its captions and the thumbnail in the episode's upload folder with npm run deliver -- ${id}.`,
     });
   }
   if (status.video && status.package && !status.published) {

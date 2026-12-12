@@ -1,13 +1,13 @@
 ---
 name: technical-voice-production
-description: Generate and validate episode narration using the repository's approved local Qwen3-TTS voice workflow, merging available human takes cue by cue. Its two check commands run in Pass 1; synthesis only after the script and thumbnail pass Gate 1.
-when_to_use: In Pass 1 for its two checks only — `npm run voice -- <ep> --check` (what each cue will say) and `--script` (the reading sheet); after Gate 1 for the narration itself (`npm run voice -- <ep>`), again whenever approved human recordings arrive in voice/<ep>/ or the narration needs correction, and whenever the pace is questioned. references/qwen-configuration.md is the authority for the engine's configuration.
+description: Generate and validate episode narration using the repository's approved local Qwen3-TTS voice workflow, merging available human takes cue by cue. Its two check commands run in Pass 1; synthesis in Pass 2, after the script review.
+when_to_use: In Pass 1 for its two checks only — `npm run voice -- <ep> --check` (what each cue will say) and `--script` (the reading sheet); in Pass 2, after the script review, for the narration itself (`npm run voice -- <ep>`), again whenever human recordings arrive in voice/<ep>/ or the narration needs correction, and whenever the pace is questioned. references/qwen-configuration.md is the authority for the engine's configuration.
 ---
 
 # Technical Voice Production
 
 ## Objective
-Produce clear, consistent narration from the approved cue-based script, using the existing local voice engine and human-take replacement workflow. Preserve the owner's approved voice configuration, privacy and project guardrails.
+Produce clear, consistent narration from the reviewed cue-based script, using the existing local voice engine and human-take replacement workflow. Preserve the owner's approved voice configuration, privacy and project guardrails.
 
 **The engine, the reference, the pace and the commands are fixed, and they are written out in
 [references/qwen-configuration.md](references/qwen-configuration.md)** — checked against
@@ -16,14 +16,15 @@ the Qwen-specific configuration; this page is the procedure. Until that date the
 `technical-video` skill.
 
 ## Activation
-- **In Pass 1, before Gate 1**, only the two checks: `npm run voice -- <ep> --check` (what each cue will say)
-  and `npm run voice -- <ep> --script` (the human reading sheet). They synthesise nothing.
-- **After Gate 1 has approved the script and the thumbnail**, the narration itself: `npm run voice -- <ep>`.
-- Re-run it whenever approved human recordings are added to `voice/<ep>/` or the narration needs correction.
+- **In Pass 1**, only the two checks: `npm run voice -- <ep> --check` (what each cue will say) and
+  `npm run voice -- <ep> --script` (the human reading sheet). They synthesise nothing.
+- **In Pass 2, after the script review has passed** (`npm run script -- <ep>` prints `PROBLEMS: none`), the
+  narration itself: `npm run voice -- <ep>`.
+- Re-run it whenever human recordings are added to `voice/<ep>/` or the narration needs correction.
   A successful build never starts the next pass: Gate 2 and Gate 3 are Suren's (`AGENTS.md`).
 
 ## Required inputs
-- the approved `src/episodes/<ep>/script.json` (its schema is `technical-instructional-script`'s);
+- the reviewed `src/episodes/<ep>/script.json` — `npm run script -- <ep>` passes on it (its schema is `technical-instructional-script`'s);
 - the narration engine in `tools/qwen-tts/`, driven by `scripts/build-voice.mjs` — its configuration is in [references/qwen-configuration.md](references/qwen-configuration.md);
 - the private reference recording `voice/reference/suren-reference.wav` and its exact transcript `voice/reference/suren-reference.txt`;
 - available human takes in `voice/<ep>/`;
@@ -35,7 +36,8 @@ Never expose, copy into generated output, commit or transmit private voice refer
 
 ### 1. Preflight
 - Confirm the script uses the expected schema and sets `"speed": 0.86` in its header. The pronunciation check
-  runs on the draft in Pass 1; the narration itself is built only from the script that has passed Gate 1.
+  runs on the draft in Pass 1; the narration itself is built only from the script that has passed the script
+  review (`npm run script -- <ep>`).
 - Run the pronunciation check: `npm run voice -- <ep> --check` prints what each cue will say (`say`, falling
   back to `show`) and synthesises nothing. Read every spelled-out term — `say` respellings, placeholders,
   names — before anything is spoken. `npm run voice -- <ep> --script` exports the human reading sheet
@@ -62,9 +64,10 @@ Never expose, copy into generated output, commit or transmit private voice refer
 - The voice is the clone of Suren's reference recording, `voice/reference/suren-reference.wav` with the exact
   words in `suren-reference.txt`. **Missing either, the build says how to add them and stops; it never falls
   back to another voice.**
-- **Speed.** `"speed": 0.86` is the pace of the ep03 narration Suren approved on 2026-12-11 — about 160 words
-  per minute. Without it the clone speaks at about 188 words per minute, 18% faster than the voice he
-  approved. Never change it to force a target runtime, and only when he asks for a different pace. Decide the
+- **Speed.** `"speed": 0.86` is the pace of the narration Suren approved on 2026-12-11 (an earlier episode
+  build, since archived) — about 160 words per minute. Without it the clone speaks at about 188 words per
+  minute, 18% faster than the voice he approved. Never change it to force a target runtime, and only when he
+  asks for a different pace. Decide the
   pace before the scenes exist: `speed` is a stretch laid over cached speech, so a later change moves the
   narration under finished scenes (step 6).
 - The reference recording and every take are private: never commit them, never send voice data to an external
@@ -80,7 +83,9 @@ Never expose, copy into generated output, commit or transmit private voice refer
   `src/episodes/<ep>/timeline.json` (when every caption and scene starts and ends — what the scenes are timed
   with), `build/<ep>/captions.srt` (the subtitles to upload) and `build/<ep>/voiceover-script.md`. Every
   caption's audio length decides when the next one starts, so the picture never drifts from the voice.
-- Do not silently alter the approved spoken wording. If a pronunciation correction requires changing text, present the proposed change for approval.
+- Do not silently alter the spoken wording. A pronunciation fix changes the `say` spelling and nothing else:
+  make it, rebuild, and record it in the brief's review section, which Suren reads with the scenes. A change
+  in what is said is `technical-instructional-script`'s.
 
 ### 5. Validate audio
 **ZCode cannot hear the track.** Say so at every gate, and name what to listen for: the pace, and every
@@ -88,9 +93,9 @@ spelled-out term (`say` respellings, placeholders, names). The checks below are 
 
 - **Every cue line in the build log reads a sane duration (0.5–15 s).** A cue that came out far too short or
   far too long is re-spoken: reword the `say` text, not the caption.
-- **Pace check, every build:** the words of the spoken text (`say ?? show`) ÷ the spoken caption seconds ≈
-  **160 per minute** (ep05 161.6, ep03 158.9). A figure near 188 means `speed` is missing from `script.json`.
-  The command is in the reference.
+- **Pace check, every build:** `npm run script -- <ep>` prints the words of the spoken text (`say ?? show`) ÷
+  the spoken caption seconds, and fails the episode when it is not about **160 per minute** (ep05 161.6,
+  ep03 159.5). A figure near 188 means `speed` is missing from `script.json`.
 - **Provenance:** the build's last line gives the counts — `75 cues (0 human, 75 cloned)` — and each cue
   line says `[HUMAN]` or `[CLONE]`. They must match the takes actually in `voice/<ep>/`.
 - Also check: missing, duplicated or silent cues; clipped words and abrupt joins; pronunciation of technical

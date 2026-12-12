@@ -1,7 +1,7 @@
 ---
 name: technical-remotion-scene-builder
-description: Implement an approved technical storyboard as code-rendered Remotion scenes using the repository's shared components and design system. Use after storyboard preparation and before scene review.
-when_to_use: Use in Pass 2, after Gate 1 and after timeline.json and storyboard.json exist, to build src/episodes/<ep>/scenes/*.tsx, Scenes.tsx, Explainer.tsx and the Root.tsx registration from the shared components — and to add a new episode's files. The look of every screen is professional-technical-video-design's; this skill owns how an episode is wired in code.
+description: Implement the technical storyboard as code-rendered Remotion scenes using the repository's shared components and design system. Use after storyboard preparation and before scene review.
+when_to_use: Use in Pass 2, after timeline.json and storyboard.json exist, to build src/episodes/<ep>/scenes/*.tsx, Scenes.tsx, Explainer.tsx and the Root.tsx registration from the shared components — and to add a new episode's files. The look of every screen is professional-technical-video-design's; this skill owns how an episode is wired in code.
 ---
 
 # Technical Remotion Scene Builder
@@ -18,15 +18,15 @@ made. Those instructions lived in the `technical-video` skill until 2026-12-12.
 
 ## Activation
 Use after:
-- Gate 1 script approval;
+- the script review has passed (`npm run script -- <ep>` prints `PROBLEMS: none`);
 - narration and `timeline.json` generation;
 - storyboard completion.
 
 Scene work is presented for Gate 2 approval. Never treat code compilation as approval.
 
 ## Required inputs
-- approved `storyboard.json`;
-- approved script and `timeline.json`;
+- `storyboard.json`;
+- the reviewed script and `timeline.json`;
 - `professional-technical-video-design/SKILL.md`;
 - the design skill's [references/screen-recipes.md](../professional-technical-video-design/references/screen-recipes.md) and [references/quality-checklist.md](../professional-technical-video-design/references/quality-checklist.md);
 - `src/theme.ts` and `src/components/`;
@@ -73,6 +73,7 @@ If a genuinely reusable component is missing, propose it as a shared component a
 - If the storyboard is ambiguous or appears wrong, stop and request clarification rather than inventing a mechanism.
 - **On-screen artifacts are copied, never typed.** Wire dumps, command lines, outputs, file listings and quotations come from the recorded artifact through a data module (`src/episodes/<ep>/wire.ts`) or the real file, and the copy is proved against the source; each proof is written to fit the artifact. How it is done is in [references/episode-wiring.md](references/episode-wiring.md). (Episode 0: a check the artifact could not meet, and a column sliced one character short.)
 - The layout habits Episode 0 paid for, all rules of the design skill (*One idea per screen* and the screen recipes): the first cue of a scene must not open on a half-empty frame — the heading and the main object are there from the start; a list that grows cue by cue is pinned with a fixed top, never vertically centred; a label never drops below its mono line; a script listing never wraps into an orphaned word; a highlight too faint to see gets an underline too.
+- The habits Episode 1 paid for, in [references/episode-wiring.md](references/episode-wiring.md): a tint goes under the text it marks, never over it; every screen is written out, because the design check counts literal `<Screen>` tags; the *n*-th word of a command is counted from the string; two headings that change at the same position do it one after the other, not together at a scene change; a component's options are read from its source (`Tag` has no right alignment, `Arrow` has no off-centre label) before a scene relies on them.
 
 ### 6. Validate implementation
 Run `npm run typecheck` — the TypeScript check and the design check. Resolve all its errors before a single frame is rendered.
@@ -85,7 +86,10 @@ Provide the episode preview/review frames and a concise report:
 - cue coverage;
 - checks run;
 - known issues;
-- changes from storyboard, with reasons.
+- changes from storyboard, with reasons;
+- the script review's record from the brief (section 11): its findings, its fixes, what is open;
+- the thumbnail image (`thumbnail.png` in the episode's upload folder) and the proposed YouTube title — since the script gate was
+  retired on 2026-12-12, Gate 2 is where Suren first sees both.
 
 Say that ZCode cannot hear the track, and what to listen for.
 
@@ -129,7 +133,8 @@ Do not change unrelated episodes or shared design rules unless explicitly approv
 - [ ] Gate 2 review is presented to the user.
 
 ## Boundaries
-- Do not alter approved script, voice or storyboard without permission.
+- Do not alter the script, the narration or the storyboard to make a screen easier: a change in what is said
+  goes back to `technical-instructional-script` and into the brief's review record.
 - Do not change global design tokens or thumbnail template.
 - Do not add external dependencies or modify Patchbay.
 - Do not use AI-generated B-roll or synthetic personas.

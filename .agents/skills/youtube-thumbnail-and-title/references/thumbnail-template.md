@@ -63,7 +63,7 @@ All three come from `src/episodes/<ep>/meta.json`:
 
 | Task | Command | Result |
 | --- | --- | --- |
-| Render the thumbnail | `npm run thumbnail -- <ep>` | `out/<ep>-thumbnail.png` |
+| Render the thumbnail | `npm run thumbnail -- <ep>` | `thumbnail.png` in the episode's upload folder |
 | Render the film | `npm run render -- <ep>` | the `.mp4`, the `.srt` **and** the thumbnail |
 
 `npm run render` checks the thumbnail title before it starts the long render, so a missing one stops the
@@ -71,7 +71,7 @@ run at once with the line to add.
 
 ## What YouTube takes
 
-`out/<ep>-thumbnail.png` — PNG, **3840 × 2160** (16:9), usually under 1 MB. YouTube's Help
+`thumbnail.png` in the episode's upload folder — PNG, **3840 × 2160** (16:9), usually under 1 MB. YouTube's Help
 (*Add custom thumbnails*, `support.google.com/youtube/answer/72431`, checked 2026-12-11): as large as
 possible, 3840×2160 recommended for videos, minimum width 640 px, JPG or PNG, under 50 MB from a
 desktop. Uploading a custom thumbnail needs a verified account.
@@ -87,7 +87,7 @@ desktop. Uploading a custom thumbnail needs a verified account.
 - [ ] The file is a 3840×2160 PNG under 50 MB. Patchbay's Package tab shows it beside the film.
 
   ```
-  ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name -of csv=p=0 out/<ep>-thumbnail.png
+  ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name -of csv=p=0 <upload folder>/thumbnail.png
   ```
 
   It prints `png,3840,2160` when the file is right.

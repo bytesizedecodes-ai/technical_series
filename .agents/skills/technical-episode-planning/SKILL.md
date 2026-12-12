@@ -110,9 +110,10 @@ Do not pad an episode to reach a duration. Do not omit necessary explanation mer
 cryptography slate included, and the earlier fixed 10–15 minute target is retired (the record is in
 `docs/curriculum/README.md`):
 - Turn the target into words with the measured budget: at the approved narration pace the film carries about
-  **150 spoken words per minute** (ep05: 1,781 words → 11:44; ep03: 1,515 → 10:11). The figure, and the pace
+  **150 spoken words per minute** (ep05: 1,781 words → 11:44; ep03: 1,266 → 8:35). The figure, and the pace
   behind it, belong to `technical-voice-production`.
-- The target and the cue budget per beat go into the brief and are approved with the script at Gate 1.
+- The target and the cue budget per beat go into the brief; the script review checks the script against them
+  (`npm run script` prints the estimate, the independent read checks the cue budget).
 - The recipe in `docs/curriculum/README.md` remains the reference budget for a 12-minute episode: the same
   beats in the same order, whatever the length.
 - The narration pace (`"speed": 0.86`) is never changed to fit a duration.
@@ -148,7 +149,7 @@ Two things are not recommended but declared:
 Create `build/<ep>/episode-brief.md` containing:
 
 1. Episode identity and course position — the slate's course reference, the hook type, and the YouTube title
-   once it is approved at Gate 1
+   as proposed beside the thumbnail (approved with the scenes at Gate 2)
 2. Topic statement
 3. Target audience and prerequisites
 4. 3–5 measurable learning outcomes
@@ -183,6 +184,6 @@ the deviation rather than creating a competing convention.
 - Do not claim facts are verified; mark them as questions for research.
 - Do not change course slate entries or global design rules.
 - Do not start voice, storyboard, scene or render work.
-- Hand the brief to `technical-research-and-fact-checking`. The brief has no gate of its own: Suren approves
-  it together with the script and the thumbnail at Gate 1. An open decision or curriculum conflict listed in
-  the brief is his to settle — ask before research goes far.
+- Hand the brief to `technical-research-and-fact-checking`. The brief has no gate of its own: Suren reads it
+  with the scenes at Gate 2, and the script review writes its record into its last section. An open decision
+  or curriculum conflict listed in the brief is his to settle — ask before research goes far.

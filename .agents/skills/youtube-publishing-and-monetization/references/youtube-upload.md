@@ -12,9 +12,9 @@ prepared.
 
 | To upload | File | Made by | Must be |
 | --- | --- | --- | --- |
-| The video | `out/<ep>-<slug>.mp4` | `npm run render -- <ep>` | 1920×1080, 30 fps, H.264 + AAC 48 kHz stereo, −16 LUFS (the pre-delivery checks in `AGENTS.md`; the commands in `technical-video-render-and-verify`) |
-| The thumbnail | `out/<ep>-thumbnail.png` | `npm run thumbnail -- <ep>` (also run by `npm run render`) | 3840×2160 PNG under 50 MB, from the series template — [thumbnail-template.md](../../youtube-thumbnail-and-title/references/thumbnail-template.md) |
-| The captions | `out/<ep>-<slug>.srt` | `npm run render -- <ep>` | Uploaded as subtitles; never burned into the picture |
+| The video | the upload folder's `<slug>.mp4` — `out/course-<level>/<module>.episode<number>/` | `npm run render -- <ep>` | 1920×1080, 30 fps, H.264 + AAC 48 kHz stereo, −16 LUFS (the pre-delivery checks in `AGENTS.md`; the commands in `technical-video-render-and-verify`) |
+| The thumbnail | the upload folder's `thumbnail.png` | `npm run thumbnail -- <ep>` (also run by `npm run render`) | 3840×2160 PNG under 50 MB, from the series template — [thumbnail-template.md](../../youtube-thumbnail-and-title/references/thumbnail-template.md) |
+| The captions | the upload folder's `<slug>.srt` | `npm run render -- <ep>` | Uploaded as subtitles; never burned into the picture |
 
 ## The document: `build/<ep>/youtube/package.md`
 
@@ -23,8 +23,8 @@ only thing left before he uploads; re-check it against his feedback. One section
 field of Studio's details page, in this order, each ready to copy:
 
 1. **Title** — the one to use, then two alternatives. YouTube's limit is 100 characters; stay under 60
-   so that nothing is cut off in search and suggested videos. The one to use is the title approved with
-   the thumbnail at Gate 1, unless Suren asks for alternatives.
+   so that nothing is cut off in search and suggested videos. The one to use is the title approved at
+   Gate 2, unless Suren asks for alternatives.
 2. **Description** — YouTube's limit is 5,000 characters, so stay under it: the episode's thesis in two
    or three lines; **Chapters**, one per scene with times from `timeline.json`, the first at 0:00; the
    **knowledge check** (three questions, per the curriculum's method); the episode's **terms** in plain
@@ -32,7 +32,7 @@ field of Studio's details page, in this order, each ready to copy:
    repository, no site address and nothing else about the owner: a viewer-facing link goes in only when
    Suren gives it for that episode.
 3. **Tags** — 8 to 12.
-4. **Thumbnail** — `out/<ep>-thumbnail.png` and its title lines.
+4. **Thumbnail** — the upload folder's `thumbnail.png` and its title lines.
 5. **Studio settings** — the table below, filled in for this episode.
 
 ## The Studio settings

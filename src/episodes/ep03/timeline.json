@@ -3,527 +3,407 @@
   "title": "What Is Cryptography? Locking a Message in Plain Sight",
   "fps": 30,
   "audio": "audio/ep03/narration.wav",
-  "duration": 611.177,
+  "duration": 515.382,
   "scenes": [
     {
       "id": "hook",
       "chapter": "01 / ONE COMMAND",
       "start": 0,
-      "end": 38.827,
+      "end": 36.824,
       "captions": [
         {
-          "cue": "plain",
-          "show": "Here is a sentence, sitting in a file called message.txt: meet me at the bridge at nine.",
+          "cue": "sentence",
+          "show": "Here is the lock the last episode promised. One sentence, saved in a text file: meet me at the fountain.",
           "start": 1,
-          "end": 8.046
+          "end": 8.108
         },
         {
-          "cue": "encrypt",
-          "show": "One command later, the file reads like this: 48 bytes, and not a word of it is readable.",
-          "start": 8.346,
-          "end": 15.079
+          "cue": "one-command",
+          "show": "One command locks it. You do not need its words yet. Run it, and out comes a second file: 48 bytes, and no trace of the sentence.",
+          "start": 8.508,
+          "end": 19.057
         },
         {
-          "cue": "decrypt",
-          "show": "The same command in reverse, with the same password, hands the sentence back exactly.",
-          "start": 15.379,
-          "end": 21.348
-        },
-        {
-          "cue": "wrong",
-          "show": "With a password that is wrong by one digit, it refuses with two words: bad decrypt.",
-          "start": 21.648,
-          "end": 27.431
+          "cue": "search",
+          "show": "Search that file for the word fountain, and the answer is 0. The file is right there, in plain sight. What it means is not.",
+          "start": 19.457,
+          "end": 28.341
         },
         {
           "cue": "thesis",
-          "show": "That is cryptography: transforming a readable message into unreadable ciphertext with a key, so that only someone holding the right key can read it.",
-          "start": 27.731,
-          "end": 38.177
+          "show": "This is cryptography at work. It hides what data means, not the data itself.",
+          "start": 28.841,
+          "end": 34.924
         }
       ]
     },
     {
       "id": "stakes",
-      "chapter": "02 / WHAT IT COSTS",
-      "start": 38.377,
-      "end": 96.833,
+      "chapter": "02 / WHY IT MATTERS",
+      "start": 36.824,
+      "end": 78.415,
       "captions": [
         {
-          "cue": "vault",
-          "show": "A password manager keeps every login you own inside one encrypted file, called a vault, and the only way in is your master password.",
-          "start": 38.827,
-          "end": 48.066
+          "cue": "last-time",
+          "show": "In the last episode, a listener on the line read a login as plain letters. The same login on the secure line came out as blocks of bytes that said nothing.",
+          "start": 36.824,
+          "end": 47.326
         },
         {
-          "cue": "forgot",
-          "show": "Forget the master password, and the company cannot get your data back, and that is not a bug.",
-          "start": 48.346,
-          "end": 53.947
+          "cue": "difference",
+          "show": "The difference was the kind of lock you just saw. One login travelled as it was written. The other travelled encrypted.",
+          "start": 47.726,
+          "end": 55.989
         },
         {
-          "cue": "quote",
-          "show": "Bitwarden's documentation says it plainly: it has \"no way to access, retrieve, or reset your master password.\"",
-          "start": 54.227,
-          "end": 62.278
+          "cue": "at-rest",
+          "show": "A file saved on a laptop is data at rest, and a laptop can be taken. The thief holds the file. Whether they hold what it means depends on the lock.",
+          "start": 56.489,
+          "end": 66.704
         },
         {
-          "cue": "keys",
-          "show": "Its security whitepaper adds that it never stores, and cannot access, your cryptographic keys.",
-          "start": 62.558,
-          "end": 68.338
+          "cue": "promise",
+          "show": "By the end of this episode you will name the three parts of that lock, and see them in any file locked this way.",
+          "start": 67.204,
+          "end": 73.86
         },
         {
-          "cue": "why",
-          "show": "Your vault is ciphertext; the key comes from that password; and the company never holds the key.",
-          "start": 68.618,
-          "end": 75.592
-        },
-        {
-          "cue": "thief",
-          "show": "The same fact cuts the other way: someone who copies the vault file walks away with ciphertext, not your logins.",
-          "start": 75.872,
-          "end": 83.075
-        },
-        {
-          "cue": "rule",
-          "show": "Whoever holds the key can read the message; everyone else gets what you saw in the first scene.",
-          "start": 83.355,
-          "end": 89.564
-        },
-        {
-          "cue": "scale",
-          "show": "Every algorithm, every protocol, and every headline in the rest of this course comes back to that one rule.",
-          "start": 89.844,
-          "end": 96.133
+          "cue": "start",
+          "show": "So take the lock apart, and give every part its name.",
+          "start": 74.26,
+          "end": 77.715
         }
       ]
     },
     {
-      "id": "plaintext",
-      "chapter": "03 / PLAINTEXT",
-      "start": 96.383,
-      "end": 167.266,
+      "id": "names",
+      "chapter": "03 / FIRST NAMES",
+      "start": 78.415,
+      "end": 156.559,
       "captions": [
-        {
-          "cue": "name",
-          "show": "So let's name what you just saw, piece by piece, starting with the sentence itself before any command touched it.",
-          "start": 96.833,
-          "end": 104.328
-        },
         {
           "cue": "plaintext",
-          "show": "The readable original, the thing you could open in any text editor, is called the plaintext.",
-          "start": 104.608,
-          "end": 110.34
-        },
-        {
-          "cue": "xxd",
-          "show": "The tool xxd prints a file the way the computer stores it: two hexadecimal characters per byte.",
-          "start": 110.62,
-          "end": 118.097
-        },
-        {
-          "cue": "anyfile",
-          "show": "It already ships with every Mac and almost every Linux machine, so you can do this to any file you own.",
-          "start": 118.377,
-          "end": 124.961
-        },
-        {
-          "cue": "read",
-          "show": "4D is the code for a capital M; 65 is a lowercase e; the column on the right just shows those same bytes as letters.",
-          "start": 125.241,
-          "end": 133.938
-        },
-        {
-          "cue": "bytes",
-          "show": "A byte is one character's worth of storage; this file is 31 bytes, which is the 30 characters of the sentence plus a newline at the end.",
-          "start": 134.218,
-          "end": 142.435
-        },
-        {
-          "cue": "newline",
-          "show": "That 2E near the end is the full stop, and the 0A after it is the newline.",
-          "start": 142.715,
-          "end": 148.301
-        },
-        {
-          "cue": "plaintext2",
-          "show": "Because every byte maps straight to a letter, anyone can read this file; no key is required; that is what plaintext means.",
-          "start": 148.581,
-          "end": 156.268
-        },
-        {
-          "cue": "point",
-          "show": "The reason to look at it this way: a file is just bytes, and bytes are just numbers, and that is all the computer ever sees.",
-          "start": 156.548,
-          "end": 165.366
-        }
-      ]
-    },
-    {
-      "id": "encryption",
-      "chapter": "04 / ENCRYPTION",
-      "start": 166.816,
-      "end": 271.955,
-      "captions": [
-        {
-          "cue": "command",
-          "show": "Now the command that turned it into the unreadable version, one flag at a time.",
-          "start": 167.266,
-          "end": 172.336
-        },
-        {
-          "cue": "parts",
-          "show": "openssl enc selects the encryption tool; -aes-256-cbc names the lock; -pbkdf2 turns the password into a key.",
-          "start": 172.616,
-          "end": 187.014
-        },
-        {
-          "cue": "later",
-          "show": "You do not need those last two yet; they get their own episodes later; today they are just the name of the lock.",
-          "start": 187.294,
-          "end": 194.232
-        },
-        {
-          "cue": "in",
-          "show": "-in is the plaintext file; -out is where the result goes; -pass is the password.",
-          "start": 194.512,
-          "end": 202.065
-        },
-        {
-          "cue": "enter",
-          "show": "Press enter, and nothing is printed; a second file just appears on disk: message.enc.",
-          "start": 202.345,
-          "end": 209.769
-        },
-        {
-          "cue": "size",
-          "show": "48 bytes, where the original was 31; encrypted files are not smaller, and sometimes they are a little larger.",
-          "start": 210.049,
-          "end": 218.127
+          "show": "Start with the file before the lock. It holds the sentence, and anyone who opens it can read it. Data like that is called plaintext.",
+          "start": 78.415,
+          "end": 87.005
         },
         {
           "cue": "ciphertext",
-          "show": "This is the ciphertext: the same message, transformed so that the bytes no longer mean anything as text.",
-          "start": 218.407,
-          "end": 226.589
+          "show": "Then the file after the lock: 48 bytes. Open it, and you cannot read it. Data in its locked form is called ciphertext.",
+          "start": 87.505,
+          "end": 96.469
         },
         {
-          "cue": "file",
-          "show": "The file command agrees: the original was ASCII text; this one is \"openssl enc'd data with salted password\".",
-          "start": 226.869,
-          "end": 235.471
+          "cue": "encryption",
+          "show": "And the step from one to the other is encryption: changing data so that it hides what it used to mean.",
+          "start": 96.969,
+          "end": 103.254
         },
         {
-          "cue": "salted",
-          "show": "The first eight bytes spell out \"Salted__\"; that is OpenSSL's own label for the file, not part of your message; ignore it for now.",
-          "start": 235.751,
-          "end": 246.749
+          "cue": "read-like",
+          "show": "Plaintext, encryption, ciphertext. Already you can describe what happened: the text file was encrypted, so the new file is ciphertext.",
+          "start": 103.754,
+          "end": 114.122
         },
         {
-          "cue": "gibberish",
-          "show": "Everything after that label is punctuation and gibberish in the right-hand column; there is no line of text left to read.",
-          "start": 247.029,
-          "end": 254.594
+          "cue": "label",
+          "show": "One honest detail. The first 16 bytes are not the sentence. They hold a label the tool writes by default, and a fresh random value. The locked sentence comes after.",
+          "start": 114.622,
+          "end": 126.161
         },
         {
-          "cue": "nopass",
-          "show": "The password you typed appears nowhere in that output; OpenSSL used it to build the key, and then dropped it.",
-          "start": 254.874,
-          "end": 262.762
+          "cue": "craft",
+          "show": "Now the word for the whole craft. Cryptography is the art of changing data so that its meaning is hidden, and of bringing that meaning back.",
+          "start": 126.661,
+          "end": 135.784
         },
         {
-          "cue": "transformed",
-          "show": "Nothing was hidden or scrambled for show; the bytes were transformed, and the only way back is the key.",
-          "start": 263.042,
-          "end": 269.855
+          "cue": "other-jobs",
+          "show": "Cryptography has other jobs too, and later episodes take them one by one. This episode is about the first one: hiding what data means.",
+          "start": 136.284,
+          "end": 145.697
+        },
+        {
+          "cue": "question",
+          "show": "Which leaves one question, and the command line already showed the answer. What was the lock given, to turn plaintext into ciphertext?",
+          "start": 146.097,
+          "end": 154.859
         }
       ]
     },
     {
       "id": "key",
-      "chapter": "05 / THE KEY",
-      "start": 271.505,
-      "end": 398.136,
+      "chapter": "04 / THE KEY",
+      "start": 156.559,
+      "end": 229.375,
       "captions": [
         {
-          "cue": "key",
-          "show": "Which leaves the key: the one part of this whole exchange that is secret, and the only part that has to be.",
-          "start": 271.955,
-          "end": 278.475
-        },
-        {
           "cue": "pass",
-          "show": "You typed a password, river-lantern-77, and OpenSSL turned it into a key: exactly 32 bytes, no matter how long the password is.",
-          "start": 278.755,
-          "end": 289.226
+          "show": "Look at the end of the command, the line you type. After the word pass comes a colon, then a secret phrase. It was typed on the command line, and the locked file never stores it.",
+          "start": 156.559,
+          "end": 169.143
         },
         {
-          "cue": "same",
-          "show": "How that happens is a topic of its own later; what matters now is that the same password always produces the same key.",
-          "start": 289.506,
-          "end": 297.251
+          "cue": "other-names",
+          "show": "The rest of the line holds names you do not need yet. They are for later episodes. Today only the secret phrase matters.",
+          "start": 169.643,
+          "end": 177.85
         },
         {
-          "cue": "lock",
-          "show": "The key is the one value that fits this lock; it is not something you type into a website; it is a number the cipher mixes into every byte it outputs.",
-          "start": 297.531,
-          "end": 307.432
+          "cue": "key",
+          "show": "From that phrase the tool makes the key. A key is the input the lock needs to turn data into ciphertext, and back. Without it, the file stays ciphertext.",
+          "start": 178.35,
+          "end": 189.851
         },
         {
-          "cue": "notstored",
-          "show": "Notice what OpenSSL did not do: it did not store the key anywhere in the file; the file holds ciphertext and a label, nothing more.",
-          "start": 307.712,
-          "end": 318.143
+          "cue": "keep",
+          "show": "So the secret phrase is the thing to keep. The file can travel anywhere and be seen by anyone. The phrase stays with you.",
+          "start": 190.351,
+          "end": 198.937
         },
         {
-          "cue": "decryptcmd",
-          "show": "So reverse it: the same command with -d for decrypt, the same lock, and the same password.",
-          "start": 318.423,
-          "end": 325.842
+          "cue": "decides",
+          "show": "And here is one thing the secret phrase does not decide: what the locked file looks like. This tool stirs a fresh random value into every file it locks.",
+          "start": 199.437,
+          "end": 209.908
         },
         {
-          "cue": "identical",
-          "show": "Out comes the original sentence, and cmp confirms it is byte-for-byte identical to message.txt.",
-          "start": 326.122,
-          "end": 334.635
+          "cue": "twice",
+          "show": "Lock the same sentence twice, with the same phrase, and you get two different files. So a file that looks different tells you nothing about the key.",
+          "start": 210.308,
+          "end": 220.066
         },
         {
-          "cue": "change",
-          "show": "Now change the password's last digit from a seven to an eight; one character different, and the key that comes out is a completely different thirty-two bytes.",
-          "start": 334.915,
-          "end": 345.86
-        },
-        {
-          "cue": "error",
-          "show": "OpenSSL refuses: \"bad decrypt\" on the error stream, and an exit code of 1, which is a program's way of saying it failed.",
-          "start": 346.14,
-          "end": 355.505
-        },
-        {
-          "cue": "longline",
-          "show": "The long line underneath is OpenSSL's internal location for the failure; you do not need to read it; the two words at the top are the message.",
-          "start": 355.785,
-          "end": 364.956
-        },
-        {
-          "cue": "whyfail",
-          "show": "The wrong key still transforms the bytes; the result just is not your message, and the tool can tell.",
-          "start": 365.236,
-          "end": 372.243
-        },
-        {
-          "cue": "cantell",
-          "show": "It cannot tell you what the right key is, or how close you were; only that this one is not it.",
-          "start": 372.523,
-          "end": 378.6
-        },
-        {
-          "cue": "notcorrupt",
-          "show": "And bad decrypt does not mean the file is damaged; the file is exactly as it was; it means the key is wrong.",
-          "start": 378.88,
-          "end": 386.315
-        },
-        {
-          "cue": "anywhere",
-          "show": "So the ciphertext can sit anywhere: on a server, in a backup, in a thief's copy; it stays unreadable as long as the key stays with you.",
-          "start": 386.595,
-          "end": 396.036
+          "cue": "really-decides",
+          "show": "What the secret phrase decides is whether the sentence comes back. For that, the lock needs to run the other way.",
+          "start": 220.566,
+          "end": 227.675
         }
       ]
     },
     {
-      "id": "notencoding",
-      "chapter": "06 / NOT ENCRYPTION",
-      "start": 397.686,
-      "end": 464.081,
+      "id": "unlock",
+      "chapter": "05 / UNLOCKING",
+      "start": 229.375,
+      "end": 292.387,
       "captions": [
         {
-          "cue": "contrast",
-          "show": "One thing this is not: encoding, which is a word that gets used interchangeably and should not be.",
-          "start": 398.136,
-          "end": 404.581
+          "cue": "the-d",
+          "show": "Unlocking is the same command, with one letter added near the front: d, for decrypt. The locked file goes in, a new file comes out. And the secret phrase is the same.",
+          "start": 229.375,
+          "end": 241.231
         },
         {
-          "cue": "base64",
-          "show": "Base64 is a common way to turn bytes into printable letters, and here is the same sentence through it.",
-          "start": 404.861,
-          "end": 412.014
+          "cue": "result",
+          "show": "Run it. Open the new file: meet me at the fountain. It is the original file, all 25 bytes.",
+          "start": 241.731,
+          "end": 249.998
         },
         {
-          "cue": "looks",
-          "show": "It looks scrambled, and it is a little longer than the original, but it is not encrypted, because there is no key anywhere in it.",
-          "start": 412.294,
-          "end": 420.28
+          "cue": "decryption",
+          "show": "That step is decryption: turning ciphertext back into the plaintext it came from.",
+          "start": 250.498,
+          "end": 256.025
         },
         {
-          "cue": "reverse",
-          "show": "Anyone can run it backwards and get the sentence out; that is the whole point of it: it moves bytes through systems that only accept text.",
-          "start": 420.56,
-          "end": 428.81
+          "cue": "wrong-phrase",
+          "show": "Now change the secret phrase by one character. The last number is 43 instead of 42.",
+          "start": 256.525,
+          "end": 263.666
         },
         {
-          "cue": "hexnot",
-          "show": "The hex dump from the plaintext scene is not encryption either, for the same reason: it is the same bytes written in a different notation.",
-          "start": 429.09,
-          "end": 437.794
+          "cue": "bad-decrypt",
+          "show": "This time the tool stops, with two words: bad decrypt. The sentence does not come back.",
+          "start": 264.166,
+          "end": 270.976
         },
         {
-          "cue": "rule2",
-          "show": "So here is the test: if it can be reversed without a key, it is encoding; if it cannot, it is encryption.",
-          "start": 438.074,
-          "end": 446.112
+          "cue": "no-memory",
+          "show": "So a locked file does not remember its secret. Anyone can hold the 48 bytes. Without the phrase, it says nothing to them.",
+          "start": 271.476,
+          "end": 279.987
         },
         {
-          "cue": "ask",
-          "show": "A box anyone can open is not a lock; remember that, because it comes up every time a product calls something encrypted.",
-          "start": 446.392,
-          "end": 454.497
+          "cue": "both",
+          "show": "Encryption and decryption. Two directions, one key.",
+          "start": 280.487,
+          "end": 284.606
         },
         {
-          "cue": "full",
-          "show": "Now put all three names on one screen, plaintext, key, ciphertext, and run the whole thing from the top.",
-          "start": 454.777,
-          "end": 462.181
+          "cue": "full-circle",
+          "show": "That is the whole lock: plaintext, a key, ciphertext, and the same key to get back.",
+          "start": 285.006,
+          "end": 290.687
+        }
+      ]
+    },
+    {
+      "id": "sight",
+      "chapter": "06 / IN PLAIN SIGHT",
+      "start": 292.387,
+      "end": 360.829,
+      "captions": [
+        {
+          "cue": "padlock",
+          "show": "The easy picture is a padlock. But a padlock keeps people away from what it protects. This lock does not.",
+          "start": 292.387,
+          "end": 300.447
+        },
+        {
+          "cue": "copy",
+          "show": "Anyone can copy the locked file, send it, store it on a server. In transit or at rest, it is in plain sight the whole way. Without the key, they cannot read it.",
+          "start": 300.947,
+          "end": 311.008
+        },
+        {
+          "cue": "title",
+          "show": "That is what the title means. Locking a message in plain sight: the data is visible, and its meaning is not.",
+          "start": 311.508,
+          "end": 319.515
+        },
+        {
+          "cue": "listener",
+          "show": "It is what the listener in the last episode ran into. They recorded every byte of the secure login. The bytes that carried it were ciphertext, locked in front of them.",
+          "start": 320.015,
+          "end": 330.305
+        },
+        {
+          "cue": "limit",
+          "show": "Now the limit, and it matters. This command's check that the file is unchanged is weak, and a change can slip past it.",
+          "start": 330.805,
+          "end": 340.438
+        },
+        {
+          "cue": "changed",
+          "show": "I changed one byte of the locked file, then unlocked it with the right phrase. No error. Out came a file, and the file was wrong.",
+          "start": 340.938,
+          "end": 349.964
+        },
+        {
+          "cue": "another-job",
+          "show": "So locking is one job. Noticing a change is another, and this command was never built for it. Its own manual says so.",
+          "start": 350.464,
+          "end": 359.129
         }
       ]
     },
     {
       "id": "proof",
-      "chapter": "07 / THE FULL RUN",
-      "start": 463.631,
-      "end": 544.267,
+      "chapter": "07 / RUN IT YOURSELF",
+      "start": 360.829,
+      "end": 473.379,
       "captions": [
         {
-          "cue": "start",
-          "show": "Here is the complete run, in order, exactly as it happened on this machine, with nothing left out.",
-          "start": 464.081,
-          "end": 469.73
+          "cue": "now-you",
+          "show": "Now you. Everything here ran in a terminal. Locking and unlocking took one tool, OpenSSL. You can run the lock and the unlock yourself.",
+          "start": 360.829,
+          "end": 371.581
         },
         {
-          "cue": "version",
-          "show": "OpenSSL 3.6.2, from April 2026.",
-          "start": 470.01,
-          "end": 475.132
+          "cue": "step-one",
+          "show": "Step one. Save a sentence in a text file. Mine says: meet me at the fountain. That is 25 bytes: the letters, the spaces, the full stop, and the mark that ends the line.",
+          "start": 371.981,
+          "end": 383.778
         },
         {
-          "cue": "p1",
-          "show": "The plaintext: 31 bytes, ASCII text, readable by anyone.",
-          "start": 475.412,
-          "end": 482.612
+          "cue": "step-two",
+          "show": "Step two. Lock it with this command. Today you need only one part of it: pass, a colon, and your own secret phrase. The other names belong to later episodes.",
+          "start": 384.278,
+          "end": 397.072
         },
         {
-          "cue": "p2",
-          "show": "Encrypt with the password river-lantern-77.",
-          "start": 482.892,
-          "end": 486.028
+          "cue": "enter",
+          "show": "Press enter. Nothing is printed. Ask for the size: this sentence takes 25 bytes in, and 48 out.",
+          "start": 397.672,
+          "end": 406.286
         },
         {
-          "cue": "p3",
-          "show": "The ciphertext: 48 bytes, \"openssl enc'd data with salted password\", unreadable.",
-          "start": 486.308,
-          "end": 492.51
+          "cue": "step-three",
+          "show": "Step three. Unlock it: the same line, with a d added, the locked file going in, a new file coming out, and the same secret phrase. Open the result, and there is your sentence.",
+          "start": 406.786,
+          "end": 420.317
         },
         {
-          "cue": "p4",
-          "show": "Decrypt with the same password; the sentence comes back; cmp says identical.",
-          "start": 492.79,
-          "end": 498.243
+          "cue": "compare",
+          "show": "Compare the two files to be sure. When there is no difference, this line prints the word identical.",
+          "start": 420.817,
+          "end": 427.266
         },
         {
-          "cue": "p5",
-          "show": "Decrypt with river-lantern-78 instead: \"bad decrypt\", exit code 1.",
-          "start": 498.523,
-          "end": 504.83
+          "cue": "step-four",
+          "show": "Step four. Run the unlock once with a phrase that is wrong. Expect it to stop: bad decrypt.",
+          "start": 427.766,
+          "end": 435.861
         },
         {
-          "cue": "p6",
-          "show": "Same file, same command, one digit different in the key, and the outcome flips from a sentence to an error.",
-          "start": 505.11,
-          "end": 512.461
+          "cue": "step-five",
+          "show": "Step five, and do not be surprised. Lock the same sentence again, with the same phrase. The new file differs from the first.",
+          "start": 436.361,
+          "end": 446.771
         },
         {
-          "cue": "p7",
-          "show": "Nothing here depended on the message being short or the password being special; a ten-gigabyte file goes through the same two commands.",
-          "start": 512.741,
-          "end": 521.712
-        },
-        {
-          "cue": "p8",
-          "show": "Every number in this run is in the artifacts folder for this episode, so you can reproduce it yourself.",
-          "start": 521.992,
-          "end": 528.149
+          "cue": "why-different",
+          "show": "That is the fresh random value doing its job. The lock is not a photocopier. It never has to give the same file twice.",
+          "start": 447.171,
+          "end": 455.201
         },
         {
           "cue": "count",
-          "show": "Count what it took: two commands, one password, one file in, one file out; that is the entire mechanism.",
-          "start": 528.429,
-          "end": 535.947
+          "show": "Five steps. You turned plaintext into ciphertext, and ciphertext back into plaintext, with one key.",
+          "start": 455.701,
+          "end": 464.268
         },
         {
-          "cue": "p9",
-          "show": "That is the claim, shown rather than asserted, and you can run every line of it yourself.",
-          "start": 536.227,
-          "end": 541.967
+          "cue": "caution",
+          "show": "One caution. This command is good for learning what encryption is. Keep the limit you just saw in mind.",
+          "start": 464.768,
+          "end": 471.679
         }
       ]
     },
     {
       "id": "takeaway",
       "chapter": "08 / TAKEAWAY",
-      "start": 543.817,
-      "end": 592.878,
+      "start": 473.379,
+      "end": 500.183,
       "captions": [
         {
-          "cue": "three",
-          "show": "Three words now have exact meanings: plaintext is the readable original; ciphertext is the transformed result; the key is what makes the transformation reversible.",
-          "start": 544.267,
-          "end": 556.589
+          "cue": "takeaway",
+          "show": "Here is what you can do now. Look at a locked file and name its three parts: the plaintext it came from, the key it needs, and the ciphertext in front of you.",
+          "start": 473.379,
+          "end": 483.317
         },
         {
-          "cue": "verbs",
-          "show": "Encryption is the transformation in one direction; decryption is the same transformation back, with the key.",
-          "start": 556.869,
-          "end": 563.902
+          "cue": "remember",
+          "show": "And remember what a lock does not do. It does not hide the data. It hides what the data means.",
+          "start": 483.817,
+          "end": 490.681
         },
         {
-          "cue": "scope",
-          "show": "This command is the simplest shape of encryption there is: a password, a lock, a file; what it leaves out is what the rest of this course adds.",
-          "start": 564.182,
-          "end": 575.299
-        },
-        {
-          "cue": "failure",
-          "show": "And you have now met the one failure that matters at this level: not a broken lock, but a key nobody can produce again.",
-          "start": 575.579,
-          "end": 583.28
-        },
-        {
-          "cue": "recognize",
-          "show": "From here on, when someone says a file is encrypted, you know what to ask: where is the key, and who holds it.",
-          "start": 583.56,
-          "end": 590.978
+          "cue": "next-artifact",
+          "show": "Next episode opens the public document that defines the lock inside this very command, free for anyone to read.",
+          "start": 491.281,
+          "end": 498.283
         }
       ]
     },
     {
       "id": "bridge",
-      "chapter": "09 / WRITTEN VERSION",
-      "start": 592.428,
-      "end": 608.677,
+      "chapter": "09 / NEXT: THE DOCUMENT",
+      "start": 500.183,
+      "end": 513.082,
       "captions": [
         {
           "cue": "bridge",
           "show": "Every source I cited, and a plain definition of every term you just heard, are in the description of this video.",
-          "start": 592.878,
-          "end": 599.871
+          "start": 500.183,
+          "end": 506.695
         },
         {
           "cue": "next",
           "show": "Next episode: The Secret That Isn't Secret — Kerckhoffs's Principle.",
-          "start": 600.171,
-          "end": 605.177
+          "start": 506.995,
+          "end": 512.382
         }
       ]
     }

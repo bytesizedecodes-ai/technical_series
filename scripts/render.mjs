@@ -2,15 +2,16 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { deliverFiles, uploadSet } from "./deliver.mjs";
 import { buildThumbnail, thumbnailSpec } from "./thumbnail.mjs";
 
-// Renders one episode's master and puts its captions and its YouTube thumbnail beside it:
+// Renders one episode's master into its upload folder (scripts/deliver.mjs names it), with its captions,
+// its YouTube thumbnail and a copy of its upload package beside it:
 //
-//   node scripts/render.mjs ep03                  → out/ep03-<slug>.mp4, out/ep03-<slug>.srt and out/ep03-thumbnail.png
+//   node scripts/render.mjs ep03                  → out/course-1/00.episode1/<slug>.mp4, <slug>.srt, thumbnail.png, package.md
 //   node scripts/render.mjs ep03 --slug my-name
 //
-// The slug comes from --slug, then the episode's meta.json, then its title in script.json. ep01 keeps
-// the file name it was published under.
+// The slug comes from --slug, then the episode's meta.json, then its title in script.json.
 
 const ROOT = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const [epId, ...rest] = process.argv.slice(2);
@@ -23,40 +24,25 @@ const option = (name) => {
   const at = rest.indexOf(name);
   return at >= 0 ? rest[at + 1] : undefined;
 };
-const readJson = (file) => {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
-    return null;
-  }
-};
-const slugify = (value) =>
-  String(value ?? "")
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 64);
 
-const composition = epId === "ep01" ? "Explainer" : epId;
-const episodeDir = path.join(ROOT, "src/episodes", epId);
-const script = readJson(path.join(episodeDir, "script.json"));
-const slug = slugify(option("--slug") ?? readJson(path.join(episodeDir, "meta.json"))?.slug ?? script?.title) || (epId === "ep01" ? "session-cookie" : "episode");
-const video = path.join(ROOT, "out", `${epId}-${slug}.mp4`);
+async function main() {
+  // Both are read before the long render: an episode with no place in a course, or without a thumbnail
+  // title, stops here.
+  const set = uploadSet(epId, { slug: option("--slug") });
+  const thumbnailProps = thumbnailSpec(epId);
+  const composition = epId === "ep01" ? "Explainer" : epId;
 
-// The thumbnail is checked before the long render, so an episode without a thumbnail title stops here.
-const thumbnailProps = thumbnailSpec(epId);
+  fs.mkdirSync(set.dir, { recursive: true });
+  execFileSync(path.join(ROOT, "node_modules", ".bin", "remotion"), ["render", "src/index.ts", composition, set.video, "--overwrite"], { cwd: ROOT, stdio: "inherit" });
 
-execFileSync(path.join(ROOT, "node_modules", ".bin", "remotion"), ["render", "src/index.ts", composition, video, "--overwrite"], { cwd: ROOT, stdio: "inherit" });
-
-let captions = null;
-const srt = path.join(ROOT, "build", epId, "captions.srt");
-if (fs.existsSync(srt)) {
-  captions = video.replace(/\.mp4$/, ".srt");
-  fs.copyFileSync(srt, captions);
+  const relative = (file) => path.relative(ROOT, file).split(path.sep).join("/");
+  const copied = deliverFiles(epId, set);
+  console.log(JSON.stringify({ ep: epId, composition, dir: set.relative, video: relative(set.video), srt: copied.srt ? relative(set.srt) : null }));
+  console.log(JSON.stringify({ ep: epId, thumbnail: await buildThumbnail(epId, thumbnailProps) }));
+  console.log(JSON.stringify({ ep: epId, package: copied.package ? relative(set.package) : null }));
 }
 
-const relative = (file) => path.relative(ROOT, file).split(path.sep).join("/");
-console.log(JSON.stringify({ ep: epId, composition, video: relative(video), srt: captions ? relative(captions) : null }));
-console.log(JSON.stringify({ ep: epId, thumbnail: await buildThumbnail(epId, thumbnailProps) }));
+main().catch((error) => {
+  console.error(error.message);
+  process.exit(1);
+});

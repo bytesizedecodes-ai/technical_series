@@ -6,10 +6,12 @@
   "scripts": {
     "fonts": "node scripts/copy-fonts.mjs",
     "voice": "node scripts/build-voice.mjs",
+    "script": "node scripts/check-script.mjs",
     "studio": "remotion studio src/index.ts",
     "still": "node scripts/stills.mjs",
     "thumbnail": "node scripts/thumbnail.mjs",
     "render": "node scripts/render.mjs",
+    "deliver": "node scripts/deliver.mjs",
     "typecheck": "tsc --noEmit && node scripts/design-check.mjs"
   },
   "dependencies": {

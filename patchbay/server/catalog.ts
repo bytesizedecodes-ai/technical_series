@@ -22,8 +22,10 @@ export type CourseLink = { id: string; title: string; level: number; number: num
 export type VoiceFile = FileRef & { name: string; cue: string | null; scene: string | null };
 export type Voice = { files: VoiceFile[]; cues: number; human_cues: number; recorded: string[]; missing: string[]; scene_takes: string[] };
 export type Video = FileRef & { slug: string; srt: FileRef | null };
-/** The episode's YouTube thumbnail, `out/<ep>-thumbnail.png`. `ready` is whether it is what YouTube takes. */
+/** The episode's YouTube thumbnail: `thumbnail.png` in its upload folder. `ready` is whether it is what YouTube takes. */
 export type Thumbnail = FileRef & { width: number | null; height: number | null; ready: boolean };
+/** The episode's upload folder — one folder per episode inside its course's, holding the film, its captions, the thumbnail and a copy of the package — and that copy. */
+export type Upload = { dir: string; package: FileRef | null };
 
 export type Episode = {
   id: string;
@@ -42,6 +44,7 @@ export type Episode = {
   frames: FrameSet[];
   videos: Video[];
   thumbnail: Thumbnail | null;
+  upload: Upload | null;
   voice: Voice | null;
   package: FileRef | null;
   /** Research material under build/<ep>/ besides sources.md: saved PDFs, page scans, transcripts. */
@@ -258,7 +261,15 @@ function frameSets(root: string, id: string): FrameSet[] {
 
 type LinkSource = { id: string; meta: EpisodeMeta | null; scriptTitle: string | null; sourcesHead: string | null };
 
-function readEpisode(root: string, id: string, outFiles: FileRef[], rootSource: string | null): Omit<Episode, "course" | "planned" | "thesis"> & LinkSource {
+/** The folder an episode's upload set lives in: `out/course-<level>/<module>.episode<number>`, where the module is where the course plan puts the episode, counted from 00. `scripts/deliver.mjs` names it; this mirrors its rule, so change both together. null when meta.json does not place the episode in a course. */
+export function uploadDir(courses: CourseView[], meta: EpisodeMeta | null): string | null {
+  if (!meta?.course || meta.level == null || meta.number == null) return null;
+  const level = courses.find((course) => course.id === meta.course)?.levels.find((item) => item.number === meta.level);
+  const module = level?.modules.findIndex((item) => item.episodes.some((episode) => episode.number === meta.number)) ?? -1;
+  return `out/course-${meta.level}/${String(Math.max(module, 0)).padStart(2, "0")}.episode${meta.number}`;
+}
+
+function readEpisode(root: string, id: string, outFiles: FileRef[], rootSource: string | null, courses: CourseView[]): Omit<Episode, "course" | "planned" | "thesis"> & LinkSource {
   const dir = `src/episodes/${id}`;
   const meta = readJson<EpisodeMeta>(root, `${dir}/meta.json`) ?? null;
   const scriptRef = stat(root, `${dir}/script.json`);
@@ -278,16 +289,21 @@ function readEpisode(root: string, id: string, outFiles: FileRef[], rootSource: 
   const narration = rest.filter((file) => NARRATION_FILE.test(path.posix.basename(file.path)));
   const extras = rest.filter((file) => !narration.includes(file));
   const frames = frameSets(root, id);
-  const videos = outFiles
-    .filter((file) => EP_FILE.test(path.posix.basename(file.path)) && /\.(mp4|webm)$/i.test(file.path) && path.posix.basename(file.path).startsWith(`${id}-`))
-    .map((file) => ({ ...file, slug: path.posix.basename(file.path, path.posix.extname(file.path)).slice(id.length + 1), srt: stat(root, file.path.replace(/\.(mp4|webm)$/i, ".srt")) }))
-    .sort((a, b) => a.path.localeCompare(b.path));
-  const thumbnailRef = outFiles.find((file) => file.path === `out/${id}-${THUMBNAIL}`);
+  // The upload folder (scripts/deliver.mjs): the film, its captions and the thumbnail, plus the copy of the package.
+  const folder = uploadDir(courses, meta);
+  const inside = folder ? outFiles.filter((file) => file.path.startsWith(`${folder}/`) && !file.path.slice(folder.length + 1).includes("/")) : [];
+  // The layout before 2026-12-12: the film and the thumbnail at the root of out/, named after the episode.
+  const loose = outFiles.filter((file) => path.posix.dirname(file.path) === "out" && path.posix.basename(file.path).startsWith(`${id}-`));
+  const isFilm = (file: FileRef) => /\.(mp4|webm)$/i.test(file.path);
+  const withCaptions = (file: FileRef): Video => ({ ...file, slug: path.posix.basename(file.path, path.posix.extname(file.path)).replace(new RegExp(`^${id}-`), ""), srt: stat(root, file.path.replace(/\.(mp4|webm)$/i, ".srt")) });
+  const videos = [...inside, ...loose].filter(isFilm).map(withCaptions).sort((a, b) => a.path.localeCompare(b.path));
+  const thumbnailRef = inside.find((file) => file.path === `${folder}/${THUMBNAIL}`) ?? outFiles.find((file) => file.path === `out/${id}-${THUMBNAIL}`);
   const thumbnail = thumbnailRef ? readThumbnail(root, thumbnailRef) : null;
+  const upload = folder ? { dir: folder, package: stat(root, `${folder}/package.md`) } : null;
   const voice = voiceCoverage(root, id, scriptData);
   const registered = rootSource != null && sceneFiles.length === 2 && new RegExp(`id\\s*=\\s*["']${compositionId(id)}["']`).test(rootSource);
   const sourcesText = sources ? (readText(root, sources.path)?.split("\n").slice(0, 8).join("\n") ?? null) : null;
-  const files = present(scriptRef, timelineRef, sources, recordingSheet, captions, packageRef, thumbnail, ...sceneFiles, ...narration, ...extras, ...frames.flatMap((set) => [...set.frames, ...set.sheets]), ...videos, ...(voice?.files ?? []));
+  const files = present(scriptRef, timelineRef, sources, recordingSheet, captions, packageRef, upload?.package ?? null, thumbnail, ...sceneFiles, ...narration, ...extras, ...frames.flatMap((set) => [...set.frames, ...set.sheets]), ...videos, ...(voice?.files ?? []));
   return {
     id,
     title: meta?.title ?? scriptData?.title ?? id,
@@ -312,6 +328,7 @@ function readEpisode(root: string, id: string, outFiles: FileRef[], rootSource: 
     frames,
     videos,
     thumbnail,
+    upload,
     voice,
     package: packageRef,
     extras,
@@ -461,7 +478,7 @@ export function scan(root: string): Catalog {
   const pitches = readPitches(root);
   const rootSource = readText(root, "src/Root.tsx");
   const episodes: Episode[] = episodeIds(root, outFiles).map((id) => {
-    const episode = readEpisode(root, id, outFiles, rootSource);
+    const episode = readEpisode(root, id, outFiles, rootSource, courses);
     const linked = linkCourse(episode, courses);
     const { scriptTitle: _scriptTitle, sourcesHead: _sourcesHead, ...rest } = episode;
     const chosenSet = pitches.find((set) => set.episode === id && set.chosen != null);
@@ -483,8 +500,8 @@ export function scan(root: string): Catalog {
       ["sources", present(episode.sources)],
       ["scenes", episode.scenes?.files ?? []],
       ["voice", episode.voice?.files ?? []],
-      // What goes to YouTube: the package document and the thumbnail.
-      ["package", present(episode.package, episode.thumbnail)],
+      // What goes to YouTube: the package document, its copy in the upload folder, and the thumbnail.
+      ["package", present(episode.package, episode.upload?.package ?? null, episode.thumbnail)],
       ["research", episode.extras],
       ["video", [...episode.videos, ...episode.videos.flatMap((video) => present(video.srt))]],
       ["frames", episode.frames.flatMap((set) => [...present(set.manifest), ...set.frames, ...set.sheets])],

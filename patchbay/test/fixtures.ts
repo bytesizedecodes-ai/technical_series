@@ -120,6 +120,7 @@ export function repository(): Fixture {
   write("src/Root.tsx", 'export const Root = () => <><Composition id="Explainer" /><Composition id="ep04" /></>;\n');
 
   json("src/episodes/ep01/script.json", SCRIPT);
+  json("src/episodes/ep01/meta.json", { course: "cryptography", level: 1, number: 1, slug: "session-cookie", thumbnail: ["WHAT IS", "CRYPTOGRAPHY?"] });
   json("src/episodes/ep01/timeline.json", TIMELINE);
   write("src/episodes/ep01/Scenes.tsx", "export const Scenes = [];\n");
   write("src/episodes/ep01/Explainer.tsx", "export const Explainer = () => null;\n");
@@ -129,10 +130,12 @@ export function repository(): Fixture {
   write("build/ep01/captions.srt", "1\n00:00:01,000 --> 00:00:04,500\nAfter you log in.\n");
   write("build/ep01/voiceover-script.md", "# Voiceover Recording Sheet\n");
   write("build/ep01/youtube/package.md", "# ep01\n\n## Chapters\n\n00:00 01 / SET-COOKIE\n00:08 02 / BEARER\n");
-  write("out/ep01-session-cookie.mp4", "....mp4");
-  write("out/ep01-session-cookie.srt", "1\n00:00:01,000 --> 00:00:04,500\nAfter you log in.\n");
+  // The upload folder of episode 1 (scripts/deliver.mjs): inside Course 1's folder, Module A counted as 00.
+  write("out/course-1/00.episode1/session-cookie.mp4", "....mp4");
+  write("out/course-1/00.episode1/session-cookie.srt", "1\n00:00:01,000 --> 00:00:04,500\nAfter you log in.\n");
   write("out/ep01-title-frame.png", "....png");
-  write("out/ep01-thumbnail.png", PNG_HEADER(3840, 2160));
+  write("out/course-1/00.episode1/thumbnail.png", PNG_HEADER(3840, 2160));
+  write("out/course-1/00.episode1/package.md", "# ep01\n\n## Chapters\n\n00:00 01 / SET-COOKIE\n00:08 02 / BEARER\n");
   json("out/stills/ep01/v1/manifest.json", {
     ep: "ep01",
     composition: "Explainer",

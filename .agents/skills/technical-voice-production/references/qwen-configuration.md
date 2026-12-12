@@ -47,7 +47,7 @@ The authority for the narration engine's configuration in this repository. Every
 | Build the narration | `npm run voice -- <ep>` | `public/audio/<ep>/narration.wav` (−16 LUFS, 48 kHz stereo), `src/episodes/<ep>/timeline.json`, `build/<ep>/captions.srt`, `build/<ep>/voiceover-script.md`, chunks under `build/<ep>/chunks/` |
 
 The build needs `uv` (`brew install uv`); it says so and stops when `uv` is missing. `--check` and `--script`
-run in Pass 1; the build runs after Gate 1.
+run in Pass 1; the build runs in Pass 2, after the script review (`npm run script -- <ep>`).
 
 ## The cache
 
@@ -63,38 +63,20 @@ run in Pass 1; the build runs after Gate 1.
 ## Pace
 
 - `script.json` → `speed`. Unset means `1`, the clone's natural pace — **about 188 words per minute**.
-- **Set `0.86`.** It is the pace of the ep03 narration Suren approved on 2026-12-11, about 160 words per
-  minute; the natural pace is 18% faster than the voice he approved. Change it only when he asks for a
-  different pace. Episode 0 was first built without it, and the narration, the scenes and every review frame
-  had to be redone.
+- **Set `0.86`.** It is the pace of the narration Suren approved on 2026-12-11 (an earlier episode build,
+  since archived), about 160 words per minute; the natural pace is 18% faster than the voice he approved.
+  Change it only when he asks for a different pace. Episode 0 was first built without it, and the narration,
+  the scenes and every review frame had to be redone.
 - The speed is a time-stretch (ffmpeg `atempo`) laid over the cached speech after its edges are trimmed, so
   the timbre stays the clone's.
 - The narration is about **160 words per minute of speech** and about **150 words per minute of film** (the
-  gaps and holds take the rest): ep05 1,781 words → 11:44, ep03 1,515 → 10:11.
+  gaps and holds take the rest): ep05 1,781 words → 11:44, ep03 1,266 → 8:35.
 
-**The pace check, every build.** A long one-off script goes in a file, never inline `node -e '…'` in zsh:
-
-```js
-// Narration pace of a built episode — the "pace check, every build".
-//   node /tmp/<ep>-review/pace.js src/episodes/<ep>/script.json src/episodes/<ep>/timeline.json
-// Words are counted in the spoken text (say, falling back to show); the seconds are the caption windows.
-const fs = require("node:fs");
-const [scriptFile, timelineFile] = process.argv.slice(2);
-const script = JSON.parse(fs.readFileSync(scriptFile, "utf8"));
-const { scenes, duration } = JSON.parse(fs.readFileSync(timelineFile, "utf8"));
-const caps = scenes.flatMap((s) => s.captions);
-const words = script.scenes.flatMap((s) => s.captions).reduce((n, c) => n + (c.say ?? c.show).trim().split(/\s+/).length, 0);
-const spoken = caps.reduce((n, c) => n + (c.end - c.start), 0);
-const short = caps.filter((c) => c.end - c.start < 0.5 || c.end - c.start > 15);
-console.log(`${script.id}: speed ${script.speed ?? 1} · ${caps.length} cues · ${words} words · spoken ${spoken.toFixed(1)} s`);
-console.log(`  ${(words / spoken * 60).toFixed(1)} words per minute of speech (about 160 is the approved pace; about 188 means speed is missing)`);
-console.log(`  ${(words / duration * 60).toFixed(0)} words per minute of film · film ${duration.toFixed(1)} s`);
-for (const c of short) console.log(`  RE-SPEAK ${c.cue}: ${(c.end - c.start).toFixed(2)} s`);
-```
-
-It reports, it does not pass or fail: on 2026-12-12 it printed 161.6 for ep05 and 158.9 for ep03. About 188
-means `speed` is missing. The `RE-SPEAK` lines are the cues outside the sane 0.5–15 s: reword their `say`,
-not their caption.
+**The pace check, every build:** `npm run script -- <ep>` (`scripts/check-script.mjs`). It prints the words
+of the spoken text (`say ?? show`) ÷ the spoken caption seconds, and fails the episode when the figure is not
+about 160 per minute. On 2026-12-12 it printed 161.6 for ep05 and 159.5 for ep03. About 188 means `speed` is
+missing. It also lists the cues outside the sane 0.5–15 s (`RE-SPEAK`): reword their `say`, not their
+caption. No one-off script is needed for it; a long one-off goes in a file, never inline `node -e '…'` in zsh.
 
 **If the pace changes after the scenes exist**, the narration has moved under them: multiply every
 cue-relative reveal offset (`at("cue") + k`) by old speed ÷ new speed, re-render the stills and compare each
@@ -109,8 +91,10 @@ caption's frame with the one reviewed before (Episode 0: 124 offsets, 75 frames,
   where a per-cue take exists; the scene's cues share the take in proportion to their word counts.
 - Processing of a take: an 80 Hz high-pass (desk and air rumble), silence trimmed off the edges, 50 ms of air
   left on each side. Nothing else touches the voice.
-- The whole track is normalised in one pass — `loudnorm=I=-16:TP=-1.5:LRA=11` — and exported at 48 kHz
-  stereo for YouTube.
+- The whole track is normalised in three steps — a measuring `loudnorm=I=-16:TP=-1.5:LRA=11` pass, a second
+  `loudnorm` pass with the measured values, then a measured trim behind an `alimiter` — and exported at 48 kHz
+  stereo for YouTube. The build prints the result (`narration normalised: -16.0 LUFS integrated`); a single
+  `loudnorm` pass landed at −17.3, in the track and in the film (Episode 1, 2026-12-12).
 
 ## Timing the build derives
 

@@ -184,7 +184,10 @@ Before any full render (the full checklist and the scoring: [references/quality-
 
 1. `npm run typecheck` — the TypeScript check and `scripts/design-check.mjs`: no type below the floor, every
    cue has a storyboard row with a category and one short idea, the storyboard's screens match the `<Screen>`
-   blocks in the code, no screen flashes.
+   blocks in the code, no screen flashes. Two things it cannot see, so the frames check them instead: it
+   counts literal `<Screen>` tags (a pair written as a loop is one), and it reads strings, not pixels — text
+   placed in a bare `div` of a scene has no type style and sits below the floor without the check noticing
+   (the shared components style what they are given; `Table` styles a plain cell as body text).
 2. `npm run still -- <ep> --tag v<N>` — one frame per cue, with `review.md`: each frame beside its one idea.
    Look at every frame and fill the result column. Then `--tag v<N>-extra --times …` for both halves of every
    scene change and the closing seconds.

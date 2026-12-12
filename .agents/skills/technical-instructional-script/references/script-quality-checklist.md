@@ -34,9 +34,22 @@
 - [ ] Spoken and caption text fields are used correctly.
 - [ ] Approved voice speed and pronunciation workflow are preserved.
 
-## The Gate 1 script review — this series
-Run it as an independent read before the script is presented. Findings go back to the script. Until
-2026-12-12 this list was in the `technical-video` skill, beside the per-episode checklist in
+## The script review — this series
+There is no script gate: since 2026-12-12, at Suren's word, Suren does not approve the script — the review
+stands in his place. It has two halves, and both are run before Pass 2 starts:
+
+1. **The mechanical half** — `npm run script -- <ep>` (`scripts/check-script.mjs`): the pace setting, the
+   lead-in and the tail, cue ids, terms that belong to a later episode, the bridge cue, absolute safety
+   claims, "imagine", site addresses — and, once the narration is built, the measured pace. It must print
+   `PROBLEMS: none`.
+2. **The independent half** — a reader who did not write the script: a fresh agent is given the script, the
+   brief, `sources.md` and this checklist, and reports findings with the cue each is in. It edits nothing.
+
+Every finding is fixed in the script, the brief or `sources.md`, and both halves are recorded in the brief's
+review section. A finding the author disagrees with is not dropped: it is answered in the record, with the
+reason. What stays open goes to Suren with the scenes at Gate 2.
+
+Until 2026-12-12 this list was in the `technical-video` skill, beside the per-episode checklist in
 `docs/curriculum/README.md` §7 — which remains the authority and applies as well.
 
 - [ ] Every claim is traced to a source in `sources.md`, with dates.

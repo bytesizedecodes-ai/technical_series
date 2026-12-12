@@ -45,14 +45,15 @@ cd patchbay && npm test            # catalog, curriculum parser, the read-only A
 cd patchbay && npm run typecheck
 ```
 
-The verification tests measure the real `out/ep01-session-cookie.mp4` when it is present.
+The verification tests measure the real delivered master (`out/course-1/00.episode1/what-is-cryptography.mp4`) when it is present.
 
 ## Where things live
 
 - The repository is the whole record: `src/episodes/<ep>/` (script, scenes, timeline, meta),
   `build/<ep>/` (sources, captions, recording sheet, narration, YouTube package),
   `public/audio/<ep>/narration.wav`, `out/stills/<ep>/<tag>/` (review frames per render, with
-  `manifest.json`), `out/` (the master `<ep>-<slug>.mp4`, its `.srt` and its YouTube thumbnail `<ep>-thumbnail.png`), `docs/` (curriculum, pitches).
+  `manifest.json`), `out/course-<level>/<module>.episode<number>/` (each episode's upload set: the film, its captions,
+  `thumbnail.png` and a copy of `package.md`; Patchbay's Upload-folder pane shows the folder), `out/stills/…`, `docs/` (curriculum, pitches).
 - `patchbay/data/` — Patchbay's own log. The old production database stays there as a record; the viewer
   no longer opens it. Not committed.
 

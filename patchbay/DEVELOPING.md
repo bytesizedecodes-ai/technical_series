@@ -89,7 +89,8 @@ cd patchbay && npm run typecheck
 ```
 
 - **Tests** run against a fixture repository in a temp folder; the verification tests measure the real
-  `out/ep01-session-cookie.mp4` when it is there, and skip that part when it is not.
+  delivered master (`out/course-1/00.episode1/what-is-cryptography.mp4`) when it is there, and skip that
+  part when it is not.
 - **The web check for names used without importing them** (a component forgotten from an import list) is
   automated inside `test/syntax.test.ts`: it spawns the repository's `tsc` over `web/` and fails on
   TS2304/TS2305/TS2552/TS2724/TS2729/TS2307 errors other than `vendor/tailwind-merge`. To see the raw

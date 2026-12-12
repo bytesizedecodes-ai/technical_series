@@ -4,7 +4,7 @@ How every episode of the four cryptography courses is taught and built.
 The channel's promise: **Cryptography & Post-Quantum Security Engineering — from fundamentals to
 enterprise implementation.** This file governs
 *how* we teach; `cryptography.md` lists *what* each episode teaches. Both bind the three ZCode
-passes on every episode — research, build, review — alongside `AGENTS.md` and the
+passes on every episode — research, build, render — alongside `AGENTS.md` and the
 `technical-video` skill.
 
 ## 1. Who each course is for
@@ -18,20 +18,23 @@ passes on every episode — research, build, review — alongside `AGENTS.md` an
 
 Target length: **set per episode by its topic's complexity** — Suren's decision of 2026-12-12, which
 retired the earlier fixed 10–15 minute target. The planning bands are in the `technical-instructional-script`
-skill; the target is recorded in the episode's brief and approved with the script. The recipe below is the
-reference budget for a 12-minute episode.
+skill; the target is recorded in the episode's brief, and the script review checks the script against it.
+The recipe below is the reference budget for a 12-minute episode.
 
 ## 2. The four teaching rules
 
-These rules are the reason the series exists as a ladder. The review pass enforces them on every script.
+These rules are the reason the series exists as a ladder. The script review enforces them on every script
+(there is no script gate since 2026-12-12: the review is automatic, and Suren reads its record with the
+scenes).
 
 1. **Foundations live in Beginner.** Every technical term used anywhere in Intermediate or
    Advanced is first defined in Beginner. The glossary in `cryptography.md` maps each term to
    the episode that introduces it. A term with no Beginner episode cannot appear later.
 2. **No forward references.** Within any course, a term is never spoken before its
-   introduction episode. `critic` runs a **term check** on every script: every technical term
-   in `script.json` must resolve to an earlier episode in the glossary, or be introduced inside
-   this episode (first use is followed by a plain definition).
+   introduction episode. The **term check** runs on every script (`npm run script`, then the
+   independent read of the script review): every glossary term in `script.json` must belong
+   to an earlier episode or to this one, and a term introduced inside this episode is
+   followed by a plain definition at its first use.
 3. **Advanced deepens; it never introduces a practical topic.** Anything a working engineer
    must *do* (inventory, migrate, configure, store keys) belongs in Intermediate; anything an
    enterprise must plan and execute belongs in the Enterprise course. Advanced only goes deeper
@@ -55,7 +58,7 @@ relies on them; HSM/KMS key management sits in Intermediate, and the Enterprise 
 Every episode opens on a **real artifact**, never a tease. No clickbait, no "in this video"
 recap, no subscribe plea — consistent with the monetization rules in
 `.agents/skills/youtube-publishing-and-monetization/references/youtube-monetization.md`. The brief declares
-the hook type; the research pass writes the hook as the first cue; the review pass rejects
+the hook type; the research pass writes the hook as the first cue; the script review rejects
 any hook that is not one of these eight.
 
 | Hook | Use for | Opens with (first 45 s) |
@@ -79,7 +82,7 @@ The series plays as one continuing story, not isolated videos: every episode **c
 to the next one**. The beat before the sources carries a one-sentence tease of the next episode's
 artifact — what will be on screen, never a "subscribe" plea — and the next episode's first cue
 callbacks to it without recapping. A playlist then plays like a series: a viewer who finishes one
-episode knows exactly what puzzle the next one opens. The review pass rejects a script whose
+episode knows exactly what puzzle the next one opens. The script review rejects a script whose
 closing hook teases nothing.
 
 ## 4. The recipe (budgeted at 12 minutes)
@@ -89,7 +92,7 @@ Pace from ep01 is about ten seconds per cue, so a 12-minute episode is **about 7
 
 The times in the table are a 12-minute episode. An episode with a shorter or longer target keeps the same
 beats in the same order; its cue budget per beat is set in the brief (`technical-episode-planning`) and
-approved with the script at Gate 1. At the approved narration pace the film carries about 150 spoken words
+checked in the script review. At the approved narration pace the film carries about 150 spoken words
 per minute.
 
 | Time | Beat | What is on screen | Cue budget |
@@ -141,8 +144,8 @@ on any of them in a script, a storyboard, the built narration or a scene.
 ## 7. Per-episode checklist (added to the pre-delivery checklist in `AGENTS.md`)
 
 - [ ] Hook type declared in the brief and is one of the eight; first cue is the hook.
-- [ ] Term check passed: every technical term resolves to an earlier episode in the glossary
-      or is defined at first use in this episode.
+- [ ] Term check passed (`npm run script` prints `PROBLEMS: none`): every glossary term resolves to an
+      earlier episode or to this one, and a term introduced here is defined at first use.
 - [ ] New terms added to the glossary with this episode as their introduction.
 - [ ] Recurring terms reuse the glossary definition verbatim.
 - [ ] Cue budget matches the brief's target; the length is marked as an estimate and replaced by the

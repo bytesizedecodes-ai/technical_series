@@ -1,7 +1,8 @@
 # Episode brief — [episode ID]
 
-The planning artifact of Pass 1 (`technical-episode-planning`). Research, scripting and the storyboard all
-read it; Suren approves it together with the script and the thumbnail at Gate 1. It has no gate of its own.
+The planning artifact of Pass 1 (`technical-episode-planning`). Research, scripting, the script review and
+the storyboard all read it, and the script review writes its record into section 11. Suren reads it with the
+scenes at Gate 2. It has no gate of its own.
 
 ## 1. Episode identity
 - Course:
@@ -12,7 +13,8 @@ read it; Suren approves it together with the script and the thumbnail at Gate 1.
 - Course reference, as the slate writes it: `C1 · 0`
 - Hook type (one of the eight in `docs/curriculum/README.md` — the slate row's choice):
 - On-screen artifact (the slate row's):
-- YouTube title (written here when approved at Gate 1; carried into `build/<ep>/youtube/package.md`):
+- YouTube title (proposed beside the thumbnail by `youtube-thumbnail-and-title`, approved with the scenes at
+  Gate 2; carried into `build/<ep>/youtube/package.md`):
 - Length target (from section 7):
 
 ## 2. Viewer profile
@@ -68,5 +70,27 @@ The chain:
 ## 9. Suggested teaching approach
 -
 
+### What must be on screen
+What the curriculum demands of the screens, listed here so the storyboard cannot miss it: the note beside a
+command that runs ahead of the teaching ("these names will make sense later"), the standards status of every
+algorithm, the date and version of a recorded artifact, a term glossed at first use.
+-
+
+### Knowledge check
+Three questions, one per key beat, answered nowhere on screen; they go to the description and the episode
+page (`docs/curriculum/README.md` §6). Drafted with the script.
+1.
+2.
+3.
+
 ## 10. Open decisions / curriculum conflicts
 -
+
+## 11. Review record
+Written by the script review (`technical-instructional-script`), not by planning, and read by Suren with
+the scenes at Gate 2.
+- `npm run script -- <ep>` (date):
+- Independent read (date): findings, the accuracy ones first, each with its cue
+- Fixed:
+- Answered, not changed, and why:
+- Open for Suren:

@@ -1,7 +1,7 @@
 ---
 name: youtube-thumbnail-and-title
-description: Create accurate, compelling YouTube episode titles and thumbnail text while preserving the approved series thumbnail template. Use during Gate 1 preparation after the episode topic and teaching scope are known.
-when_to_use: Use in Pass 1, while the script is written, to choose the thumbnail title lines in src/episodes/<ep>/meta.json, render them with `npm run thumbnail -- <ep>` and propose the YouTube title that is approved with them at Gate 1; and whenever a thumbnail or title is revised or reviewed. The frame itself never changes: references/thumbnail-template.md is its authority.
+description: Create accurate, compelling YouTube episode titles and thumbnail text while preserving the approved series thumbnail template. Use in Pass 1, after the episode topic and teaching scope are known; both are approved with the scenes at Gate 2.
+when_to_use: Use in Pass 1, while the script is written, to choose the thumbnail title lines in src/episodes/<ep>/meta.json, render them with `npm run thumbnail -- <ep>` and propose the YouTube title — both are approved with the scenes at Gate 2; and whenever a thumbnail or title is revised or reviewed. The frame itself never changes: references/thumbnail-template.md is its authority.
 ---
 
 # YouTube Thumbnail and Title
@@ -16,7 +16,7 @@ until 2026-12-12). `src/Thumbnail.tsx` draws it and `scripts/thumbnail.mjs` feed
 Nothing on this page relaxes a rule there.
 
 ## Activation
-Use when preparing or revising the episode title and thumbnail for Gate 1. This skill may be invoked independently to review metadata, but must not change the global thumbnail design.
+Use when preparing the episode title and thumbnail in Pass 1, and when revising them for Gate 2 or after Suren's word. This skill may be invoked independently to review metadata, but must not change the global thumbnail design.
 
 ## Required inputs
 - `build/<ep>/episode-brief.md`, and the episode's row in `docs/curriculum/cryptography.md` (title, hook, artifact);
@@ -33,8 +33,8 @@ Use when preparing or revising the episode title and thumbnail for Gate 1. This 
 | Title | Where it lives | Set by |
 | --- | --- | --- |
 | The episode title | `src/episodes/<ep>/script.json` → `title` (also the fallback name of the master file) | `technical-instructional-script`; for the slate's episodes it is the slate row's title |
-| The thumbnail title | `src/episodes/<ep>/meta.json` → `thumbnail`: one to three short lines | this skill; approved at Gate 1 |
-| The YouTube upload title | `build/<ep>/youtube/package.md`, section 1: the one to use and two alternatives, under 60 characters | proposed here beside the thumbnail, recorded in the brief when approved at Gate 1, written into the package by `youtube-publishing-and-monetization` in Pass 3 |
+| The thumbnail title | `src/episodes/<ep>/meta.json` → `thumbnail`: one to three short lines | this skill; approved at Gate 2 |
+| The YouTube upload title | `build/<ep>/youtube/package.md`, section 1: the one to use and two alternatives, under 60 characters | proposed here beside the thumbnail and recorded in the brief, approved with the scenes at Gate 2, written into the package by `youtube-publishing-and-monetization` in Pass 3 |
 
 ## Workflow
 
@@ -51,7 +51,9 @@ Avoid:
 - vague titles such as “Everything About…”;
 - claims that the episode makes a technology unbreakable, foolproof or completely secure.
 
-Choose one recommended title and explain briefly why it best represents the episode.
+Choose one recommended title and explain briefly why it best represents the episode. Measure every title's
+length (`.length`) and print it beside the title: under 60 characters is counted, never counted by eye —
+Episode 1's three counts were each off by one.
 
 ### 3. Create thumbnail wording
 - Use the existing template and its exact layout rules.
@@ -80,10 +82,11 @@ Check that:
 ### 5. Render using the existing pipeline
 Use the repository's established command and schema. Do not create an alternative thumbnail renderer or modify shared template code for a single episode.
 
-- `npm run thumbnail -- <ep>` writes `out/<ep>-thumbnail.png` — a 3840×2160 PNG, the size YouTube asks for.
+- `npm run thumbnail -- <ep>` writes `thumbnail.png` into the episode's upload folder
+  (`out/course-<level>/<module>.episode<number>/`, named by `scripts/deliver.mjs`) — a 3840×2160 PNG, the size YouTube asks for.
 - `npm run render -- <ep>` makes it again after the film, and stops at once, before the long render, when
   the thumbnail title is missing.
-- Pass 1 shows it beside the script (`AGENTS.md`); it is approved with the script at Gate 1.
+- The Gate 2 report shows it with the scenes (`AGENTS.md`); Suren approves it there.
 
 ## Output contract
 - `src/episodes/<ep>/meta.json`: write `thumbnail` (and `slug`, when a file name of its own is wanted);
@@ -101,10 +104,10 @@ Use the repository's established command and schema. Do not create an alternativ
   `npm run thumbnail` and `npm run render` both stop when `level`, `number` or `thumbnail` is missing.
   Patchbay places an episode by `meta.json`; without it, it matches the script's title against the plan,
   then the course reference on the third line of `sources.md`.
-- `out/<ep>-thumbnail.png`, rendered with `npm run thumbnail -- <ep>`.
-- In chat, for Gate 1: the thumbnail wording, the recommended YouTube title with its alternatives, and the
-  validation note. When Suren approves them, the YouTube title is recorded in the brief's *Episode identity*
-  and carried into the package in Pass 3.
+- `thumbnail.png` in the episode's upload folder, rendered with `npm run thumbnail -- <ep>`.
+- In the brief's *Episode identity*: the recommended YouTube title with its alternatives, marked as
+  proposed. The Gate 2 report shows the thumbnail image, its wording and that title; when Suren approves
+  them there, the title is carried into the package in Pass 3.
 - Preserve the existing template and file naming conventions.
 
 ## Quality checklist
@@ -115,13 +118,13 @@ Use the repository's established command and schema. Do not create an alternativ
 - [ ] Existing template, typography and colour rules are unchanged.
 - [ ] No image-generation or decorative additions violate project rules.
 - [ ] Thumbnail is reviewed at small display size.
-- [ ] Gate 1 approval is obtained before treating title/thumbnail as final.
+- [ ] Gate 2 approval is obtained before treating title/thumbnail as final.
 
 The frame's own checklist — looked at full size and at about 320 px wide, nothing different from
 `docs/artwork/thumbnail-template.png` but the three fields, the numbers matching `meta.json` and the
 curriculum row, a 3840×2160 PNG under 50 MB — is the *Review* section of
 [references/thumbnail-template.md](references/thumbnail-template.md). Run it before the thumbnail is
-presented at Gate 1, and again on the file `npm run render` makes (`technical-video-render-and-verify`).
+presented at Gate 2, and again on the file `npm run render` makes (`technical-video-render-and-verify`).
 
 ## Boundaries
 - Do not redesign the series thumbnail.

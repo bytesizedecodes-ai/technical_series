@@ -23,14 +23,15 @@ test("what exists for an episode is read from its files", (t) => {
   t.after(fx.cleanup);
   const episode = episodeOf(scan(fx.root), "ep01");
   assert.deepEqual(episode.status, { research: true, script: true, timeline: true, scenes: true, frames: true, video: true, thumbnail: true, package: true, published: false });
-  assert.equal(episode.title, EP01_TITLE, "the title comes from the script while there is no meta.json");
+  assert.equal(episode.title, EP01_TITLE, "meta.json names no title, so the title comes from the script");
   assert.deepEqual([episode.script?.scenes, episode.script?.cues, episode.script?.words], [2, 3, 12], "words are counted on what is said");
   assert.equal(episode.timeline?.data.duration, 12.5);
   assert.equal(episode.scenes?.registered, true, "ep01 plays through the Explainer composition of Root.tsx");
   assert.deepEqual([episode.sources?.path, episode.recording_sheet?.path, episode.captions?.path, episode.package?.path], ["build/ep01/sources.md", "build/ep01/voiceover-script.md", "build/ep01/captions.srt", "build/ep01/youtube/package.md"]);
-  assert.deepEqual(episode.videos.map((video) => [video.path, video.slug, video.srt?.path]), [["out/ep01-session-cookie.mp4", "session-cookie", "out/ep01-session-cookie.srt"]]);
-  assert.deepEqual([episode.thumbnail?.path, episode.thumbnail?.width, episode.thumbnail?.height, episode.thumbnail?.ready], ["out/ep01-thumbnail.png", 3840, 2160, true], "the thumbnail is measured from its header and is what YouTube takes");
-  assert.equal(episode.meta, null);
+  assert.deepEqual(episode.videos.map((video) => [video.path, video.slug, video.srt?.path]), [["out/course-1/00.episode1/session-cookie.mp4", "session-cookie", "out/course-1/00.episode1/session-cookie.srt"]], "the film and its captions are read from the upload folder");
+  assert.deepEqual([episode.thumbnail?.path, episode.thumbnail?.width, episode.thumbnail?.height, episode.thumbnail?.ready], ["out/course-1/00.episode1/thumbnail.png", 3840, 2160, true], "the thumbnail is measured from its header and is what YouTube takes");
+  assert.deepEqual([episode.upload?.dir, episode.upload?.package?.path], ["out/course-1/00.episode1", "out/course-1/00.episode1/package.md"], "the upload folder is named from meta.json and the course plan — Module A is 00 — and holds the copy of the package");
+  assert.equal(episode.meta?.number, 1);
   assert.equal(episode.updated_at, episode.frames[0]?.created_at, "the episode changed last when its newest file did — the newest frame set");
 });
 
@@ -50,6 +51,7 @@ test("a thumbnail is counted, and only called ready when it is what YouTube take
   const fx = repository();
   t.after(fx.cleanup);
   assert.equal(episodeOf(scan(fx.root), "ep04").thumbnail, null, "no file, no thumbnail");
+  assert.equal(episodeOf(scan(fx.root), "ep04").upload, null, "no place in a course, no upload folder");
   fx.write("out/ep04-thumbnail.png", PNG_HEADER(3840, 2160));
   let thumbnail = episodeOf(scan(fx.root), "ep04").thumbnail;
   assert.deepEqual([thumbnail?.width, thumbnail?.height, thumbnail?.ready, thumbnail?.size], [3840, 2160, true, 33], "16:9 and at least 640 px wide");
@@ -59,6 +61,25 @@ test("a thumbnail is counted, and only called ready when it is what YouTube take
   fx.write("out/ep04-thumbnail.png", "....png");
   thumbnail = episodeOf(scan(fx.root), "ep04").thumbnail;
   assert.deepEqual([thumbnail?.width, thumbnail?.height, thumbnail?.ready], [null, null, false], "a file that is not a PNG cannot be measured");
+
+  // In the upload folder the thumbnail is found by where meta.json places the episode: episode 3 opens Module B, so its folder is 01.episode3.
+  fx.write("src/episodes/ep04/meta.json", JSON.stringify({ course: "cryptography", level: 1, number: 3 }));
+  fx.write("out/course-1/01.episode3/thumbnail.png", PNG_HEADER(3840, 2160));
+  fx.write("out/course-1/01.episode3/anatomy.mp4", "....mp4");
+  fx.write("out/course-1/01.episode3/anatomy.srt", "1\n00:00:01,000 --> 00:00:04,500\nPlaintext.\n");
+  const placed = episodeOf(scan(fx.root), "ep04");
+  assert.deepEqual([placed.thumbnail?.path, placed.upload?.dir, placed.upload?.package, placed.videos.map((video) => [video.path, video.slug, video.srt?.path])], ["out/course-1/01.episode3/thumbnail.png", "out/course-1/01.episode3", null, [["out/course-1/01.episode3/anatomy.mp4", "anatomy", "out/course-1/01.episode3/anatomy.srt"]]], "the upload folder wins over the old file at the root of out/, and a package that was not copied is null, not an error");
+});
+
+test("a film that is still at the root of out/, named after its episode, still counts", (t) => {
+  const fx = repository();
+  t.after(fx.cleanup);
+  // The layout before 2026-12-12.
+  fx.write("src/episodes/ep04/meta.json", JSON.stringify({ course: "cryptography", level: 1, number: 3 }));
+  fx.write("out/ep04-anatomy.mp4", "....mp4");
+  fx.write("out/ep04-anatomy.srt", "1\n00:00:01,000 --> 00:00:04,500\nPlaintext.\n");
+  const legacy = episodeOf(scan(fx.root), "ep04");
+  assert.deepEqual([legacy.videos.map((video) => [video.path, video.slug, video.srt?.path]), legacy.upload?.dir], [[["out/ep04-anatomy.mp4", "anatomy", "out/ep04-anatomy.srt"]], "out/course-1/01.episode3"], "the film is shown where it is, and the upload folder is still named");
 });
 
 test("a script that is not JSON is no script", (t) => {
@@ -122,6 +143,8 @@ test("an episode is placed in its course by meta.json, by its title, or by the r
   const fx = repository();
   t.after(fx.cleanup);
   const course = { id: "cryptography", title: "Cryptography — Three-Course Curriculum" };
+  // Without a place in meta.json, the script's title places the episode.
+  fx.write("src/episodes/ep01/meta.json", "{}");
   let episode = episodeOf(scan(fx.root), "ep01");
   assert.deepEqual(episode.course, { ...course, level: 1, number: 1 }, "the script's title matches a row of the plan");
   assert.equal(episode.planned?.artifact, "A file encrypted with one OpenSSL command; the ciphertext");
@@ -183,10 +206,11 @@ test("what changed is one list, newest first, with the kind of file and the epis
     "out/stills/ep01/v1/t0001.00.png": "frames:ep01",
     "out/stills/ep01/v1/manifest.json": "frames:ep01",
     "out/ep01-title-frame.png": "frames:ep01",
-    "out/ep01-session-cookie.srt": "video:ep01",
-    "out/ep01-session-cookie.mp4": "video:ep01",
+    "out/course-1/00.episode1/session-cookie.srt": "video:ep01",
+    "out/course-1/00.episode1/session-cookie.mp4": "video:ep01",
+    "out/course-1/00.episode1/package.md": "package:ep01",
     "build/ep01/youtube/package.md": "package:ep01",
-    "out/ep01-thumbnail.png": "package:ep01",
+    "out/course-1/00.episode1/thumbnail.png": "package:ep01",
     "build/ep01/voiceover-script.md": "timeline:ep01",
     "build/ep01/captions.srt": "timeline:ep01",
     "build/ep01/phoneme-check.txt": "timeline:ep01",

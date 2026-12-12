@@ -46,7 +46,7 @@ Per YouTube Help (`support.google.com/youtube/answer/14328491`):
 - [ ] Narration source stated honestly in the report: Suren's cloned voice, his own takes from `voice/<ep>/`, or which cues of each.
 - [ ] Every technical claim, version, header, and date verified against primary sources; sources shown on the closing frame and pasted into the YouTube description.
 - [ ] Visual layout varies across scenes and introduces fresh subject-specific artifacts compared to prior episodes.
-- [ ] No burned-in subtitle boxes (upload `out/<ep>-*.srt` as YouTube Closed Captions instead).
+- [ ] No burned-in subtitle boxes (upload the episode's `<slug>.srt` as YouTube Closed Captions instead).
 - [ ] Audio normalised to ~−16 LUFS, 48 kHz stereo; 1080p 30 fps H.264 verified via `ffprobe` + frame inspection.
 - [ ] Original, specific title, and the thumbnail typeset from the series template ([thumbnail-template.md](../../youtube-thumbnail-and-title/references/thumbnail-template.md)); both reflect the actual technical substance (no clickbait).
 - [ ] The whole upload set is there before anything is called done: the film, its captions, the thumbnail and `build/<ep>/youtube/package.md` ([youtube-upload.md](youtube-upload.md)).

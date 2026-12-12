@@ -1,12 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { episodeMeta, uploadDir } from "./deliver.mjs";
 import { bundle } from "@remotion/bundler";
 import { openBrowser, renderStill, selectComposition } from "@remotion/renderer";
 
 // Renders one episode's YouTube thumbnail from the series template (src/Thumbnail.tsx):
 //
-//   node scripts/thumbnail.mjs ep03              → out/ep03-thumbnail.png
+//   node scripts/thumbnail.mjs ep03              → thumbnail.png in the episode's upload folder
+//                                                  (out/course-1/00.episode1/thumbnail.png; scripts/deliver.mjs names it)
 //
 // Only three things differ from episode to episode — the course number, the title lines and the episode
 // number — and all three are read from src/episodes/<ep>/meta.json. `npm run render` calls the same build
@@ -69,7 +71,8 @@ const pngSize = (file) => {
 
 /** Typesets the thumbnail of one episode and checks that the file is what YouTube takes. */
 export async function buildThumbnail(epId, spec) {
-  const output = path.join(ROOT, "out", `${epId}-thumbnail.png`);
+  const file = `${uploadDir(episodeMeta(epId))}/thumbnail.png`;
+  const output = path.join(ROOT, file);
   fs.mkdirSync(path.dirname(output), { recursive: true });
   const serveUrl = await bundle({ entryPoint: path.join(ROOT, "src/index.ts") });
   const browser = await openBrowser("chrome");
@@ -82,9 +85,9 @@ export async function buildThumbnail(epId, spec) {
   const { width, height } = pngSize(output);
   const { size } = fs.statSync(output);
   if (width !== WIDTH || height !== HEIGHT || size >= MAX_BYTES) {
-    throw new Error(`out/${epId}-thumbnail.png came out ${width}×${height} and ${size} bytes; YouTube takes ${WIDTH}×${HEIGHT} under 50 MB.`);
+    throw new Error(`${file} came out ${width}×${height} and ${size} bytes; YouTube takes ${WIDTH}×${HEIGHT} under 50 MB.`);
   }
-  return { file: path.relative(ROOT, output).split(path.sep).join("/"), width, height, bytes: size };
+  return { file, width, height, bytes: size };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

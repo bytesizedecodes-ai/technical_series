@@ -5,7 +5,7 @@
 - **Best animation sync (per cue):** save one short file per cue using the exact filename below (e.g. `login.m4a`).
 - **Fastest recording (per scene):** save one continuous take per scene as `scene-<id>.m4a` (e.g. `scene-hook.m4a`).
 - Then run `npm run voice -- ep03 && npm run render` — ffmpeg cleans desk rumble, trims dead air, normalises to −16 LUFS, and re-syncs all scene animations automatically.
-- Pace tip: speak slightly slower than normal conversation (~140–155 wpm) and pause half a beat on dashes and colons.
+- Pace tip: the approved narration runs at about 160 words per minute — slower than your normal conversation; pause half a beat on dashes and colons.
 - Narration defaults to Suren's cloned voice (Qwen3-TTS, reference in voice/reference/); any recording in voice/ep03/ replaces it cue by cue.
 
 ## 1. 01 / ONE COMMAND  (`scene-hook.m4a`)

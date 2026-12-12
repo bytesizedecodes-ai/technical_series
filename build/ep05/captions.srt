@@ -1,299 +1,243 @@
 1
-00:00:01,000 --> 00:00:10,666
-Three things you probably did this week: logged in to a website, sent money from your bank's app, opened a file someone shared from the cloud.
+00:00:01,000 --> 00:00:09,793
+A login page. A bank transfer. A company file in a cloud bucket — a storage folder in the cloud. Three things you used this week.
 
 2
-00:00:10,966 --> 00:00:19,760
-Now picture one person sitting on the network between you and each of those, able to read whatever passes. Call that person the attacker.
+00:00:10,193 --> 00:00:17,325
+Somewhere on the network between them sits an attacker — anyone trying to get at data they are not meant to have.
 
 3
-00:00:20,110 --> 00:00:27,454
-Here is the puzzle. Which of the three can the attacker read: the login, the transfer, or the file?
+00:00:17,725 --> 00:00:22,469
+For each of the three, one question decides everything: can they read it?
 
 4
-00:00:27,754 --> 00:00:37,974
-And here is the idea this whole course stands on. Every piece of your data is either travelling or sitting still, and which of the two it is decides who can read it.
+00:00:22,869 --> 00:00:33,035
+Who can read your data is not luck, it has an answer you can work out — and that answer is where cryptography begins: the problem before the math.
 
 5
-00:00:38,274 --> 00:00:46,058
-We will test it, not guess: a real login page, a real file store, and a listener on the line.
+00:00:34,935 --> 00:00:38,400
+Start with the login. Suppose the attacker reads it.
 
 6
-00:00:46,708 --> 00:00:54,132
-Start with the login. This is a password on its way to a login page, exactly as the network carries it.
+00:00:38,800 --> 00:00:45,005
+The login is a username and a password. Whoever holds both can sign in as you.
 
 7
-00:00:54,412 --> 00:01:01,955
-A username and a password, in plain letters. Not a mock-up: a real login that I sent through a listener I ran myself.
+00:00:45,405 --> 00:00:49,124
+They can read your messages, take your files, move your money.
 
 8
-00:01:02,305 --> 00:01:08,074
-Anyone who can read that can sign in as you, and read whatever your account can read.
+00:00:49,524 --> 00:00:54,444
+And the read is silent: your login still works, and nothing looks wrong.
 
 9
-00:01:08,424 --> 00:01:16,690
-Now the same login, to the same page, over the secure version of the address. This is what the listener recorded this time.
+00:00:54,844 --> 00:00:58,645
+One thought says: nobody would bother listening to me.
 
 10
-00:01:17,040 --> 00:01:27,634
-Same password, same listener. This time it recorded a brief hello, and then blocks of bytes, the small units a network carries, that say nothing at all.
+00:00:59,045 --> 00:01:09,752
+Whoever taps the line does not choose. They copy everything that passes their spot on the path — every login, every transfer, everything that moves.
 
 11
-00:01:27,984 --> 00:01:35,205
-Search the whole recording for the password: 1 hit on the plain line, 0 on the secure one.
+00:01:10,152 --> 00:01:15,006
+So the question is never whether you are interesting. It is who can reach the data.
 
 12
-00:01:35,555 --> 00:01:46,082
-The secure version is now the norm. In 2023, Chrome reported that over 95% of page loads on Windows were on secure connections.
+00:01:15,506 --> 00:01:28,749
+Same person, same laptop, same network — and the answer can flip between readable and unreadable. The difference is not the person: it is where the data is, and how it moves.
 
 13
-00:01:46,432 --> 00:01:57,177
-And the file in the cloud? The secure address protects its journey too. But a file spends most of its life sitting still, and that is a different kind of exposure.
+00:01:29,449 --> 00:01:32,624
+So who is this attacker, and where do they sit?
 
 14
-00:01:57,877 --> 00:02:07,657
-So first, name the two situations. Think of a secret as a letter: at any moment it is either in the mailbag, or in the drawer.
+00:01:33,024 --> 00:01:41,287
+Your data moves across a network: from your device, through boxes that pass it along, to the server — the machine on the other end.
 
 15
-00:02:07,937 --> 00:02:14,917
-When it is moving, from your laptop to the bank, or from your phone to a website, it is called data in transit.
+00:01:41,687 --> 00:01:49,796
+Every box on the path can copy what passes — the router at the café, a machine in between, a box at the far end.
 
 16
-00:02:15,267 --> 00:02:22,432
-When it is waiting, on the bank's server, in a cloud bucket, or on your own disk, it is called data at rest.
+00:01:50,196 --> 00:01:58,601
+A listener there is just a program that copies traffic and keeps it. In this episode's lab it has a name: the wiretap.
 
 17
-00:02:22,782 --> 00:02:30,881
-Two words in that sentence deserve a plain meaning. A server is a computer somewhere else that holds a page, or your data.
+00:01:59,001 --> 00:02:08,638
+It does not take a specialist. A borrowed wifi, a machine already inside the path, an employer's own monitor — each is a listener.
 
 18
-00:02:31,231 --> 00:02:36,210
-And a cloud bucket is a folder that is stored on a company's machines instead of on yours.
+00:02:09,038 --> 00:02:14,625
+The wiretap sits between the two ends. It changes nothing. It records everything.
 
 19
-00:02:36,560 --> 00:02:43,027
-Now follow your login. The moment it leaves your device for the website, it is data in transit.
+00:02:15,025 --> 00:02:22,083
+Its first recording: a login on a plain line — where every byte travels exactly as it was written.
 
 20
-00:02:43,377 --> 00:02:50,692
-The website then keeps a record of you. From then on, that record is data at rest, on the website's server.
+00:02:22,783 --> 00:02:27,470
+Here is the wiretap's record of a real login, sent on a plain line.
 
 21
-00:02:51,042 --> 00:02:58,416
-The bank transfer has the same shape: in transit from your app to the bank, then at rest in the bank's records.
+00:02:27,870 --> 00:02:34,778
+Data moving across a network is called data in transit. This login was data in transit.
 
 22
-00:02:58,766 --> 00:03:07,164
-And the file in the cloud is at rest whenever nobody is downloading it. Each time you open it, it makes a short journey: in transit.
+00:02:35,178 --> 00:02:40,873
+Read the record from the top: the request line, where the login goes, the program's name, the sizes.
 
 23
-00:03:07,514 --> 00:03:16,959
-Two states, and they need different protection, because the attacker is standing in a different place: on the path for one, and inside the store for the other.
+00:02:41,273 --> 00:02:48,628
+Then the last line — the login itself: user=asha&password=river-lantern-77.
 
 24
-00:03:18,859 --> 00:03:27,474
-This is so basic that the law writes it down. Here is the rule that American financial institutions must follow for their customers' information.
+00:02:49,028 --> 00:02:54,357
+Every letter the visitor typed, sitting in the record, readable by anyone on the path.
 
 25
-00:03:27,754 --> 00:03:32,988
-“Protect by encryption all customer information held or transmitted by you both in transit over external networks and at rest.” — 16 CFR § 314.4(c)(3)
+00:02:54,757 --> 00:03:00,886
+And the server's answer came back just as readable: the Welcome page, word for word.
 
 26
-00:03:33,338 --> 00:03:43,874
-Encryption is the tool that does the protecting, and it is the next episode. Cryptography, the name of this course, is the whole field of protections like it.
+00:03:01,286 --> 00:03:05,779
+Mark one: the login on a plain line — readable.
 
 27
-00:03:44,224 --> 00:03:51,596
-So the right question is never: is this data secure? It is: who could read this, and where are they standing?
+00:03:07,279 --> 00:03:12,774
+Now the same login, sent on the secure line — the one that shows a padlock in the browser.
 
 28
-00:03:51,946 --> 00:04:03,400
-For the login in transit, it is everyone on the path: the café's router, your internet provider, whoever owns the wires. Any of them could read it, if it travels as plain letters.
+00:03:13,174 --> 00:03:20,077
+Watch the address: instead of http, https — the S at the end stands for secure.
 
 29
-00:04:03,750 --> 00:04:10,995
-For the file at rest, it is whoever can walk up to the bucket and ask. Sometimes that is anyone at all.
+00:03:20,477 --> 00:03:27,057
+The wiretap recorded that login too. Same visitor, same password, seconds later.
 
 30
-00:04:11,345 --> 00:04:18,384
-For the bank's records at rest, it is the bank's own staff and systems, plus anyone who has broken in.
+00:03:27,457 --> 00:03:32,416
+The record is blocks of bytes, and none of them is a letter of the login.
 
 31
-00:04:18,734 --> 00:04:24,161
-A description like that, what you are protecting and who can reach it, is called a threat model.
+00:03:32,816 --> 00:03:41,847
+The wiretap still saw the connection happen: when it started, how big it was, how long it lasted. What it did not get is the login.
 
 32
-00:04:24,511 --> 00:04:39,173
-America's standards institute defines it as a form of risk assessment that models the attack and the defence sides of something: a piece of data, an application, a computer, a system, an environment.
+00:03:42,247 --> 00:03:50,995
+The protection on that line is a standard named TLS. Its current version was finished in 2018, and it is final.
 
 33
-00:04:39,523 --> 00:04:51,151
-Notice what comes first in that list: a piece of data. You start from what needs protecting, then work out who can reach it in each state.
+00:03:51,395 --> 00:03:58,467
+With the protections that are standard today, those bytes do not give up the login. Mark two: unreadable.
 
 34
-00:04:51,501 --> 00:05:04,297
-No math yet; that is in the lock, later. A threat model is a description, and here it fits in three columns: the data, in transit or at rest, and who can read it.
+00:03:59,967 --> 00:04:04,166
+One more situation — and this one does not involve the wire at all.
 
 35
-00:05:06,197 --> 00:05:18,022
-Column by column. For data in transit, the protection has a name you have typed a thousand times: the address that begins with https, instead of http.
+00:04:04,566 --> 00:04:10,804
+Data sitting in storage — on a laptop, on a server, in the cloud — is called data at rest.
 
 36
-00:05:18,372 --> 00:05:30,302
-The extra letter means the browser and the website scramble everything between them, using a tool called TLS. Episode 16 shows it working, step by step.
+00:04:11,204 --> 00:04:17,513
+The lab holds a small stand-in for a cloud bucket: one company file, a shipment list.
 
 37
-00:05:30,652 --> 00:05:43,313
-The standard for that tool states its purpose in one sentence: it lets applications communicate over the Internet in a way that is designed to prevent eavesdropping, tampering, and message forgery.
+00:04:17,913 --> 00:04:24,807
+The attacker never touches the wire. They do not log in. They just ask for the file by its address.
 
 38
-00:05:43,663 --> 00:05:53,174
-Designed to. No protection is a promise. It is an engineering answer to a specific threat, and here the threat is someone listening on the path.
+00:04:25,207 --> 00:04:30,059
+The answer comes back in full: every line of the shipment list.
 
 39
-00:05:53,524 --> 00:06:02,289
-So how do you know you have the protection? The address starts with https, and the browser marks the connection as secure.
+00:04:30,458 --> 00:04:36,458
+There was nothing to break. No password guessed, no break-in — just a request.
 
 40
-00:06:02,639 --> 00:06:12,937
-Chrome used to draw a small lock there. In 2023 it announced a settings icon instead, to make the point that a secure connection should be the normal state.
+00:04:36,858 --> 00:04:42,763
+Mark three: the bucket — readable by anyone with the address, with no password at all.
 
 41
-00:06:13,287 --> 00:06:24,154
-That announcement is clear about what the mark means: a secure channel between the browser and the site, which cannot be tampered with or listened in on by third parties.
+00:04:44,263 --> 00:04:47,797
+Put the three marks side by side, and a pattern appears.
 
 42
-00:06:24,504 --> 00:06:32,992
-There is a second clue, and it comes from the website itself. Here is part of the answer a real login page sends back.
+00:04:48,197 --> 00:04:56,451
+Login, plain line: readable. Login, secure line: unreadable. Bucket, public: readable by anyone.
 
 43
-00:06:33,342 --> 00:06:43,589
-One line, strict-transport-security, is the site telling browsers: reach me only over the secure version for the next year, and do not let anyone talk you out of it.
+00:04:56,851 --> 00:05:03,737
+Whether data can be read is decided by two questions: is it moving or stored, and who can reach it?
 
 44
-00:06:43,939 --> 00:06:53,530
-And if you ask for the same page over the plain address, it will not answer. It sends back one line: moved. The new address is the secure one.
+00:05:04,137 --> 00:05:12,292
+Read the table like an engineer: every row is a situation, and every mark is the two questions answered for that row.
 
 45
-00:06:55,430 --> 00:07:06,977
-Now data at rest. Here there is no single mark like the secure address. Whether stored data is readable depends on where it sits, and on how that place is set up.
+00:05:12,692 --> 00:05:20,894
+The written list of who you are protecting against, and what each of them can reach, has a name in security engineering: a threat model.
 
 46
-00:07:07,257 --> 00:07:14,649
-Take the cloud bucket. This is a request for a file, sent with no account, no password, nothing.
+00:05:21,294 --> 00:05:30,895
+Naming who you protect against comes before any math. You cannot choose a defence before you name the attacker — that is the problem before the math.
 
 47
-00:07:14,999 --> 00:07:23,064
-The server answers: 200 OK, which is its way of saying “here it is”. About 1.5 GB, all yours.
+00:05:32,395 --> 00:05:38,448
+Every mark came from one lab. What you have seen is the record of that lab, step by step.
 
 48
-00:07:23,414 --> 00:07:33,571
-Nothing is wrong with that bucket: it is a public file that anyone is allowed to fetch. The point is what the server asked for before answering. Nothing.
+00:05:38,848 --> 00:05:45,315
+Step one. Start a small login server: a page with a username and a password box.
 
 49
-00:07:33,921 --> 00:07:45,367
-Amazon, which runs this storage, states the default in one line: new buckets do not allow public access. But, it goes on, users can change that.
+00:05:45,715 --> 00:05:50,182
+Step two. Start the wiretap between it and the visitor.
 
 50
-00:07:45,717 --> 00:07:54,911
-And since April 2023, every new bucket gets Amazon's block against public access switched on automatically.
+00:05:50,582 --> 00:06:01,662
+Step three. Log in on the plain line, and read the wiretap's record: the request and the answer, the username and the password, as plain letters.
 
 51
-00:07:55,261 --> 00:08:06,121
-So for data at rest, the threat model has to include the inside: the people and the settings where the data sleeps, not only the attacker on the network.
+00:06:02,062 --> 00:06:08,888
+Step four. Send the same login on the secure line. The record is bytes that say nothing.
 
 52
-00:08:06,471 --> 00:08:17,184
-What protects it? The same idea as in transit: the data is stored in a form that is unreadable without a secret. The next episode shows how.
+00:06:09,288 --> 00:06:15,932
+Step five. Point a program at the bucket, with no password and no login — the file comes back whole.
 
 53
-00:08:17,534 --> 00:08:29,490
-Your laptop counts too: a file on your disk is data at rest. Anyone who gets the disk can read it, unless it is protected. Episode 19 shows where.
+00:06:16,332 --> 00:06:29,382
+One honest detail. The bank transfer was not run. Real banks protect their transfers on a secure line, the way the secure login was protected — described, not demonstrated.
 
 54
-00:08:29,840 --> 00:08:40,392
-So back to the puzzle. Anything sent over the secure address is unreadable on the network. The login was. A transfer sent the same way is too.
+00:06:29,882 --> 00:06:35,660
+Five steps, three marks, one wiretap — every mark came from a real run.
 
 55
-00:08:40,742 --> 00:08:46,955
-The file was readable. Not because anything broke on the way, but because it was at rest in a public place.
+00:06:37,160 --> 00:06:42,326
+Here is what you can do now. Pick any piece of data and ask the two questions.
 
 56
-00:08:48,855 --> 00:08:58,207
-Here is the whole experiment, so that you do not have to take my word for any of it. Three files: one script, and the two programs it starts.
+00:06:42,726 --> 00:06:45,674
+Is it moving or stored? Who can reach it?
 
 57
-00:08:58,487 --> 00:09:07,559
-Step one. Start the login page on your own machine. One command, and it is listening on two addresses: one plain, one secure.
+00:06:46,074 --> 00:06:51,994
+The padlock in the browser answers the moving question. It says nothing about the stored one.
 
 58
-00:09:07,909 --> 00:09:16,019
-Step two. Start the wiretap: a small program that forwards every byte, and writes down what it saw.
+00:06:52,394 --> 00:06:57,509
+The answers give you the marks: readable, or unreadable, and for whom.
 
 59
-00:09:16,369 --> 00:09:21,166
-Step three. Send a login through the wiretap to the plain address.
+00:06:57,909 --> 00:07:06,093
+Next episode, the series takes its first lock apart: a sentence saved in a text file, and the one command that locks it.
 
 60
-00:09:21,516 --> 00:09:27,025
-Then read the wiretap's log. The request, then your username, then your password.
-
-61
-00:09:27,375 --> 00:09:31,588
-Step four. Send the same login to the secure address.
-
-62
-00:09:31,938 --> 00:09:43,769
-This time the log shows a short hello, and then this block: 209 bytes, starting 17 03 03. Not one readable letter.
-
-63
-00:09:44,119 --> 00:09:53,708
-Search the recording for the password, and there is nothing. The wiretap knows that bytes crossed, and how many. It cannot see what they said.
-
-64
-00:09:54,058 --> 00:09:58,326
-Step five. Ask the public bucket for its file, with no account.
-
-65
-00:09:58,676 --> 00:10:04,549
-200: readable. Step six. Ask the real login page for its rules.
-
-66
-00:10:04,899 --> 00:10:13,764
-There is the line: secure transport only, for 31,536,000 seconds. That is one year.
-
-67
-00:10:14,114 --> 00:10:21,741
-Six steps, three logs, and the four answers you saw in this episode, in one script you can run yourself.
-
-68
-00:10:24,041 --> 00:10:36,561
-Three words now have exact meanings. Data in transit: moving. Data at rest: waiting. A threat model: what you are protecting, and who can reach it in each of those states.
-
-69
-00:10:36,841 --> 00:10:45,809
-So whenever someone says that a system is secure, ask two questions. First: is the data travelling, or sitting still?
-
-70
-00:10:46,159 --> 00:10:52,724
-And second: who is standing where, able to read it? The answer is a different person for each state.
-
-71
-00:10:53,074 --> 00:11:03,317
-Take the cloud file: at rest, in a public place, readable by anyone. The math is not failing there. Its threat model simply says: everyone.
-
-72
-00:11:03,667 --> 00:11:10,692
-The same login gave the listener two different answers. That is why the question always comes before the lock.
-
-73
-00:11:12,592 --> 00:11:24,428
-Next comes the lock itself: one sentence in a text file and one command, and the file turns into forty-eight bytes that say nothing, until the right secret reads them again.
-
-74
-00:11:24,778 --> 00:11:31,571
+00:07:07,993 --> 00:07:14,864
 Every source I cited, and a plain definition of every term you just heard, are in the description of this video.
 
-75
-00:11:31,871 --> 00:11:38,079
+61
+00:07:15,164 --> 00:07:20,586
 Next episode: What Is Cryptography? Locking a Message in Plain Sight.

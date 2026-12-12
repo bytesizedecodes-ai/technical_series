@@ -233,7 +233,7 @@ Class carries the claim's kind and its evidence label (`technical-research-and-f
 - **Not researched, so not said:** where the word *cryptography* comes from; how the tool turns the secret phrase into a key; what other operating systems print; whether any named product, app or website encrypts a file this way; how long a key would take to guess.
 - **`strings` is not used on air.** In this run `strings note.enc` printed `Salted__K`, because the first random byte happened to be a readable `K`. The result depends on the run, so the film uses the hex dump and `grep -c` instead.
 - **Data at rest and data in transit** keep Episode 0's plain definitions; NIST's glossary has no definition of either (noted there on 2026-12-11).
-- **Length, measured after the build that followed the script review (2026-12-12):** 55 cues, 1,266 words, 515.4 s = 8:35, at 159.5 words per minute of speech — the approved pace. The brief planned about 9 minutes and the script gate estimated 8:23.
+- **Length, measured after the build that followed the script review (2026-12-12):** 55 cues, 1,266 words, 522.7 s = 8:43 on the voice reference of 12 December (515.4 s = 8:35 on the previous voice), at 157.1 words per minute of speech (159.5) — the approved pace. The brief planned about 9 minutes and the script gate estimated 8:23.
 - **Search was free and keyless:** every page above was fetched with `curl`; nothing was read from a paid search or reader tool.
 - **Nothing personal.** The film, its captions and its description name no person, no repository, no path inside it and no site address. The transcript was checked: it carries no account name and no home path, and the film shows only the commands, never the error line's path inside OpenSSL.
 

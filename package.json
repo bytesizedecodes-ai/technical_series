@@ -10,6 +10,7 @@
     "studio": "remotion studio src/index.ts",
     "still": "node scripts/stills.mjs",
     "thumbnail": "node scripts/thumbnail.mjs",
+    "art": "node scripts/art-sheet.mjs",
     "render": "node scripts/render.mjs",
     "deliver": "node scripts/deliver.mjs",
     "typecheck": "tsc --noEmit && node scripts/design-check.mjs"

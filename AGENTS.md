@@ -30,10 +30,19 @@ one place (the code that carries it is `src/theme.ts` and `src/components/`):
 - **Every screen:** one primary idea, in one of three categories — **A** concept explanation, **B** technical
   diagram, **C** practical demonstration — built from the shared components and declared in the episode's
   `storyboard.json`.
+- **Every screen carries a picture** (Suren's word, 2026-12-12: "too much of words, no images reused in the
+  screens… images should be created and reused across the 4 courses we planned… images creation is must for
+  easy understanding"). At least one picture drawn **in code** — SVG in React, from the one library
+  `src/components/Art.tsx`, the series' own line and five colour roles — and at most 40 of the episode's own
+  words beside it. One thing has one picture in the whole series. Never an image-generation tool or model
+  ("i dont want you to create images using mcp"), never a photograph or a stock icon set. What a real
+  artifact holds — a command, its output, a file's bytes, a quoted source — stays exactly as recorded and is
+  not replaced by a picture. The list of pictures is
+  `.agents/skills/professional-technical-video-design/references/image-library.md`.
 - **Banned visuals:** grid and dot backgrounds, textured or glowing surfaces, decorative gradients, shadowed
-  pastel cards, cartoon/emoji SVGs, floating pill badges, channel watermarks (no confirmed channel name
-  yet), bouncy pop-ins, burned-in subtitle boxes (upload `.srt` to YouTube CC instead), neon hacker clichés,
-  photorealistic AI B-roll.
+  pastel cards, cartoon/emoji SVGs (the library's line pictures are neither), floating pill badges, channel
+  watermarks (no confirmed channel name yet), bouncy pop-ins, burned-in subtitle boxes (upload `.srt` to
+  YouTube CC instead), neon hacker clichés, photorealistic AI B-roll, any image made by a generator.
 - **Anti-repetition:** scene geometry, layouts and real subject artifacts vary across scenes and episodes so
   YouTube never flags the series as templated; the visual *language* (type, colour, components) stays identical.
 - **Thumbnails are typography only** (Suren's template, 2026-12-11: `docs/artwork/thumbnail-template.png`):
@@ -46,6 +55,10 @@ one place (the code that carries it is `src/theme.ts` and `src/components/`):
   accents only", and IBM Plex Sans for screens were retired the same night, when he brought the professional
   design brief ("avoid grid backgrounds") and asked for Course 1 · Episode 0 to be recreated with it. The
   record is the design skill's *Decisions* section; changing any of them is his word.
+- **Decisions of 2026-12-12:** every screen carries a picture drawn in code from one shared library, with
+  at most 40 of the episode's own words — asked for on the first master of Course 1 · Episode 1, which was
+  then recreated (44 screens; Episode 0 keeps its screens until he asks for it). The record is the design
+  skill's *Decisions of 2026-12-12*.
 
 Older ByteSized Decodes styling in global memory (dot-grid `#D8D8D8`, warm off-white `#F8F8F8`, dusty
 blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply in this repo.
@@ -56,7 +69,8 @@ blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply 
   for `.srt` captions). Every script sets `"speed": 0.86`: the pace of the narration Suren approved
   (about 160 words per minute; the clone's un-set pace is 18% faster and has never been approved).
 - `src/episodes/<ep>/storyboard.json` — the storyboard: every cue with its screen, the screen's category
-  (A/B/C) and the one idea the picture carries. Written before the scenes; checked by the design check.
+  (A/B/C), the one idea the picture carries and the pictures it draws (`art`). Written before the scenes;
+  checked by the design check.
 - `src/episodes/<ep>/Scenes.tsx` & `Explainer.tsx` — the scene registry and the Remotion wrapper; the scenes
   themselves are one file each in `src/episodes/<ep>/scenes/`, synced via `at("cue")` from generated
   `timeline.json`.
@@ -71,6 +85,7 @@ blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply 
   two typefaces. `src/components/` — the design system every screen is built from: `Screen.tsx` (frame,
   text, arrival), `Blocks.tsx` (takeaway, warning, success, points, definitions, quotes, figures),
   `Diagram.tsx` (nodes, arrows, markers, steps, tables), `Code.tsx` (terminal, dumps, listings),
+  `Art.tsx` (the picture library every screen draws from, with `Pic`, `Caption` and `pictureRow`),
   `Overlay.tsx` (the progress bar), `anim.ts` (motion helpers). `Inspector.tsx` belongs to the retired
   ep01 (archived 2026-12-11 to `~/Documents/technical-series-archive/` and in git history) and is not for
   new screens.
@@ -84,7 +99,8 @@ blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply 
   of the package. `scripts/deliver.mjs` names the folder from `meta.json` and the course plan (Module A is
   00); `npm run render` writes here and `npm run deliver -- <ep>` (re)copies captions and package. And
   `out/stills/` review frames per render (`<ep>/<tag>/manifest.json` and, from the storyboard, `review.md`).
-- `docs/artwork/` — the thumbnail template every episode's thumbnail follows, and artwork plates.
+- `docs/artwork/` — the thumbnail template every episode's thumbnail follows, artwork plates, and
+  `image-library.png`, the sheet of every picture in the library (`npm run art`, from `src/ArtSheet.tsx`).
 - `patchbay/` — Patchbay, the local read-only viewer for everything this repo makes (screens, videos,
   courses, pitches; see `patchbay/README.md`, `patchbay/DEVELOPING.md` is the map of its code). It never
   starts work and never writes to the repository; `patchbay/data/` is not committed.
@@ -100,8 +116,10 @@ blue `#7192CC`, story-hook cards, Nano Banana image prompts) does **not** apply 
 | Check a script by rule (pace setting, cue ids, later-episode terms, the bridge cue) and, once built, the narration's pace | `npm run script -- <ep>` |
 | Build narration + `timeline.json` + `.srt` (cloned voice + human takes) | `npm run voice -- <ep>` |
 | Render one review frame per cue + contact sheets + manifest + `review.md` | `npm run still -- <ep> --tag <tag>` |
+| Render every picture of the library onto one sheet (`docs/artwork/image-library.png`) | `npm run art` |
+| List each screen's own words and the pictures it draws | `node scripts/screen-words.mjs <ep>` |
 | Open interactive Remotion preview | `npm run studio` |
-| TypeScript check + the design check (type floor, storyboard, no flashing screen, nothing personal) | `npm run typecheck` |
+| TypeScript check + the design check (type floor, storyboard, no flashing screen, a picture on every screen, the word budget, nothing personal) | `npm run typecheck` |
 | Render the YouTube thumbnail (3840x2160 PNG, into the episode's upload folder) | `npm run thumbnail -- <ep>` |
 | Render final MP4 + copy `.srt` + make the thumbnail (all into the episode's upload folder) | `npm run render -- <ep>` |
 | Copy captions + package into the episode's upload folder and list what is there | `npm run deliver -- <ep>` |
@@ -134,11 +152,12 @@ The commands that run items 4 and 5, with their thresholds, are in the `technica
 skill; the review of item 2 is `technical-video-visual-review`'s.
 
 1. `npm run typecheck` passes cleanly — the TypeScript check and the design check (type floor,
-   storyboard, no flashing screen, nothing personal).
+   storyboard, no flashing screen, a picture on every screen, the word budget, nothing personal).
 2. Inspect the review frames of the current tag (`out/stills/<ep>/<tag>/`, copied to a fresh filename
    to avoid stale image caching), frame by frame against `review.md` and the design skill's quality
-   checklist: readability, consistency, technical accuracy, storytelling, one idea per screen; then the
-   scene changes and the closing seconds of the `-extra` tag. Two rounds, no more, before the full render.
+   checklist: readability, consistency, technical accuracy, storytelling, one idea per screen, a picture on
+   every screen and no caption across a picture; then the early state of each cue, the scene changes and the
+   closing seconds of the `-extra` tag. Two rounds, no more, before the full render.
 3. Final scene's `Sequence` extends to `Math.ceil(EP.duration * fps)` so the closing
    `PRIMARY SOURCES & SPECIFICATIONS` screen holds cleanly to the fade.
 4. Verify the encoded MP4:

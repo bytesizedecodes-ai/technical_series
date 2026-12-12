@@ -27,7 +27,7 @@ ffprobe -v error -print_format json -show_streams -show_format <dir>/<slug>.mp4
 | Audio codec | aac | aac |
 | Sample rate | 48000 | 48000 |
 | Channels | 2 (stereo) | 2 |
-| Duration | within 1.5 s of `timeline.json` | 704.107 s (timeline 704.079 s) |
+| Duration | within 1.5 s of `timeline.json` | 443.605 s (timeline 443.586 s) |
 
 ## 2. Loudness and true peak
 
@@ -37,12 +37,13 @@ ffmpeg -nostats -i <dir>/<slug>.mp4 -filter_complex ebur128=peak=true -f null - 
 
 | Property | Expected | ep05 |
 | --- | --- | --- |
-| Integrated loudness | near −16 LUFS; Patchbay passes within ±1.5 LUFS | −17.0 LUFS |
-| True peak | at most −1.0 dBFS | −4.4 dBFS |
-| Loudness range | reported; no limit | 3.8 LU |
+| Integrated loudness | near −16 LUFS; Patchbay passes within ±1.5 LUFS | −16.0 LUFS |
+| True peak | at most −1.0 dBFS | −4.1 dBFS |
+| Loudness range | reported; no limit | 4.4 LU |
 
-The voice build normalises the narration track to −16 LUFS; the encoded ep05 film measures −17.0. Report the
-measured value, never the expected one.
+The voice build normalises the narration track to −16 LUFS, and the encoded ep05 film measures −16.0. (An
+earlier ep05 master, built before the normaliser was made three-step, measured −17.0.) Report the measured
+value, never the expected one.
 
 A film near −17 means the **track** is short, not the encoding: measure `public/audio/<ep>/narration.wav`
 the same way. ep03 was first built with a single `loudnorm` pass and measured −17.3 in the track and in the
@@ -79,7 +80,7 @@ for (const r of silent) console.log(`  SILENT ${r.cue} ${r.start.toFixed(2)}-${r
 process.exit(silent.length ? 1 : 0);
 ```
 
-It printed `75 caption windows · 75 with audio · 0 silent · audio 704.1 s · timeline 704.079 s` for ep05 and
+It printed `61 caption windows · 61 with audio · 0 silent · audio 443.6 s · timeline 443.586 s` for ep05 and
 exits 1 when a window is silent. Investigate every silent window rather than assuming it is intentional. When
 **all** windows fail at once, suspect the check before the film: Episode 0's check decoded raw audio as text
 and reported 75 of 75 windows silent.
@@ -92,13 +93,14 @@ frame numbers are `Math.round(f × duration × 30) − 1` for the three and `Mat
 the last, with the duration from `timeline.json`:
 
 ```
-node -p "[0.18,0.46,0.74].map(f=>Math.round(f*704.079*30)-1).concat(Math.round((704.079-1)*30)).join(' ')"
-ffmpeg -y -loglevel error -i <dir>/<slug>.mp4 -vf "select='eq(n\,3801)+eq(n\,9715)+eq(n\,15630)+eq(n\,21092)',scale=960:-2,tile=2x2:padding=10:margin=10:color=0x0F172A" -frames:v 1 -update 1 /tmp/<ep>-review/sheet-<fresh>.png
+node -p "[0.18,0.46,0.74].map(f=>Math.round(f*443.586*30)-1).concat(Math.round((443.586-1)*30)).join(' ')"
+ffmpeg -y -loglevel error -i <dir>/<slug>.mp4 -vf "select='eq(n\,2394)+eq(n\,6120)+eq(n\,9847)+eq(n\,13278)',scale=960:-2,tile=2x2:padding=10:margin=10:color=0x0F172A" -frames:v 1 -update 1 /tmp/<ep>-review/sheet-<fresh>.png
 ```
 
-The numbers shown are ep05's (`3801 9715 15630 21092`); put another episode's in their place. Inspect the sheet
+The numbers shown are ep05's (`2394 6120 9847 13278`); put another episode's in their place. Inspect the sheet
 for encoding artefacts, clipping, layout shifts, missing fonts and corruption, and confirm that the last frame
-is the `PRIMARY SOURCES & SPECIFICATIONS` screen. Extract more frames if the sheet reveals a risk.
+is the `PRIMARY SOURCES & SPECIFICATIONS` screen — and, since every screen carries a picture, that each frame
+on the sheet shows one. Extract more frames if the sheet reveals a risk.
 
 ## 5. The thumbnail
 
@@ -106,7 +108,7 @@ is the `PRIMARY SOURCES & SPECIFICATIONS` screen. Extract more frames if the she
 ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name -of csv=p=0 <dir>/thumbnail.png
 ```
 
-It must print `png,3840,2160` (ep05 did), and the file must be under 50 MB (ep05: 417,876 bytes). `npm run
+It must print `png,3840,2160` (ep05 did), and the file must be under 50 MB (ep05: 431,041 bytes). `npm run
 thumbnail` and `npm run render` already stop when the file is not that size. What else a thumbnail must meet —
 nothing different from the template but the three variable fields, the title legible at about 320 px wide — is
 `youtube-thumbnail-and-title`'s review.

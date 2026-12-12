@@ -1,123 +1,826 @@
 {
   "ep": "ep03",
-  "note": "The storyboard of Course 1 · Episode 1: every cue with the screen it belongs to, the screen's category (A concept · B diagram · C demonstration) and the one idea the picture carries at that cue. Written before the scenes and checked by scripts/design-check.mjs; the stills carry it into their manifest and review.md.",
+  "note": "The storyboard of Course 1 · Episode 1: every cue with the screen it belongs to, the screen's category (A concept · B diagram · C demonstration), the one idea the picture carries at that cue, and — since every screen carries a picture drawn in code — the pictures it draws (art, names from src/components/Art.tsx). Written before the scenes and checked by scripts/design-check.mjs; the stills carry it into their manifest and review.md.",
   "screens": [
-    { "id": "the-file", "scene": "hook", "category": "C", "layout": "file window · one sentence", "title": "One sentence in a text file" },
-    { "id": "locked", "scene": "hook", "category": "C", "layout": "before · command · after", "title": "One command locks it" },
-    { "id": "no-trace", "scene": "hook", "category": "C", "layout": "terminal · one result", "title": "Search the locked file for the word fountain" },
-    { "id": "thesis", "scene": "hook", "category": "A", "layout": "closing line", "title": "Cryptography hides what data means, not the data itself" },
-
-    { "id": "last-time", "scene": "stakes", "category": "B", "layout": "diagram · two lines, one listener", "title": "One listener saw two different things" },
-    { "id": "difference", "scene": "stakes", "category": "A", "layout": "comparison · two cards", "title": "The difference was the lock" },
-    { "id": "at-rest", "scene": "stakes", "category": "A", "layout": "statement · warning · takeaway", "title": "A laptop can be taken, and the file goes with it" },
-    { "id": "promise", "scene": "stakes", "category": "A", "layout": "statement · three places", "title": "You will name the three parts of this lock" },
-
-    { "id": "plaintext", "scene": "names", "category": "A", "layout": "file window · one definition", "title": "Before the lock, the file is plaintext" },
-    { "id": "ciphertext", "scene": "names", "category": "A", "layout": "dump window · one definition", "title": "After the lock, the file is ciphertext" },
-    { "id": "encryption", "scene": "names", "category": "B", "layout": "diagram · two files and a step", "title": "Encryption turns plaintext into ciphertext" },
-    { "id": "read-like", "scene": "names", "category": "A", "layout": "three definitions", "title": "Each word says exactly what happened" },
-    { "id": "label", "scene": "names", "category": "C", "layout": "dump · what its bytes are", "title": "The first sixteen bytes are not the sentence" },
-    { "id": "craft", "scene": "names", "category": "A", "layout": "quoted source", "title": "Cryptography is the craft behind the lock" },
-    { "id": "other-jobs", "scene": "names", "category": "A", "layout": "three key points", "title": "Cryptography has other jobs too" },
-    { "id": "question", "scene": "names", "category": "B", "layout": "diagram · the missing part", "title": "What was the lock given, to do that?" },
-
-    { "id": "secret", "scene": "key", "category": "C", "layout": "command · one part marked", "title": "At the end of the command: a secret phrase" },
-    { "id": "other-names", "scene": "key", "category": "C", "layout": "command · parts named, with their status", "title": "The other names belong to later episodes" },
-    { "id": "key", "scene": "key", "category": "B", "layout": "diagram · the key above the step", "title": "The key: what the lock needs to turn data, and turn it back" },
-    { "id": "keep", "scene": "key", "category": "A", "layout": "comparison · two cards", "title": "The file can travel. The phrase stays with you" },
-    { "id": "twice", "scene": "key", "category": "C", "layout": "two dumps · one result", "title": "The same sentence never locks to the same bytes twice" },
-    { "id": "really-decides", "scene": "key", "category": "A", "layout": "closing line", "title": "The secret phrase decides whether the sentence comes back" },
-
-    { "id": "unlock", "scene": "unlock", "category": "C", "layout": "terminal · command, output, compare", "title": "Unlock: the same command, with a d" },
-    { "id": "decryption", "scene": "unlock", "category": "B", "layout": "diagram · the step in reverse", "title": "Decryption turns ciphertext back into plaintext" },
-    { "id": "wrong-phrase", "scene": "unlock", "category": "C", "layout": "terminal · an error", "title": "A secret phrase that is wrong by one character" },
-    { "id": "no-memory", "scene": "unlock", "category": "A", "layout": "statement", "title": "A locked file does not remember its secret" },
-    { "id": "both", "scene": "unlock", "category": "B", "layout": "diagram · two directions, one key", "title": "Two directions, one key" },
-
-    { "id": "padlock", "scene": "sight", "category": "A", "layout": "statement", "title": "A padlock keeps people away. This lock does not" },
-    { "id": "copy", "scene": "sight", "category": "B", "layout": "diagram · a file that travels", "title": "The locked file can go anywhere, in plain sight" },
-    { "id": "title", "scene": "sight", "category": "A", "layout": "closing line", "title": "The data is visible. Its meaning is not" },
-    { "id": "listener", "scene": "sight", "category": "B", "layout": "diagram · the listener and the bytes", "title": "The listener held the bytes, not the meaning" },
-    { "id": "limit", "scene": "sight", "category": "A", "layout": "statement · warning", "title": "Its check that the file is unchanged is weak" },
-    { "id": "changed", "scene": "sight", "category": "C", "layout": "terminal · no error, wrong file", "title": "One changed byte. No error. A wrong file" },
-    { "id": "another-job", "scene": "sight", "category": "A", "layout": "quoted source", "title": "Locking is one job. Noticing a change is another" },
-
-    { "id": "now-you", "scene": "proof", "category": "A", "layout": "statement", "title": "Now you" },
-    { "id": "steps", "scene": "proof", "category": "C", "layout": "steps · terminal · what to observe", "title": "Five steps in one terminal" },
-    { "id": "count", "scene": "proof", "category": "A", "layout": "statement · two directions", "title": "What you just did" },
-    { "id": "caution", "scene": "proof", "category": "A", "layout": "statement · warning", "title": "Good for learning. One limit to keep in mind" },
-
-    { "id": "takeaway", "scene": "takeaway", "category": "A", "layout": "summary · three parts", "title": "Name the three parts of any locked file" },
-    { "id": "remember", "scene": "takeaway", "category": "A", "layout": "closing line", "title": "It hides what the data means, not the data" },
-    { "id": "next-artifact", "scene": "takeaway", "category": "C", "layout": "quoted source · next episode's document", "title": "Next episode: the document that defines this lock" },
-
-    { "id": "bridge", "scene": "bridge", "category": "A", "layout": "two lines · where to find them", "title": "This episode, in writing" },
-    { "id": "next", "scene": "bridge", "category": "A", "layout": "title card", "title": "The next episode" },
-    { "id": "sources", "scene": "bridge", "category": "A", "layout": "source list", "title": "Primary sources and specifications" }
+    {
+      "id": "the-file",
+      "scene": "hook",
+      "category": "C",
+      "layout": "file window · the sentence, then the lock and its file",
+      "title": "One sentence in a text file: the lock the last episode promised",
+      "art": [
+        "lock",
+        "file"
+      ]
+    },
+    {
+      "id": "locked",
+      "scene": "hook",
+      "category": "C",
+      "layout": "terminal · file, lock, locked file",
+      "title": "One command locks it",
+      "art": [
+        "file",
+        "lock",
+        "cipher"
+      ]
+    },
+    {
+      "id": "no-trace",
+      "scene": "hook",
+      "category": "C",
+      "layout": "terminal · zero, over the locked file",
+      "title": "Searching the locked file for “fountain”",
+      "art": [
+        "cipher",
+        "magnifier",
+        "eye"
+      ]
+    },
+    {
+      "id": "thesis",
+      "scene": "hook",
+      "category": "A",
+      "layout": "closing line · what is seen and what is hidden",
+      "title": "It hides what data means, not the data itself",
+      "art": [
+        "cipher",
+        "eye"
+      ]
+    },
+    {
+      "id": "last-time",
+      "scene": "stakes",
+      "category": "B",
+      "layout": "two lanes · a picture for each step",
+      "title": "One listener saw two different things",
+      "art": [
+        "person",
+        "envelope",
+        "cipher",
+        "eye",
+        "laptop"
+      ]
+    },
+    {
+      "id": "difference",
+      "scene": "stakes",
+      "category": "A",
+      "layout": "two pictures · as written, encrypted",
+      "title": "The difference was the lock",
+      "art": [
+        "envelope",
+        "cipher"
+      ]
+    },
+    {
+      "id": "at-rest",
+      "scene": "stakes",
+      "category": "A",
+      "layout": "a laptop taken · the lock decides",
+      "title": "A laptop can be taken",
+      "art": [
+        "laptop",
+        "person",
+        "cipher",
+        "lock"
+      ]
+    },
+    {
+      "id": "promise",
+      "scene": "stakes",
+      "category": "A",
+      "layout": "three parts, grey until named",
+      "title": "Three parts of this lock",
+      "art": [
+        "file",
+        "key",
+        "cipher"
+      ]
+    },
+    {
+      "id": "plaintext",
+      "scene": "names",
+      "category": "A",
+      "layout": "picture · definition",
+      "title": "Before the lock: plaintext",
+      "art": [
+        "file",
+        "eye"
+      ]
+    },
+    {
+      "id": "ciphertext",
+      "scene": "names",
+      "category": "A",
+      "layout": "picture · definition",
+      "title": "After the lock: ciphertext",
+      "art": [
+        "cipher",
+        "eye",
+        "ban"
+      ]
+    },
+    {
+      "id": "encryption",
+      "scene": "names",
+      "category": "B",
+      "layout": "two pictures and a step · definition",
+      "title": "Encryption turns plaintext into ciphertext",
+      "art": [
+        "file",
+        "lock",
+        "cipher"
+      ]
+    },
+    {
+      "id": "read-like",
+      "scene": "names",
+      "category": "A",
+      "layout": "two pictures and a step · takeaway",
+      "title": "Each word says exactly what happened",
+      "art": [
+        "file",
+        "lock",
+        "cipher"
+      ]
+    },
+    {
+      "id": "label",
+      "scene": "names",
+      "category": "C",
+      "layout": "file dump · a picture for each run of bytes",
+      "title": "The first sixteen bytes are not the sentence",
+      "art": [
+        "tag",
+        "dice",
+        "lock"
+      ]
+    },
+    {
+      "id": "craft",
+      "scene": "names",
+      "category": "A",
+      "layout": "two steps, both ways · definition",
+      "title": "Cryptography is the craft behind the lock",
+      "art": [
+        "file",
+        "cipher",
+        "lock",
+        "key"
+      ]
+    },
+    {
+      "id": "other-jobs",
+      "scene": "names",
+      "category": "A",
+      "layout": "three pictures · this episode and later ones",
+      "title": "Cryptography has other jobs too",
+      "art": [
+        "lock",
+        "magnifier",
+        "shield"
+      ]
+    },
+    {
+      "id": "question",
+      "scene": "names",
+      "category": "B",
+      "layout": "two pictures and the question between · command",
+      "title": "What was the lock given?",
+      "art": [
+        "file",
+        "cipher",
+        "question"
+      ]
+    },
+    {
+      "id": "secret",
+      "scene": "key",
+      "category": "C",
+      "layout": "command · the phrase at its end",
+      "title": "At the end of the command: a secret phrase",
+      "art": [
+        "phrase",
+        "cipher",
+        "key",
+        "ban"
+      ]
+    },
+    {
+      "id": "other-names",
+      "scene": "key",
+      "category": "C",
+      "layout": "command · four pictures, each with its status",
+      "title": "The other names belong to later episodes",
+      "art": [
+        "lock",
+        "gear",
+        "dice",
+        "phrase"
+      ]
+    },
+    {
+      "id": "key",
+      "scene": "key",
+      "category": "B",
+      "layout": "phrase, key, lock · definition",
+      "title": "The key: what the lock needs",
+      "art": [
+        "phrase",
+        "key",
+        "lock",
+        "file",
+        "cipher"
+      ]
+    },
+    {
+      "id": "keep",
+      "scene": "key",
+      "category": "A",
+      "layout": "four pictures · where the file goes, who keeps the phrase",
+      "title": "The file can travel. The phrase stays with you",
+      "art": [
+        "cipher",
+        "send",
+        "server",
+        "person",
+        "key"
+      ]
+    },
+    {
+      "id": "twice",
+      "scene": "key",
+      "category": "C",
+      "layout": "two dumps · what the phrase does not decide",
+      "title": "Never the same bytes twice",
+      "art": [
+        "cipher",
+        "dice",
+        "file",
+        "key"
+      ]
+    },
+    {
+      "id": "really-decides",
+      "scene": "key",
+      "category": "A",
+      "layout": "closing line · a step",
+      "title": "The secret phrase decides whether the sentence comes back",
+      "art": [
+        "cipher",
+        "unlock",
+        "file"
+      ]
+    },
+    {
+      "id": "unlock",
+      "scene": "unlock",
+      "category": "C",
+      "layout": "terminal · file, lock, original file",
+      "title": "Unlock: the same command, with a d",
+      "art": [
+        "cipher",
+        "lock",
+        "file"
+      ]
+    },
+    {
+      "id": "decryption",
+      "scene": "unlock",
+      "category": "B",
+      "layout": "two pictures and a step · definition",
+      "title": "Decryption turns ciphertext back into plaintext",
+      "art": [
+        "cipher",
+        "unlock",
+        "file"
+      ]
+    },
+    {
+      "id": "wrong-phrase",
+      "scene": "unlock",
+      "category": "C",
+      "layout": "terminal · key, cross, lock",
+      "title": "A phrase wrong by one character",
+      "art": [
+        "key",
+        "cross",
+        "lock"
+      ]
+    },
+    {
+      "id": "no-memory",
+      "scene": "unlock",
+      "category": "A",
+      "layout": "anyone, the file · no key",
+      "title": "A locked file does not remember its secret",
+      "art": [
+        "person",
+        "cipher",
+        "key",
+        "ban"
+      ]
+    },
+    {
+      "id": "both",
+      "scene": "unlock",
+      "category": "B",
+      "layout": "two directions · one key above",
+      "title": "Two directions, one key",
+      "art": [
+        "file",
+        "cipher",
+        "key"
+      ]
+    },
+    {
+      "id": "padlock",
+      "scene": "sight",
+      "category": "A",
+      "layout": "a padlock, then anyone holding the locked file",
+      "title": "A padlock keeps people away. This lock does not",
+      "art": [
+        "door",
+        "lock",
+        "person",
+        "ban",
+        "cipher",
+        "eye"
+      ]
+    },
+    {
+      "id": "copy",
+      "scene": "sight",
+      "category": "B",
+      "layout": "three pictures · copied, sent, stored · no key",
+      "title": "The locked file can go anywhere",
+      "art": [
+        "cipher",
+        "send",
+        "server",
+        "eye",
+        "key",
+        "ban"
+      ]
+    },
+    {
+      "id": "title",
+      "scene": "sight",
+      "category": "A",
+      "layout": "the title · seen and hidden",
+      "title": "The data is visible. Its meaning is not",
+      "art": [
+        "eye",
+        "cipher"
+      ]
+    },
+    {
+      "id": "listener",
+      "scene": "sight",
+      "category": "B",
+      "layout": "three pictures · the bytes the listener recorded",
+      "title": "The listener held the bytes, not the meaning",
+      "art": [
+        "person",
+        "eye",
+        "laptop",
+        "cipher"
+      ]
+    },
+    {
+      "id": "limit",
+      "scene": "sight",
+      "category": "A",
+      "layout": "command · magnifier, weak",
+      "title": "Its check that the file is unchanged is weak",
+      "art": [
+        "cipher",
+        "magnifier",
+        "warning"
+      ]
+    },
+    {
+      "id": "changed",
+      "scene": "sight",
+      "category": "C",
+      "layout": "terminal · changed byte, no error, wrong file · dump",
+      "title": "One changed byte. No error. A wrong file",
+      "art": [
+        "cipher",
+        "unlock",
+        "file",
+        "cross"
+      ]
+    },
+    {
+      "id": "another-job",
+      "scene": "sight",
+      "category": "A",
+      "layout": "two pictures · quoted manual",
+      "title": "Locking is one job. Noticing a change is another",
+      "art": [
+        "lock",
+        "file",
+        "magnifier"
+      ]
+    },
+    {
+      "id": "now-you",
+      "scene": "proof",
+      "category": "A",
+      "layout": "terminal · one tool, lock and unlock",
+      "title": "Now you",
+      "art": [
+        "terminal",
+        "lock",
+        "unlock"
+      ]
+    },
+    {
+      "id": "steps",
+      "scene": "proof",
+      "category": "C",
+      "layout": "five steps with pictures · terminal · what to notice",
+      "title": "Five steps in one terminal",
+      "art": [
+        "file",
+        "lock",
+        "unlock",
+        "key",
+        "dice"
+      ]
+    },
+    {
+      "id": "count",
+      "scene": "proof",
+      "category": "A",
+      "layout": "three pictures, two steps · one key",
+      "title": "What you just did",
+      "art": [
+        "file",
+        "cipher",
+        "key"
+      ]
+    },
+    {
+      "id": "caution",
+      "scene": "proof",
+      "category": "A",
+      "layout": "terminal and lock · the limit",
+      "title": "Good for learning. One limit to keep in mind",
+      "art": [
+        "terminal",
+        "lock",
+        "warning",
+        "magnifier"
+      ]
+    },
+    {
+      "id": "takeaway",
+      "scene": "takeaway",
+      "category": "A",
+      "layout": "three pictures, named as the narration reaches them",
+      "title": "Name the three parts of any locked file",
+      "art": [
+        "file",
+        "key",
+        "cipher"
+      ]
+    },
+    {
+      "id": "remember",
+      "scene": "takeaway",
+      "category": "A",
+      "layout": "closing lines · visible, hidden",
+      "title": "It hides what the data means, not the data",
+      "art": [
+        "eye",
+        "cipher"
+      ]
+    },
+    {
+      "id": "next-artifact",
+      "scene": "takeaway",
+      "category": "C",
+      "layout": "command · document, lock, terminal · quoted standard",
+      "title": "Next episode: the document that defines this lock",
+      "art": [
+        "book",
+        "lock",
+        "terminal"
+      ]
+    },
+    {
+      "id": "bridge",
+      "scene": "bridge",
+      "category": "A",
+      "layout": "three pictures · where to find them",
+      "title": "This episode, in writing",
+      "art": [
+        "video",
+        "book",
+        "clipboard"
+      ]
+    },
+    {
+      "id": "next",
+      "scene": "bridge",
+      "category": "A",
+      "layout": "a lock in plain view · title card",
+      "title": "The next episode",
+      "art": [
+        "lock",
+        "eye"
+      ]
+    },
+    {
+      "id": "sources",
+      "scene": "bridge",
+      "category": "A",
+      "layout": "source list · a book",
+      "title": "Primary sources and specifications",
+      "art": [
+        "book"
+      ]
+    }
   ],
   "cues": [
-    { "cue": "sentence", "screen": "the-file", "idea": "One sentence in a text file, twenty-five bytes: the lock the last episode promised." },
-    { "cue": "one-command", "screen": "locked", "idea": "One command turns the sentence into a 48-byte file with no trace of it." },
-    { "cue": "search", "screen": "no-trace", "idea": "The word fountain occurs zero times in the locked file." },
-    { "cue": "thesis", "screen": "thesis", "idea": "Cryptography hides what data means, not the data itself." },
-
-    { "cue": "last-time", "screen": "last-time", "idea": "Recall: the listener read the plain login; the secure one was unreadable bytes." },
-    { "cue": "difference", "screen": "difference", "idea": "One login travelled as written; the other travelled encrypted." },
-    { "cue": "at-rest", "screen": "at-rest", "idea": "A taken laptop holds the file; what it means depends on the lock." },
-    { "cue": "promise", "screen": "promise", "idea": "By the end you will name the three parts of the lock." },
-    { "cue": "start", "screen": "promise", "idea": "Take the lock apart and give every part its name." },
-
-    { "cue": "plaintext", "screen": "plaintext", "idea": "Plaintext: the readable data that goes into the lock." },
-    { "cue": "ciphertext", "screen": "ciphertext", "idea": "Ciphertext: the locked file, 48 bytes no one can read." },
-    { "cue": "encryption", "screen": "encryption", "idea": "Encryption is the step from plaintext to ciphertext." },
-    { "cue": "read-like", "screen": "read-like", "idea": "Each word, defined as the standards define it." },
-    { "cue": "label", "screen": "label", "idea": "First 16 bytes: a label and a random value; the sentence comes after." },
-    { "cue": "craft", "screen": "craft", "idea": "Cryptography: hiding the meaning of data, and bringing it back." },
-    { "cue": "other-jobs", "screen": "other-jobs", "idea": "Cryptography has other jobs; this episode is about the first." },
-    { "cue": "question", "screen": "question", "idea": "What was the lock given to turn plaintext into ciphertext?" },
-
-    { "cue": "pass", "screen": "secret", "idea": "The secret phrase sits at the end; the locked file never stores it." },
-    { "cue": "other-names", "screen": "other-names", "idea": "The other names in the command belong to later episodes." },
-    { "cue": "key", "screen": "key", "idea": "The key is made from the phrase; without it the file stays ciphertext." },
-    { "cue": "keep", "screen": "keep", "idea": "The file can travel; the secret phrase stays with you." },
-    { "cue": "decides", "screen": "twice", "idea": "A fresh random value goes into every file the tool locks." },
-    { "cue": "twice", "screen": "twice", "idea": "The same sentence and phrase give two different locked files." },
-    { "cue": "really-decides", "screen": "really-decides", "idea": "The secret phrase decides whether the sentence comes back." },
-
-    { "cue": "the-d", "screen": "unlock", "idea": "The same command with a d added unlocks the file." },
-    { "cue": "result", "screen": "unlock", "idea": "With the right phrase the original 25-byte file comes back." },
-    { "cue": "decryption", "screen": "decryption", "idea": "Decryption turns ciphertext back into the plaintext." },
-    { "cue": "wrong-phrase", "screen": "wrong-phrase", "idea": "A secret phrase wrong by one character: 43 instead of 42." },
-    { "cue": "bad-decrypt", "screen": "wrong-phrase", "idea": "The tool stops: bad decrypt. No sentence comes back." },
-    { "cue": "no-memory", "screen": "no-memory", "idea": "Anyone can hold the 48 bytes; without the phrase it says nothing." },
-    { "cue": "both", "screen": "both", "idea": "Encryption and decryption: two directions, one key." },
-    { "cue": "full-circle", "screen": "both", "idea": "The whole lock: plaintext, a key, ciphertext, and back." },
-
-    { "cue": "padlock", "screen": "padlock", "idea": "A padlock keeps people away; this lock does not." },
-    { "cue": "copy", "screen": "copy", "idea": "Anyone can copy and send the locked file; without the key, no one reads it." },
-    { "cue": "title", "screen": "title", "idea": "The data is visible; its meaning is not." },
-    { "cue": "listener", "screen": "listener", "idea": "The listener's recorded bytes were ciphertext, locked in front of them." },
-    { "cue": "limit", "screen": "limit", "idea": "Its check that the file is unchanged is weak; a change can slip past." },
-    { "cue": "changed", "screen": "changed", "idea": "One changed byte unlocked with no error gave a wrong file." },
-    { "cue": "another-job", "screen": "another-job", "idea": "The tool's own manual says it was not built to notice changes." },
-
-    { "cue": "now-you", "screen": "now-you", "idea": "Everything ran in a terminal; locking took one tool." },
-    { "cue": "step-one", "screen": "steps", "idea": "Step one: save a sentence in a text file." },
-    { "cue": "step-two", "screen": "steps", "idea": "Step two: lock it; today only the secret phrase matters." },
-    { "cue": "enter", "screen": "steps", "idea": "Nothing is printed; this sentence takes 25 bytes in, 48 out." },
-    { "cue": "step-three", "screen": "steps", "idea": "Step three: the same line with a d unlocks it." },
-    { "cue": "compare", "screen": "steps", "idea": "No difference: the line prints identical." },
-    { "cue": "step-four", "screen": "steps", "idea": "Step four: a wrong phrase stops the tool: bad decrypt." },
-    { "cue": "step-five", "screen": "steps", "idea": "Step five: the same sentence locked again gives a different file." },
-    { "cue": "why-different", "screen": "steps", "idea": "A fresh random value goes in each time; by design." },
-    { "cue": "count", "screen": "count", "idea": "Five steps: plaintext to ciphertext and back, with one key." },
-    { "cue": "caution", "screen": "caution", "idea": "Good for learning; keep the limit you just saw in mind." },
-
-    { "cue": "takeaway", "screen": "takeaway", "idea": "Three parts: the plaintext, the key, the ciphertext." },
-    { "cue": "remember", "screen": "remember", "idea": "It hides what the data means, not the data." },
-    { "cue": "next-artifact", "screen": "next-artifact", "idea": "Next episode opens the public document that defines this lock." },
-
-    { "cue": "bridge", "screen": "bridge", "idea": "Sources and definitions are in the description of this video." },
-    { "cue": "next", "screen": "next", "idea": "Next episode: The Secret That Isn't Secret." }
-  ]
+    {
+      "cue": "sentence",
+      "screen": "the-file",
+      "idea": "One sentence in a text file, twenty-five bytes: the lock the last episode promised."
+    },
+    {
+      "cue": "one-command",
+      "screen": "locked",
+      "idea": "One command turns the sentence into a 48-byte file with no trace of it."
+    },
+    {
+      "cue": "search",
+      "screen": "no-trace",
+      "idea": "The word fountain occurs zero times in the locked file."
+    },
+    {
+      "cue": "thesis",
+      "screen": "thesis",
+      "idea": "Cryptography hides what data means, not the data itself."
+    },
+    {
+      "cue": "last-time",
+      "screen": "last-time",
+      "idea": "Recall: the listener read the plain login; the secure one was unreadable bytes."
+    },
+    {
+      "cue": "difference",
+      "screen": "difference",
+      "idea": "One login travelled as written; the other travelled encrypted."
+    },
+    {
+      "cue": "at-rest",
+      "screen": "at-rest",
+      "idea": "A taken laptop holds the file; what it means depends on the lock."
+    },
+    {
+      "cue": "promise",
+      "screen": "promise",
+      "idea": "By the end you will name the three parts of the lock."
+    },
+    {
+      "cue": "start",
+      "screen": "promise",
+      "idea": "Take the lock apart and give every part its name."
+    },
+    {
+      "cue": "plaintext",
+      "screen": "plaintext",
+      "idea": "Plaintext: the readable data that goes into the lock."
+    },
+    {
+      "cue": "ciphertext",
+      "screen": "ciphertext",
+      "idea": "Ciphertext: the locked file, 48 bytes no one can read."
+    },
+    {
+      "cue": "encryption",
+      "screen": "encryption",
+      "idea": "Encryption is the step from plaintext to ciphertext."
+    },
+    {
+      "cue": "read-like",
+      "screen": "read-like",
+      "idea": "Each word, defined as the standards define it."
+    },
+    {
+      "cue": "label",
+      "screen": "label",
+      "idea": "First 16 bytes: a label and a random value; the sentence comes after."
+    },
+    {
+      "cue": "craft",
+      "screen": "craft",
+      "idea": "Cryptography: hiding the meaning of data, and bringing it back."
+    },
+    {
+      "cue": "other-jobs",
+      "screen": "other-jobs",
+      "idea": "Cryptography has other jobs; this episode is about the first."
+    },
+    {
+      "cue": "question",
+      "screen": "question",
+      "idea": "What was the lock given to turn plaintext into ciphertext?"
+    },
+    {
+      "cue": "pass",
+      "screen": "secret",
+      "idea": "The secret phrase sits at the end; the locked file never stores it."
+    },
+    {
+      "cue": "other-names",
+      "screen": "other-names",
+      "idea": "The other names in the command belong to later episodes."
+    },
+    {
+      "cue": "key",
+      "screen": "key",
+      "idea": "The key is made from the phrase; without it the file stays ciphertext."
+    },
+    {
+      "cue": "keep",
+      "screen": "keep",
+      "idea": "The file can travel; the secret phrase stays with you."
+    },
+    {
+      "cue": "decides",
+      "screen": "twice",
+      "idea": "A fresh random value goes into every file the tool locks."
+    },
+    {
+      "cue": "twice",
+      "screen": "twice",
+      "idea": "The same sentence and phrase give two different locked files."
+    },
+    {
+      "cue": "really-decides",
+      "screen": "really-decides",
+      "idea": "The secret phrase decides whether the sentence comes back."
+    },
+    {
+      "cue": "the-d",
+      "screen": "unlock",
+      "idea": "The same command with a d added unlocks the file."
+    },
+    {
+      "cue": "result",
+      "screen": "unlock",
+      "idea": "With the right phrase the original 25-byte file comes back."
+    },
+    {
+      "cue": "decryption",
+      "screen": "decryption",
+      "idea": "Decryption turns ciphertext back into the plaintext."
+    },
+    {
+      "cue": "wrong-phrase",
+      "screen": "wrong-phrase",
+      "idea": "A secret phrase wrong by one character: 43 instead of 42."
+    },
+    {
+      "cue": "bad-decrypt",
+      "screen": "wrong-phrase",
+      "idea": "The tool stops: bad decrypt. No sentence comes back."
+    },
+    {
+      "cue": "no-memory",
+      "screen": "no-memory",
+      "idea": "Anyone can hold the 48 bytes; without the phrase it says nothing."
+    },
+    {
+      "cue": "both",
+      "screen": "both",
+      "idea": "Encryption and decryption: two directions, one key."
+    },
+    {
+      "cue": "full-circle",
+      "screen": "both",
+      "idea": "The whole lock: plaintext, a key, ciphertext, and back."
+    },
+    {
+      "cue": "padlock",
+      "screen": "padlock",
+      "idea": "A padlock keeps people away; this lock does not."
+    },
+    {
+      "cue": "copy",
+      "screen": "copy",
+      "idea": "Anyone can copy and send the locked file; without the key, no one reads it."
+    },
+    {
+      "cue": "title",
+      "screen": "title",
+      "idea": "The data is visible; its meaning is not."
+    },
+    {
+      "cue": "listener",
+      "screen": "listener",
+      "idea": "The listener's recorded bytes were ciphertext, locked in front of them."
+    },
+    {
+      "cue": "limit",
+      "screen": "limit",
+      "idea": "Its check that the file is unchanged is weak; a change can slip past."
+    },
+    {
+      "cue": "changed",
+      "screen": "changed",
+      "idea": "One changed byte unlocked with no error gave a wrong file."
+    },
+    {
+      "cue": "another-job",
+      "screen": "another-job",
+      "idea": "The tool's own manual says it was not built to notice changes."
+    },
+    {
+      "cue": "now-you",
+      "screen": "now-you",
+      "idea": "Everything ran in a terminal; locking took one tool."
+    },
+    {
+      "cue": "step-one",
+      "screen": "steps",
+      "idea": "Step one: save a sentence in a text file."
+    },
+    {
+      "cue": "step-two",
+      "screen": "steps",
+      "idea": "Step two: lock it; today only the secret phrase matters."
+    },
+    {
+      "cue": "enter",
+      "screen": "steps",
+      "idea": "Nothing is printed; this sentence takes 25 bytes in, 48 out."
+    },
+    {
+      "cue": "step-three",
+      "screen": "steps",
+      "idea": "Step three: the same line with a d unlocks it."
+    },
+    {
+      "cue": "compare",
+      "screen": "steps",
+      "idea": "No difference: the line prints identical."
+    },
+    {
+      "cue": "step-four",
+      "screen": "steps",
+      "idea": "Step four: a wrong phrase stops the tool: bad decrypt."
+    },
+    {
+      "cue": "step-five",
+      "screen": "steps",
+      "idea": "Step five: the same sentence locked again gives a different file."
+    },
+    {
+      "cue": "why-different",
+      "screen": "steps",
+      "idea": "A fresh random value goes in each time; by design."
+    },
+    {
+      "cue": "count",
+      "screen": "count",
+      "idea": "Five steps: plaintext to ciphertext and back, with one key."
+    },
+    {
+      "cue": "caution",
+      "screen": "caution",
+      "idea": "Good for learning; keep the limit you just saw in mind."
+    },
+    {
+      "cue": "takeaway",
+      "screen": "takeaway",
+      "idea": "Three parts: the plaintext, the key, the ciphertext."
+    },
+    {
+      "cue": "remember",
+      "screen": "remember",
+      "idea": "It hides what the data means, not the data."
+    },
+    {
+      "cue": "next-artifact",
+      "screen": "next-artifact",
+      "idea": "Next episode opens the public document that defines this lock."
+    },
+    {
+      "cue": "bridge",
+      "screen": "bridge",
+      "idea": "Sources and definitions are in the description of this video."
+    },
+    {
+      "cue": "next",
+      "screen": "next",
+      "idea": "Next episode: The Secret That Isn't Secret."
+    }
+  ],
+  "pictures": true
 }

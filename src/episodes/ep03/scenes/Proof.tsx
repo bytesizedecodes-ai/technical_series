@@ -1,7 +1,10 @@
-import { Warning } from "../../../components/Blocks";
+import { Art, Caption, Pic, pictureRow } from "../../../components/Art";
+import type { ArtName } from "../../../components/Art";
+import { Arrow, Tag } from "../../../components/Diagram";
 import { Terminal, Window } from "../../../components/Code";
 import { FILL, Screen, Show, mono, stageAt, text } from "../../../components/Screen";
 import type { SceneProps } from "../../../episode";
+import { prog } from "../../../anim";
 import { C, L, T } from "../../../theme";
 import { BYTES, CMD, DUMP, OUT, RECORDED } from "../wire";
 import { AT, CommandLine, LABEL } from "../parts";
@@ -10,12 +13,12 @@ import { said } from "../timing";
 // 07 / RUN IT YOURSELF — the whole run as five steps in one terminal, every line the recorded one. A: what
 // the episode ran on · C: the five steps · A: what the viewer just did · A: the one caution.
 
-const RAIL = [
-  { cue: "step-one", label: "Save a sentence" },
-  { cue: "step-two", label: "Lock it" },
-  { cue: "step-three", label: "Unlock it" },
-  { cue: "step-four", label: "Try a wrong phrase" },
-  { cue: "step-five", label: "Lock it again" },
+const RAIL: { cue: string; icon: ArtName; label: string }[] = [
+  { cue: "step-one", icon: "file", label: "Save a sentence" },
+  { cue: "step-two", icon: "lock", label: "Lock it" },
+  { cue: "step-three", icon: "unlock", label: "Unlock it" },
+  { cue: "step-four", icon: "key", label: "A wrong phrase" },
+  { cue: "step-five", icon: "dice", label: "Lock it again" },
 ];
 
 /** What the sentence file holds, counted from its own bytes: the full stop, the mark that ends the line. */
@@ -24,11 +27,7 @@ const counted = (byte: string) => FILE_BYTES.filter((held) => held === byte).len
 const FULL_STOPS = counted("2e");
 const LINE_ENDS = counted("0a");
 
-/** What the viewer did, in the order the steps did it. */
-const DONE = [
-  { word: 5, from: "Plaintext", to: "ciphertext", how: "that is encryption" },
-  { word: 9, from: "Ciphertext", to: "plaintext", how: "that is decryption" },
-];
+const row = pictureRow(3, 300, 330);
 
 export const ProofScene: React.FC<SceneProps> = (p) => {
   const { scene, t, at } = p;
@@ -45,55 +44,70 @@ export const ProofScene: React.FC<SceneProps> = (p) => {
   const step = stageAt(t, [s1, s2, s3, s4, s5]);
   // One sentence under the terminal, for each place the run reaches.
   const looking = [
-    { from: s1, text: `One sentence in a text file — ${BYTES.noteTxt} bytes, as the tool counts them.` },
-    { from: s2, text: "One command. Today only pass, a colon and your own secret phrase matter." },
-    { from: w("enter", 3), text: `Nothing is printed. ${BYTES.noteTxt} bytes go in; ${BYTES.noteEnc} come out.` },
-    { from: s3, text: "The same line with a d: the locked file in, a new file out." },
-    { from: w("step-three", 27), text: "Open the result: there is your sentence." },
-    { from: compare, text: "No difference — the tool prints identical." },
-    { from: s4, text: "The wrong phrase: the tool stops with bad decrypt." },
-    { from: s5, text: "The same sentence, the same phrase — a different file." },
-    { from: why, text: "A fresh random value goes in every time. The lock is not a photocopier." },
+    { from: s1, text: `One sentence in a text file — ${BYTES.noteTxt} bytes.` },
+    { from: s2, text: "One command. Only pass: and your phrase matter today." },
+    { from: w("enter", 3), text: `Nothing printed. ${BYTES.noteTxt} bytes in; ${BYTES.noteEnc} out.` },
+    { from: s3, text: "The same line with a d." },
+    { from: w("step-three", 27), text: "Open the result: your sentence." },
+    { from: compare, text: "No difference — identical." },
+    { from: s4, text: "The wrong phrase: bad decrypt." },
+    { from: s5, text: "Same sentence, same phrase — a different file." },
+    { from: why, text: "A fresh random value, every time." },
   ];
+  const limit = w("caution", 12);
 
   return (
     <>
       {/* What the episode ran on */}
-      <Show t={t} from={0} out={s1} style={FILL}>
+      <Show t={t} from={0} out={s1} dist={0} style={FILL}>
         <Screen category="A" chapter={scene.chapter} title="Now you" />
-        <div style={{ ...AT, top: 250 }}>
-          <div style={LABEL}>WHAT THIS EPISODE RAN ON</div>
-        </div>
-        <div style={{ ...AT, top: 306, ...text(44, C.navy, 500), lineHeight: 1.3 }}>Everything here ran in a terminal.</div>
-        <Show t={t} from={w("now-you", 9)} style={{ ...AT, top: 400, ...text(44, C.navy, 500), lineHeight: 1.3 }}>
-          Locking and unlocking took one tool:
+        <Pic t={t} from={0.2} name="terminal" x={220} y={300} size={460} />
+        <Show t={t} from={0.5} dist={0} style={FILL}>
+          <Caption x={170} top={790} width={560} tone="muted">
+            EVERYTHING HERE RAN IN A TERMINAL
+          </Caption>
         </Show>
-        <Show t={t} from={w("now-you", 15)} dist={0} style={{ ...AT, top: 496 }}>
-          <div style={mono(110, C.accentInk, 600)}>{RECORDED.openssl.split(" ")[0]}</div>
+        <Show t={t} from={w("now-you", 9)} dist={0} style={{ position: "absolute", left: 880, top: 250, ...LABEL }}>
+          ONE TOOL, BOTH DIRECTIONS
         </Show>
-        <Show t={t} from={w("now-you", 15) + 0.4} dist={0} style={{ ...AT, top: 688 }}>
-          <div style={mono(30, C.muted)}>{RECORDED.openssl}</div>
+        <Show t={t} from={w("now-you", 15)} dist={0} style={{ position: "absolute", left: 880, top: 300 }}>
+          <div style={mono(96, C.accentInk, 600)}>{RECORDED.openssl.split(" ")[0]}</div>
         </Show>
-        <Show t={t} from={w("now-you", 18)} style={{ ...AT, top: 790, ...text(44, C.accentInk, 600), lineHeight: 1.3 }}>
-          You can run the lock and the unlock yourself.
+        <Show t={t} from={w("now-you", 15) + 0.4} dist={0} style={{ position: "absolute", left: 880, top: 424 }}>
+          <div style={mono(26, C.muted)}>{RECORDED.openssl}</div>
+        </Show>
+        <Pic t={t} from={w("now-you", 23)} name="lock" tone="info" x={880} y={530} size={200} />
+        <Arrow x1={1104} x2={1340} y={630} progress={prog(t, w("now-you", 23) + 0.3, 0.5)} />
+        <Pic t={t} from={w("now-you", 26)} name="unlock" tone="info" x={1350} y={530} size={200} />
+        <Show t={t} from={w("now-you", 23)} dist={0} style={FILL}>
+          <Caption x={800} top={750} width={360} tone="info">
+            LOCK
+          </Caption>
+          <Caption x={1270} top={750} width={360} tone="info">
+            UNLOCK
+          </Caption>
+        </Show>
+        <Show t={t} from={w("now-you", 19)} style={FILL}>
+          <Tag x={880} top={850} width={848} align="center" tone="info" style={{ fontSize: 30 }}>
+            YOU CAN RUN THEM YOURSELF
+          </Tag>
         </Show>
       </Show>
 
       {/* The five steps */}
       <Show t={t} from={s1} out={done} style={FILL}>
         <Screen category="C" chapter={scene.chapter} title="Five steps in one terminal" />
-        <div style={{ ...AT, top: 200, display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 16 }}>
+        <div style={{ ...AT, top: 196, display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 16 }}>
           {RAIL.map((item, i) => (
-            <div
-              key={item.cue}
-              style={{ display: "flex", alignItems: "center", gap: 18, padding: "12px 0 12px 20px", borderLeft: `4px solid ${i === step ? C.accent : i < step ? C.navy : C.lineSoft}` }}
-            >
-              <span style={mono(T.label, i === step ? C.accent : i < step ? C.navy : C.muted, 500)}>{i + 1}</span>
-              <span style={text(26, i === step ? C.navy : i < step ? C.charcoal : C.muted, i === step ? 600 : 400)}>{item.label}</span>
+            <div key={item.cue} style={{ position: "relative", height: 84, borderLeft: `4px solid ${i === step ? C.accent : i < step ? C.navy : C.lineSoft}` }}>
+              <Art name={item.icon} x={16} y={10} size={64} tone={i === step ? "info" : i < step ? "plain" : "muted"} />
+              <span style={{ position: "absolute", left: 94, top: 25, whiteSpace: "nowrap", ...text(T.label, i === step ? C.navy : i < step ? C.charcoal : C.muted, i === step ? 600 : 400) }}>
+                {item.label}
+              </span>
             </div>
           ))}
         </div>
-        <div style={{ ...AT, top: 280 }}>
+        <div style={{ ...AT, top: 300 }}>
           <Window title="TERMINAL" meta={`RECORDED ${RECORDED.stamp}`} style={{ height: 336 }}>
             {/* 1 · save a sentence */}
             <Show t={t} from={s1} out={s2} dist={0}>
@@ -159,8 +173,8 @@ export const ProofScene: React.FC<SceneProps> = (p) => {
             </Show>
           </Window>
         </div>
-        <div style={{ ...AT, top: 656 }}>
-          <div style={LABEL}>WHAT YOU ARE LOOKING AT</div>
+        <div style={{ ...AT, top: 668 }}>
+          <div style={LABEL}>WHAT TO NOTICE</div>
           {looking.map((line, i) => (
             <Show key={line.from} t={t} from={line.from} out={looking[i + 1]?.from} dist={0} style={{ ...text(34, C.navy, 500), lineHeight: 1.35, marginTop: 12 }}>
               {line.text}
@@ -187,29 +201,49 @@ export const ProofScene: React.FC<SceneProps> = (p) => {
       {/* What the viewer just did */}
       <Show t={t} from={done} out={caution} style={FILL}>
         <Screen category="A" chapter={scene.chapter} title="What you just did" />
-        <div style={{ ...AT, top: 236 }}>
-          <div style={LABEL}>FIVE STEPS · ONE TERMINAL</div>
-        </div>
-        {DONE.map((row, i) => (
-          <Show key={row.how} t={t} from={w("count", row.word)} style={{ ...AT, top: 330 + i * 140, display: "flex", gap: 40, alignItems: "baseline" }}>
-            <span style={mono(T.label, C.accent, 500)}>{i + 1}</span>
-            <div style={{ ...text(48, C.navy, 500), lineHeight: 1.3 }}>
-              {row.from} → {row.to} <span style={{ ...text(34, C.muted) }}>· {row.how}</span>
-            </div>
-          </Show>
-        ))}
-        <Show t={t} from={w("count", 13)} style={{ ...AT, top: 640, display: "flex", gap: 40, alignItems: "baseline" }}>
-          <span style={mono(T.label, C.accent, 500)}>3</span>
-          <div style={{ ...text(48, C.accentInk, 600), lineHeight: 1.3 }}>Both ways, with one key.</div>
+        <Pic t={t} from={done} name="file" x={row.lefts[0]} y={400} size={300} />
+        <Pic t={t} from={done + 0.2} name="cipher" x={row.lefts[1]} y={400} size={300} />
+        <Pic t={t} from={done + 0.4} name="file" x={row.lefts[2]} y={400} size={300} />
+        <Arrow x1={504} x2={786} y={550} progress={prog(t, w("count", 5), 0.6)} label="ENCRYPTION" />
+        <Arrow x1={1134} x2={1416} y={550} progress={prog(t, w("count", 9), 0.6)} label="DECRYPTION" />
+        <Show t={t} from={done + 0.6} dist={0} style={FILL}>
+          <Caption x={row.lefts[0] - 80} top={720} width={460} tone="muted">
+            PLAINTEXT
+          </Caption>
+          <Caption x={row.lefts[1] - 80} top={720} width={460} tone="muted">
+            CIPHERTEXT
+          </Caption>
+          <Caption x={row.lefts[2] - 80} top={720} width={460} tone="muted">
+            PLAINTEXT
+          </Caption>
+        </Show>
+        <Pic t={t} from={w("count", 13)} name="key" tone="info" x={850} y={140} size={220} />
+        <Show t={t} from={w("count", 14)} style={FILL}>
+          <Tag x={596} top={820} width={728} align="center" tone="info" style={{ fontSize: 30 }}>
+            BOTH WAYS, WITH ONE KEY
+          </Tag>
         </Show>
       </Show>
 
       {/* One caution */}
       <Show t={t} from={caution} style={FILL}>
-        <Screen category="A" chapter={scene.chapter} title="Good for learning. One limit to keep in mind" />
-        <div style={{ ...AT, top: 280, ...text(48, C.navy, 500), lineHeight: 1.3 }}>This command is good for learning what encryption is.</div>
-        <Show t={t} from={w("caution", 12)} style={{ ...AT, top: 520 }}>
-          <Warning size={44}>Its check that the file is unchanged is weak — a change can slip past it.</Warning>
+        <Screen category="A" chapter={scene.chapter} title="Good for learning" />
+        <Pic t={t} from={caution} name="terminal" x={220} y={280} size={320} />
+        <Pic t={t} from={caution + 0.3} name="lock" x={470} y={470} size={200} />
+        <Show t={t} from={caution + 0.6} dist={0} style={FILL}>
+          <Caption x={96} top={720} width={640}>
+            GOOD FOR LEARNING ENCRYPTION
+          </Caption>
+        </Show>
+        <Pic t={t} from={limit} name="warning" tone="warning" x={1150} y={250} size={300} />
+        <Pic t={t} from={limit + 0.3} name="magnifier" tone="warning" x={1370} y={430} size={240} />
+        <Show t={t} from={limit + 0.6} dist={0} style={FILL}>
+          <Caption x={1050} top={710} width={600} tone="warning">
+            ONE LIMIT: ITS CHECK IS WEAK
+          </Caption>
+          <Caption x={1050} top={750} width={600} tone="warning">
+            A CHANGE CAN SLIP PAST IT
+          </Caption>
         </Show>
       </Show>
     </>

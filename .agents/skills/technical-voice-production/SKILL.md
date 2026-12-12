@@ -9,8 +9,8 @@ when_to_use: In Pass 1 for its two checks only — `npm run voice -- <ep> --chec
 ## Objective
 Produce clear, consistent narration from the reviewed cue-based script, using the existing local voice engine and human-take replacement workflow. Preserve the owner's approved voice configuration, privacy and project guardrails.
 
-**The engine, the reference, the pace and the commands are fixed, and they are written out in
-[references/qwen-configuration.md](references/qwen-configuration.md)** — checked against
+**The engine, the reference, the recipe (how the clone speaks), the pace and the commands are fixed, and they
+are written out in [references/qwen-configuration.md](references/qwen-configuration.md)** — checked against
 `scripts/build-voice.mjs` and `tools/qwen-tts/batch.py` on 2026-12-12. That reference is the authority for
 the Qwen-specific configuration; this page is the procedure. Until that date these instructions lived in the
 `technical-video` skill.
@@ -64,10 +64,21 @@ Never expose, copy into generated output, commit or transmit private voice refer
 - The voice is the clone of Suren's reference recording, `voice/reference/suren-reference.wav` with the exact
   words in `suren-reference.txt`. **Missing either, the build says how to add them and stops; it never falls
   back to another voice.**
+- **Since 2026-12-12 that reference is the take Suren uploaded that day** — 37 seconds of his own reading,
+  with every word he said in the `.txt` and nothing he did not say (the bracketed performance directions in
+  his script are not spoken). His word: it is the voice for every recording hereafter. To change the voice,
+  replace that pair; the build re-speaks every cue by itself. A new transcript is checked against its audio
+  before it is trusted (2026-12-12: a local transcription, word for word).
+- **How it speaks is his recipe, brought with that take:** the sampling (`temperature 0.72`, `top_p 0.90`,
+  `top_k 40`, `repetition_penalty 1.1`, English), a cue of about 25 words as one piece and a longer one cut
+  at its sentence breaks, and 0.18 s of silence between a cue's pieces. Between cues the script's own pauses
+  stand: they carry the teaching pace. The numbers, and why the recipe stops there, are in the configuration
+  reference.
 - **Speed.** `"speed": 0.86` is the pace of the narration Suren approved on 2026-12-11 (an earlier episode
   build, since archived) — about 160 words per minute. Without it the clone speaks at about 188 words per
   minute, 18% faster than the voice he approved. Never change it to force a target runtime, and only when he
-  asks for a different pace. Decide the
+  asks for a different pace. On the reference of 2026-12-12 the build keeps that meaning with `VOICE_PACE`
+  (the configuration reference's *Pace*): the voice talks faster, and the film's pace does not move with it. Decide the
   pace before the scenes exist: `speed` is a stretch laid over cached speech, so a later change moves the
   narration under finished scenes (step 6).
 - The reference recording and every take are private: never commit them, never send voice data to an external
@@ -94,8 +105,8 @@ spelled-out term (`say` respellings, placeholders, names). The checks below are 
 - **Every cue line in the build log reads a sane duration (0.5–15 s).** A cue that came out far too short or
   far too long is re-spoken: reword the `say` text, not the caption.
 - **Pace check, every build:** `npm run script -- <ep>` prints the words of the spoken text (`say ?? show`) ÷
-  the spoken caption seconds, and fails the episode when it is not about **160 per minute** (ep05 161.6,
-  ep03 159.5). A figure near 188 means `speed` is missing from `script.json`.
+  the spoken caption seconds, and fails the episode when it is not about **160 per minute** (ep05 161.1,
+  ep03 157.1). A figure near 188 means `speed` is missing from `script.json`.
 - **Provenance:** the build's last line gives the counts — `75 cues (0 human, 75 cloned)` — and each cue
   line says `[HUMAN]` or `[CLONE]`. They must match the takes actually in `voice/<ep>/`.
 - Also check: missing, duplicated or silent cues; clipped words and abrupt joins; pronunciation of technical

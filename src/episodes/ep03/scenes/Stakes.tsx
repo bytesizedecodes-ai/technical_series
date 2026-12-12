@@ -1,40 +1,33 @@
-import { Fragment, type CSSProperties } from "react";
 import { easeInOut, prog } from "../../../anim";
-import { Takeaway, Warning } from "../../../components/Blocks";
-import { Arrow, Node, Tag } from "../../../components/Diagram";
-import { FILL, OVERLAY, Screen, Show, mono, text } from "../../../components/Screen";
+import { Art, ArtName, Caption, Pic, pictureRow } from "../../../components/Art";
+import { Arrow, Tag } from "../../../components/Diagram";
+import { FILL, Screen, Show, mono, text } from "../../../components/Screen";
 import type { SceneProps } from "../../../episode";
-import { C, L, T } from "../../../theme";
+import { C } from "../../../theme";
 import { EP05_PLAIN_LOGIN, EP05_SECURE_BLOCK } from "../wire";
-import { AT, CARD_CAPTION, CARD_LABEL, CARD_LINE, LABEL, card } from "../parts";
+import { AT, LABEL } from "../parts";
 import { said } from "../timing";
 
 // 02 / WHY IT MATTERS — why the lock matters: what one listener saw twice, the one difference between the
-// two, a laptop that can be taken, and the promise of the episode. B · A · A · A.
+// two, a laptop that can be taken, and the promise of the episode. B · A · A · A. Every screen is pictures;
+// the two lines of the last episode's recording are the only text besides the captions.
 
+/** The four pictures of a lane, left to right: you, what travelled, the listener, the login page. */
+const LANE = ["person", "item", "eye", "laptop"] as const;
 const LANES = [
-  { y: 400, label: "THE PLAIN LOGIN", seen: "Read as plain letters.", tone: "warning" },
-  { y: 724, label: "THE SECURE LOGIN", seen: "Blocks of bytes that said nothing.", tone: "success" },
-] as const;
-
-const PARTS = [
-  { n: "01", name: "PART ONE" },
-  { n: "02", name: "PART TWO" },
-  { n: "03", name: "PART THREE" },
+  { top: 300, label: "THE PLAIN LOGIN", item: "envelope" as ArtName, seen: "READ AS PLAIN LETTERS", tone: "warning" as const },
+  { top: 650, label: "THE SECURE LOGIN", item: "cipher" as ArtName, seen: "BLOCKS OF BYTES, SAYING NOTHING", tone: "success" as const },
 ];
+const { lefts } = pictureRow(4, 200, 242);
 
-const PART_CARD: CSSProperties = { position: "absolute", top: 300, width: 544, height: 300, boxSizing: "border-box", borderRadius: L.radius, padding: "36px 40px" };
-
-/** A laptop drawn as a diagram draws it: a screen with a file on it, and a base. */
-const Laptop: React.FC<{ left: number; top: number; taken: number }> = ({ left, top, taken }) => (
-  <svg width={464} height={330} style={{ ...OVERLAY, left, top, transform: `translateX(${taken * 60}px)` }}>
-    <rect x={92} y={30} width={280} height={180} rx={8} fill={C.surface} stroke={C.charcoal} strokeWidth={3} />
-    <rect x={132} y={70} width={120} height={100} rx={4} fill={taken > 0.5 ? C.dangerSoft : C.accentSoft} stroke={taken > 0.5 ? C.danger : C.accent} strokeWidth={2.5} />
-    <line x1={152} y1={96} x2={212} y2={96} stroke={C.accent} strokeWidth={2.5} />
-    <line x1={152} y1={118} x2={232} y2={118} stroke={C.accent} strokeWidth={2.5} />
-    <path d="M62 210 L402 210 L442 262 L22 262 Z" fill={C.surface} stroke={C.charcoal} strokeWidth={3} strokeLinejoin="round" />
-  </svg>
-);
+/** The three parts of the lock, before they are named. */
+const PARTS: { name: ArtName; label: string }[] = [
+  { name: "file", label: "PART ONE" },
+  { name: "key", label: "PART TWO" },
+  { name: "cipher", label: "PART THREE" },
+];
+const trio = pictureRow(3, 360, 244);
+const pair = pictureRow(2, 460, 520);
 
 export const StakesScene: React.FC<SceneProps> = (p) => {
   const { scene, t, at } = p;
@@ -43,99 +36,112 @@ export const StakesScene: React.FC<SceneProps> = (p) => {
   const rest = at("at-rest");
   const promise = at("promise");
   const again = w("last-time", 16);
+  // The laptop slides toward the thief as "a laptop can be taken" is spoken.
+  const takenAt = w("at-rest", 13);
+  const slide = easeInOut(prog(t, takenAt, 0.6));
 
   return (
     <>
       {/* One listener, two lines: what each login looked like on the way */}
       <Show t={t} from={0} out={difference} dist={0} style={FILL}>
         <Screen category="B" chapter={scene.chapter} title="One listener saw two different things" />
-        {LANES.map((lane, i) => (
-          <Fragment key={lane.label}>
-            <Tag x={96} top={lane.y - 134} width={700} style={LABEL}>
-              {lane.label}
-            </Tag>
-            <Node x={96} y={lane.y - 55} w={220} h={110} title="YOU" faded={i > 0 && t < again} />
-            <Arrow x1={316} x2={804} y={lane.y} progress={i === 0 ? 1 : prog(t, again, 0.7)} />
-            {i === 0 ? (
-              <Show t={t} from={w("last-time", 6)} style={FILL}>
-                <Node x={804} y={lane.y - 55} w={312} h={110} title="THE LISTENER" tone="warning" />
-              </Show>
-            ) : (
-              <Node x={804} y={lane.y - 55} w={312} h={110} title="THE LISTENER" tone="warning" faded={t < again} />
-            )}
-            <Arrow x1={1116} x2={1604} y={lane.y} progress={i === 0 ? 1 : prog(t, again + 0.4, 0.7)} />
-            <Node x={1604} y={lane.y - 55} w={220} h={110} title="LOGIN PAGE" faded={i > 0 && t < again + 0.4} />
-            <Show t={t} from={w("last-time", i === 0 ? 10 : 25)} dist={0} style={FILL}>
-              <Tag x={680} top={lane.y + 84} width={560} align="center" tone={lane.tone} style={{ fontSize: 28 }}>
-                {lane.seen}
+        {LANES.map((lane, i) => {
+          const start = i === 0 ? 0.3 : again;
+          const names = ["person", lane.item, "eye", "laptop"] as ArtName[];
+          const toneOf = (name: ArtName) => (name === "eye" ? "warning" : name === lane.item ? lane.tone : "plain");
+          const seen = w("last-time", i === 0 ? 10 : 25);
+          return (
+            <div key={lane.label} style={FILL}>
+              <Tag x={96} top={lane.top - 50} width={800} style={LABEL}>
+                {lane.label}
               </Tag>
-            </Show>
-          </Fragment>
-        ))}
+              {names.map((name, j) => (
+                <Pic key={LANE[j]} t={t} from={start + j * 0.25} name={name} x={lefts[j]} y={lane.top} size={200} tone={toneOf(name)} />
+              ))}
+              {[0, 1, 2].map((j) => (
+                <Arrow key={j} x1={lefts[j] + 222} x2={lefts[j + 1] - 22} y={lane.top + 100} progress={Math.max(0, Math.min(1, (t - start - j * 0.25) / 0.5))} />
+              ))}
+              {["YOU", lane.seen, "THE LISTENER", "LOGIN PAGE"].map((caption, j) => (
+                <Show key={caption} t={t} from={j === 1 ? seen : start + j * 0.25 + 0.3} dist={0} style={FILL}>
+                  <Caption x={lefts[j] - 60} top={lane.top + 216} width={320} tone={j === 1 ? lane.tone : j === 2 ? "warning" : "plain"}>
+                    {caption}
+                  </Caption>
+                </Show>
+              ))}
+            </div>
+          );
+        })}
       </Show>
 
       {/* The one difference: as written, and encrypted */}
       <Show t={t} from={difference} out={rest} style={FILL}>
         <Screen category="A" chapter={scene.chapter} title="The difference was the lock" />
-        <Show t={t} from={difference} style={card(96, 290, 844, 270)}>
-          <div style={{ ...CARD_LABEL, color: C.dangerInk }}>ONE LOGIN · AS IT WAS WRITTEN</div>
-          <div style={{ ...CARD_LINE, minHeight: 52, visibility: t < w("difference", 11) ? "hidden" : "visible" }}>
-            <span style={mono(26, C.navy, 500)}>{EP05_PLAIN_LOGIN.text}</span>
-          </div>
-          <Show t={t} from={w("difference", 13)} dist={0} style={CARD_CAPTION}>
-            Travelled as it was written.
-          </Show>
+        <Pic t={t} from={difference} name="envelope" tone="warning" x={pair.lefts[0]} y={270} size={460} />
+        {/* The encrypted one takes the secure colour when "travelled encrypted" is reached. */}
+        <Pic t={t} from={difference + 0.15} name="cipher" tone={t >= w("difference", 20) ? "success" : "plain"} x={pair.lefts[1]} y={270} size={460} />
+        <Show t={t} from={w("difference", 13)} dist={0} style={FILL}>
+          <Caption x={pair.centres[0] - 360} top={770} width={720} tone="warning">
+            TRAVELLED AS IT WAS WRITTEN
+          </Caption>
+          <div style={{ position: "absolute", left: pair.centres[0] - 360, top: 816, width: 720, textAlign: "center", ...mono(22, C.muted) }}>{EP05_PLAIN_LOGIN.text}</div>
         </Show>
-        <Show t={t} from={difference + 0.15} style={card(980, 290, 844, 270)}>
-          <div style={{ ...CARD_LABEL, color: C.successInk }}>THE SAME LOGIN · ENCRYPTED</div>
-          <div style={{ ...CARD_LINE, minHeight: 52, visibility: t < w("difference", 18) ? "hidden" : "visible" }}>
-            <span style={mono(26, C.navy, 500)}>{EP05_SECURE_BLOCK[0].hex}</span>
-          </div>
-          <Show t={t} from={w("difference", 20)} dist={0} style={CARD_CAPTION}>
-            Travelled encrypted.
-          </Show>
+        <Show t={t} from={w("difference", 20)} dist={0} style={FILL}>
+          <Caption x={pair.centres[1] - 360} top={770} width={720} tone="success">
+            TRAVELLED ENCRYPTED
+          </Caption>
+          <div style={{ position: "absolute", left: pair.centres[1] - 360, top: 816, width: 720, textAlign: "center", ...mono(22, C.muted) }}>{EP05_SECURE_BLOCK[0].hex}</div>
         </Show>
       </Show>
 
       {/* A laptop can be taken, and the file goes with it */}
       <Show t={t} from={rest} out={promise} style={FILL}>
-        <Screen category="A" chapter={scene.chapter} title="A laptop can be taken, and the file goes with it" />
-        <Laptop left={1310} top={250} taken={easeInOut(prog(t, w("at-rest", 13), 0.6))} />
-        <div style={{ position: "absolute", left: 96, top: 250, width: 1200, ...text(48, C.navy, 500), lineHeight: 1.3 }}>
-          A file saved on a laptop is <span style={{ color: C.accent }}>data at rest</span>.
-        </div>
-        <Show t={t} from={w("at-rest", 17)} style={{ ...AT, top: 430, width: 1200 }}>
-          <Warning label="IF THE LAPTOP IS TAKEN" size={44}>
-            The thief holds the file.
-          </Warning>
+        <Screen category="A" chapter={scene.chapter} title="A laptop can be taken" />
+        <Art name="laptop" x={140} y={300} size={560} style={{ transform: `translateX(${slide * 70}px)` }} />
+        <Show t={t} from={w("at-rest", 9)} dist={0} style={FILL}>
+          <Caption x={140} top={880} width={560} tone="info">
+            DATA AT REST
+          </Caption>
         </Show>
-        <Show t={t} from={w("at-rest", 22)} style={{ ...AT, top: 640, width: 1200 }}>
-          <Takeaway size={44}>Whether they hold what it means depends on the lock.</Takeaway>
+        <Pic t={t} from={w("at-rest", 13)} name="person" tone="warning" x={1320} y={330} size={480} />
+        <Show t={t} from={w("at-rest", 13)} dist={0} style={FILL}>
+          <Caption x={1300} top={830} width={520} tone="warning">
+            THE THIEF
+          </Caption>
+        </Show>
+        <Pic t={t} from={w("at-rest", 17)} name="cipher" tone="warning" x={840} y={280} size={280} />
+        <Show t={t} from={w("at-rest", 17)} dist={0} style={FILL}>
+          <Caption x={790} top={578} width={380} tone="warning">
+            HOLDS THE FILE
+          </Caption>
+        </Show>
+        <Pic t={t} from={w("at-rest", 22)} name="lock" x={860} y={640} size={240} />
+        <Show t={t} from={w("at-rest", 22)} dist={0} style={FILL}>
+          <Caption x={760} top={896} width={440} tone="info">
+            WHAT IT MEANS? THE LOCK DECIDES
+          </Caption>
         </Show>
       </Show>
 
       {/* The promise: three parts, each to be named */}
       <Show t={t} from={promise} style={FILL}>
-        <Screen category="A" chapter={scene.chapter} title="You will name the three parts of this lock" />
+        <Screen category="A" chapter={scene.chapter} title="Three parts of this lock" />
         {PARTS.map((part, i) => {
           const on = t >= w("promise", 10) + i * 0.35;
           return (
-            <div
-              key={part.n}
-              style={{
-                ...PART_CARD,
-                left: 96 + i * 592,
-                background: on ? C.accentSoft : C.surface,
-                border: `1.5px solid ${on ? C.accent : C.line}`,
-              }}
-            >
-              <div style={{ ...mono(56, on ? C.accent : C.muted, 500) }}>{part.n}</div>
-              <div style={{ ...text(36, C.navy, 600), marginTop: 20 }}>{part.name}</div>
-              <div style={{ ...text(T.label, C.muted), marginTop: 12 }}>its name comes next</div>
+            <div key={part.label} style={FILL}>
+              <Pic t={t} from={promise + i * 0.2} name={part.name} x={trio.lefts[i]} y={300} size={360} tone={on ? "info" : "muted"} />
+              <Show t={t} from={promise + i * 0.2 + 0.3} dist={0} style={FILL}>
+                <Caption x={trio.lefts[i]} top={690} width={360} tone={on ? "info" : "muted"}>
+                  {part.label}
+                </Caption>
+                <Caption x={trio.lefts[i]} top={730} width={360} tone="muted">
+                  ITS NAME COMES NEXT
+                </Caption>
+              </Show>
             </div>
           );
         })}
-        <Show t={t} from={w("start", 2)} style={{ ...AT, top: 690, ...text(44, C.navy, 500), lineHeight: 1.3 }}>
+        <Show t={t} from={w("start", 2)} style={{ ...AT, top: 840, textAlign: "center", ...text(44, C.navy, 500), lineHeight: 1.3 }}>
           Take the lock apart, and give every part its name.
         </Show>
       </Show>

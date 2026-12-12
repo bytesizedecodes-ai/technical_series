@@ -1,108 +1,35 @@
 import { prog } from "../../../anim";
-import { Definition, Quote, TONES, Takeaway } from "../../../components/Blocks";
+import { ArtName, Caption, Pic, pictureRow } from "../../../components/Art";
+import { Takeaway } from "../../../components/Blocks";
 import { Window } from "../../../components/Code";
-import { Arrow, Node } from "../../../components/Diagram";
+import { Arrow } from "../../../components/Diagram";
 import { FILL, Screen, Show, heading, mono, text } from "../../../components/Screen";
 import type { SceneProps } from "../../../episode";
-import { C, L, T } from "../../../theme";
+import { C } from "../../../theme";
 import { BYTES, CMD, DUMP, OUT, QUOTE, RECORDED } from "../wire";
-import { AT, CommandLine, Dump, LABEL } from "../parts";
+import { AT, CommandLine, Dump, Gloss, Step } from "../parts";
 import { said } from "../timing";
 
-// 03 / FIRST NAMES — the five words, each on the file it names, then the question the key answers.
+// 03 / FIRST NAMES — the words, each on the picture it names, then the question the key answers.
 // A · A · B · A · C · A · A · B. The bytes, the command and the quoted definitions are the recorded ones.
-
-/** The file before the lock and the file after it: one screen twice, so the pair reads as a pair. */
-const FILES = [
-  {
-    cue: "plaintext",
-    title: "Before the lock, the file is plaintext",
-    file: "note.txt",
-    bytes: BYTES.noteTxt,
-    when: "BEFORE THE LOCK",
-    lines: DUMP.noteTxt,
-    sentence: OUT.sentence,
-    plain: 13,
-    plainText: "Anyone who opens it can read it.",
-    named: 20,
-    quote: QUOTE.plaintext,
-  },
-  {
-    cue: "ciphertext",
-    title: "After the lock, the file is ciphertext",
-    file: "note.enc",
-    bytes: BYTES.noteEnc,
-    when: "AFTER THE LOCK",
-    lines: DUMP.noteEnc,
-    sentence: undefined,
-    plain: 9,
-    plainText: "Open it, and you cannot read it.",
-    named: 16,
-    quote: QUOTE.ciphertext,
-  },
-];
-
-const DEFINITIONS = [
-  { term: "plaintext", quote: QUOTE.plaintext },
-  { term: "encryption", quote: QUOTE.encryption },
-  { term: "ciphertext", quote: QUOTE.ciphertext },
-];
 
 /** What the three runs of the locked file are, in its own bytes. */
 const RUNS = [
-  { word: 15, tone: "info", bytes: "BYTES 0–7", what: "A label the tool writes by default." },
-  { word: 22, tone: "info", bytes: "BYTES 8–15", what: "A fresh random value." },
-  { word: 26, tone: "success", bytes: `BYTES 16–${BYTES.noteEnc - 1}`, what: "The locked sentence." },
+  { word: 15, tone: "info", icon: "tag", bytes: "BYTES 0–7", what: "A LABEL THE TOOL WRITES" },
+  { word: 22, tone: "info", icon: "dice", bytes: "BYTES 8–15", what: "A FRESH RANDOM VALUE" },
+  { word: 26, tone: "success", icon: "lock", bytes: `BYTES 16–${BYTES.noteEnc - 1}`, what: "THE LOCKED SENTENCE" },
 ] as const;
 
 /** The jobs the glossaries give cryptography; the first is this episode. */
-const JOBS = [
-  { what: "Hiding what data means", when: "this episode" },
-  { what: "Preventing an undetected change", when: "a later episode" },
-  { what: "Preventing an unauthorized use", when: "a later episode" },
+const JOBS: { icon: ArtName; what: string }[] = [
+  { icon: "lock", what: "HIDING WHAT DATA MEANS" },
+  { icon: "magnifier", what: "PREVENTING AN UNDETECTED CHANGE" },
+  { icon: "shield", what: "PREVENTING AN UNAUTHORIZED USE" },
 ];
 
-type NamedFile = (typeof FILES)[number];
-
-/** The file itself, on the left: its bytes, and its readable line when it has one. */
-const FileBody: React.FC<{ t: number; file: NamedFile }> = ({ t, file }) => (
-  <div style={{ position: "absolute", left: 96, top: 330, width: 1160 }}>
-    <Dump
-      t={t}
-      title={file.file}
-      meta={`${file.bytes} BYTES · ${file.when}`}
-      lines={file.lines}
-      size={24}
-      head={file.sentence && <div style={{ ...mono(44, C.navy, 500), marginBottom: 12 }}>{file.sentence}</div>}
-    />
-  </div>
-);
-
-/** What anyone can do with it, then what it is called: on the right, as the narration reaches each. */
-const FileAside: React.FC<{ t: number; atWord: (cue: string, word?: number) => number; file: NamedFile }> = ({ t, atWord, file }) => (
-  <div style={{ position: "absolute", left: 1320, top: 356, width: 504 }}>
-    <Show t={t} from={atWord(file.cue, file.plain)} out={atWord(file.cue, file.named) - 0.3} dist={0} style={{ ...text(40, C.navy, 500), lineHeight: 1.3 }}>
-      {file.plainText}
-    </Show>
-    <Show t={t} from={atWord(file.cue, file.named)} dist={0}>
-      <div style={heading(64)}>{file.quote.title.split(" · ").pop()}</div>
-      <div style={{ ...text(32, C.charcoal), lineHeight: 1.4, marginTop: 18 }}>
-        <span style={{ color: C.muted }}>“</span>
-        {file.quote.text}
-        <span style={{ color: C.muted }}>”</span>
-      </div>
-      <div style={{ ...text(T.small, C.muted), marginTop: 14 }}>
-        {file.quote.title} · {file.quote.meta}
-      </div>
-    </Show>
-  </div>
-);
-
-const JOB_CARD = { position: "absolute", top: 320, width: 544, height: 320, boxSizing: "border-box", borderRadius: L.radius, padding: "36px 40px" } as const;
-/** A file's name as a diagram gives it: in the mono face, at the size of the line it sits in. */
-const fileAt = (size: number) => (name: string) => <span style={mono(size, "inherit", 500)}>{name}</span>;
-const fileName = fileAt(40);
-const fileSub = fileAt(T.label);
+const pair = pictureRow(2, 380, 560);
+const trio = pictureRow(3, 320, 384);
+const BYTES_LABEL = { ...text(24, C.muted, 600), letterSpacing: "0.06em" };
 
 export const NamesScene: React.FC<SceneProps> = (p) => {
   const { scene, t, at } = p;
@@ -118,44 +45,84 @@ export const NamesScene: React.FC<SceneProps> = (p) => {
     <>
       {/* Plaintext: the file before the lock */}
       <Show t={t} from={at("plaintext")} out={at("ciphertext")} dist={0} style={FILL}>
-        <Screen category="A" chapter={scene.chapter} title={FILES[0].title} />
-        <FileBody t={t} file={FILES[0]} />
-        <FileAside t={t} atWord={w} file={FILES[0]} />
+        <Screen category="A" chapter={scene.chapter} title="Before the lock: plaintext" />
+        <Pic t={t} from={at("plaintext")} name="file" x={140} y={250} size={500} />
+        <div style={{ position: "absolute", left: 90, top: 780, width: 600, textAlign: "center", ...mono(40, C.navy, 500) }}>{OUT.sentence}</div>
+        <Caption x={90} top={744} width={600} tone="muted">
+          note.txt · {BYTES.noteTxt} BYTES
+        </Caption>
+        <Pic t={t} from={w("plaintext", 13)} name="eye" tone="info" x={860} y={250} size={240} />
+        <Show t={t} from={w("plaintext", 13)} dist={0} style={FILL}>
+          <Caption x={820} top={510} width={320} tone="info">
+            ANYONE CAN READ IT
+          </Caption>
+        </Show>
+        <Show t={t} from={w("plaintext", 20)} style={{ position: "absolute", left: 1220, top: 270, width: 604 }}>
+          <div style={heading(88)}>PLAINTEXT</div>
+          <Gloss quote={QUOTE.plaintext} style={{ marginTop: 30 }} />
+        </Show>
       </Show>
 
       {/* Ciphertext: the file after it */}
       <Show t={t} from={at("ciphertext")} out={step} dist={0} style={FILL}>
-        <Screen category="A" chapter={scene.chapter} title={FILES[1].title} />
-        <FileBody t={t} file={FILES[1]} />
-        <FileAside t={t} atWord={w} file={FILES[1]} />
+        <Screen category="A" chapter={scene.chapter} title="After the lock: ciphertext" />
+        <Pic t={t} from={at("ciphertext")} name="cipher" x={140} y={250} size={500} />
+        <div style={{ position: "absolute", left: 90, top: 800, width: 600, textAlign: "center", ...mono(40, C.navy, 500) }}>{BYTES.noteEnc} bytes</div>
+        <Caption x={90} top={764} width={600} tone="muted">
+          note.enc
+        </Caption>
+        <Pic t={t} from={w("ciphertext", 9)} name="eye" tone="muted" x={860} y={250} size={240} />
+        <Pic t={t} from={w("ciphertext", 9) + 0.3} name="ban" tone="warning" x={860} y={250} size={240} />
+        <Show t={t} from={w("ciphertext", 9)} dist={0} style={FILL}>
+          <Caption x={820} top={510} width={320} tone="warning">
+            CANNOT BE READ
+          </Caption>
+        </Show>
+        <Show t={t} from={w("ciphertext", 16)} style={{ position: "absolute", left: 1220, top: 270, width: 604 }}>
+          <div style={heading(88)}>CIPHERTEXT</div>
+          <Gloss quote={QUOTE.ciphertext} style={{ marginTop: 30 }} />
+        </Show>
       </Show>
 
       {/* Encryption: the step from one file to the other */}
       <Show t={t} from={step} out={read} style={FILL}>
         <Screen category="B" chapter={scene.chapter} title="Encryption turns plaintext into ciphertext" />
-        <Node x={96} y={470} w={520} h={150} title={fileName("note.txt")} sub={`PLAINTEXT · ${BYTES.noteTxt} BYTES`} />
-        <Arrow x1={616} x2={1296} y={545} progress={prog(t, w("encryption", 3), 0.7)} label="ENCRYPTION" labelColour={C.accentInk} labelDy={-50} />
-        <Node x={1304} y={470} w={520} h={150} title={fileName("note.enc")} sub={`CIPHERTEXT · ${BYTES.noteEnc} BYTES`} faded={t < w("encryption", 3) + 0.6} />
-        <Show t={t} from={w("encryption", 11)} style={{ position: "absolute", left: 480, top: 650, width: 960 }}>
-          <div style={{ ...text(32, C.charcoal), textAlign: "center", lineHeight: 1.35 }}>Changing data so that it hides what it used to mean.</div>
+        <Pic t={t} from={step} name="file" x={pair.lefts[0]} y={400} size={380} />
+        <Step t={t} from={w("encryption", 3)} x1={720} x2={1280} y={590} label="ENCRYPTION" icon="lock" tone="info" />
+        <Pic t={t} from={w("encryption", 3) + 0.6} name="cipher" x={pair.lefts[1]} y={400} size={380} />
+        <Show t={t} from={step + 0.3} dist={0} style={FILL}>
+          <Caption x={pair.lefts[0] - 80} top={800} width={540} tone="muted">
+            PLAINTEXT · note.txt
+          </Caption>
+        </Show>
+        <Show t={t} from={w("encryption", 3) + 0.6} dist={0} style={FILL}>
+          <Caption x={pair.lefts[1] - 80} top={800} width={540} tone="muted">
+            CIPHERTEXT · note.enc
+          </Caption>
+        </Show>
+        <Show t={t} from={w("encryption", 11)} style={{ position: "absolute", left: 360, top: 860, width: 1200 }}>
+          <Gloss quote={QUOTE.encryption} />
         </Show>
       </Show>
 
       {/* The three words as the glossary defines them */}
       <Show t={t} from={read} out={honest} style={FILL}>
         <Screen category="A" chapter={scene.chapter} title="Each word says exactly what happened" />
-        <div style={{ ...AT, top: 222 }}>
-          {DEFINITIONS.map((row, i) => (
-            <Show key={row.term} t={t} from={read + 0.3 + i * 0.45} dist={0}>
-              <Definition term={row.term}>{row.quote.text}</Definition>
-            </Show>
-          ))}
-        </div>
-        <Show t={t} from={w("read-like", 4)} dist={0} style={{ ...AT, top: 538 }}>
-          <div style={{ ...text(T.small, C.muted) }}>{DEFINITIONS.map((row) => row.quote.title).join("  ·  ")} — read {RECORDED.long}</div>
+        <Pic t={t} from={read} name="file" x={pair.lefts[0]} y={330} size={380} />
+        <Step t={t} from={read + 0.75} x1={720} x2={1280} y={520} label="ENCRYPTION" icon="lock" tone="info" />
+        <Pic t={t} from={read} name="cipher" x={pair.lefts[1]} y={330} size={380} />
+        <Show t={t} from={read + 0.3} dist={0} style={FILL}>
+          <Caption x={pair.lefts[0] - 80} top={730} width={540} tone="muted">
+            PLAINTEXT
+          </Caption>
         </Show>
-        <Show t={t} from={w("read-like", 10)} style={{ ...AT, top: 616 }}>
-          <Takeaway size={40}>
+        <Show t={t} from={read + 1.2} dist={0} style={FILL}>
+          <Caption x={pair.lefts[1] - 80} top={730} width={540} tone="muted">
+            CIPHERTEXT
+          </Caption>
+        </Show>
+        <Show t={t} from={w("read-like", 10)} style={{ position: "absolute", left: 260, top: 820, width: 1400 }}>
+          <Takeaway size={38}>
             The text file was <span style={{ color: C.accentInk }}>encrypted</span>, so the new file is{" "}
             <span style={{ color: C.accentInk }}>ciphertext</span>.
           </Takeaway>
@@ -180,63 +147,56 @@ export const NamesScene: React.FC<SceneProps> = (p) => {
             ]}
           />
         </div>
-        <div style={{ position: "absolute", left: 1320, top: 316, width: 504 }}>
-          {RUNS.map((run, i) => (
-            <Show key={run.bytes} t={t} from={w("label", run.word)} style={{ display: "flex", gap: 20, marginTop: i ? 40 : 0 }}>
-              <div style={{ width: 5, borderRadius: 3, background: TONES[run.tone].bar, flexShrink: 0 }} />
-              <div>
-                <div style={LABEL}>{run.bytes}</div>
-                <div style={{ ...text(T.body, C.navy, 500), lineHeight: 1.3, marginTop: 6 }}>{run.what}</div>
-              </div>
+        {RUNS.map((run, i) => (
+          <div key={run.bytes} style={FILL}>
+            <Pic t={t} from={w("label", run.word)} name={run.icon} x={1320} y={300 + i * 190} size={130} tone={run.tone} />
+            <Show t={t} from={w("label", run.word)} dist={0} style={{ position: "absolute", left: 1480, top: 310 + i * 190, width: 344 }}>
+              <div style={BYTES_LABEL}>{run.bytes}</div>
+              <div style={{ ...text(28, C.navy, 600), lineHeight: 1.25, marginTop: 6 }}>{run.what}</div>
             </Show>
-          ))}
-        </div>
+          </div>
+        ))}
       </Show>
 
-      {/* The word for the whole craft, in the glossary's words */}
+      {/* The word for the whole craft: hide the meaning, and bring it back */}
       <Show t={t} from={craft} out={jobs} style={FILL}>
         <Screen category="A" chapter={scene.chapter} title="Cryptography is the craft behind the lock" />
-        <Show t={t} from={craft} dist={0} style={{ ...AT, top: 250 }}>
-          <Quote title={QUOTE.cryptography.title} meta={QUOTE.cryptography.meta} size={44} veiled={t < w("craft", 8)}>
-            {QUOTE.cryptography.text}
-          </Quote>
-        </Show>
-        <Show t={t} from={w("craft", 13)} style={{ ...AT, top: 600, ...text(44, C.navy, 500), lineHeight: 1.3 }}>
-          Changing data so that its meaning is hidden,
-        </Show>
-        <Show t={t} from={w("craft", 22)} style={{ ...AT, top: 670, ...text(44, C.accentInk, 600), lineHeight: 1.3 }}>
-          and bringing that meaning back.
+        <Pic t={t} from={craft} name="file" x={300} y={350} size={280} />
+        <Pic t={t} from={craft + 0.2} name="cipher" x={1340} y={350} size={280} />
+        <Step t={t} from={w("craft", 8)} x1={620} x2={1300} y={460} label="HIDES THE MEANING" icon="lock" tone="info" />
+        {/* The way back: the arrow runs the other way, and the key is under it. */}
+        <Step t={t} from={w("craft", 22)} x1={1300} x2={620} y={590} label="BRINGS IT BACK" icon="key" tone="success" below turn={180} />
+        <Show t={t} from={craft} dist={0} style={{ position: "absolute", left: 360, top: 886, width: 1200, textAlign: "center" }}>
+          <Gloss quote={QUOTE.cryptography} size={26} />
         </Show>
       </Show>
 
       {/* Cryptography's other jobs — and the one this episode is about */}
       <Show t={t} from={jobs} out={at("question")} style={FILL}>
         <Screen category="A" chapter={scene.chapter} title="Cryptography has other jobs too" />
-        {JOBS.map((job, i) => {
-          const on = i === 0 && t >= first;
-          return (
-            <div
-              key={job.what}
-              style={{ ...JOB_CARD, left: 96 + i * 592, background: on ? C.accentSoft : C.surface, border: `1.5px solid ${on ? C.accent : C.line}` }}
-            >
-              <div style={{ ...mono(56, on ? C.accent : C.muted, 500) }}>0{i + 1}</div>
-              <div style={{ ...text(38, C.navy, 600), lineHeight: 1.25, marginTop: 20 }}>{job.what}</div>
-              <div style={{ ...text(T.label, on ? C.accentInk : C.muted, 600), marginTop: 18, letterSpacing: "0.06em" }}>{job.when.toUpperCase()}</div>
-            </div>
-          );
-        })}
+        {JOBS.map((job, i) => (
+          <div key={job.what} style={FILL}>
+            <Pic t={t} from={jobs + i * 0.25} name={job.icon} x={trio.lefts[i]} y={300} size={320} tone={i === 0 ? "info" : t >= first ? "muted" : "plain"} />
+            <Show t={t} from={jobs + i * 0.25 + 0.3} dist={0} style={FILL}>
+              <Caption x={trio.lefts[i] - 120} top={660} width={560} tone={i === 0 ? "info" : t >= first ? "muted" : "plain"}>
+                {job.what}
+              </Caption>
+              <Caption x={trio.lefts[i] - 120} top={744} width={560} tone={i === 0 ? "info" : "muted"}>
+                {i === 0 ? "THIS EPISODE" : "A LATER EPISODE"}
+              </Caption>
+            </Show>
+          </div>
+        ))}
       </Show>
 
       {/* The question the rest of the episode answers */}
       <Show t={t} from={at("question")} style={FILL}>
-        <Screen category="B" chapter={scene.chapter} title="What was the lock given, to do that?" />
-        <Node x={96} y={380} w={480} h={150} title="PLAINTEXT" sub={fileSub("note.txt")} />
-        <Arrow x1={576} x2={1344} y={455} progress={prog(t, w("question", 19), 0.6)} />
-        <Node x={1352} y={380} w={472} h={150} title="CIPHERTEXT" sub={fileSub("note.enc")} />
-        <Show t={t} from={w("question", 13)} dist={0} style={FILL}>
-          <Node x={760} y={392} w={400} h={126} title="?" size={72} tone="info" />
-        </Show>
-        <div style={{ ...AT, top: 660 }}>
+        <Screen category="B" chapter={scene.chapter} title="What was the lock given?" />
+        <Pic t={t} from={at("question")} name="file" x={200} y={330} size={340} />
+        <Pic t={t} from={at("question")} name="cipher" x={1380} y={330} size={340} />
+        <Arrow x1={560} x2={1360} y={500} progress={prog(t, w("question", 19), 0.7)} />
+        <Pic t={t} from={w("question", 13)} name="question" tone="muted" x={830} y={360} size={280} />
+        <div style={{ ...AT, top: 760 }}>
           <Window title="THE COMMAND LINE" meta={`RECORDED ${RECORDED.stamp}`}>
             <CommandLine
               t={t}

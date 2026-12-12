@@ -1,30 +1,20 @@
+[19:58:06] C->S 187 bytes
+POST /login HTTP/1.1
+Host: 127.0.0.1:8000
+User-Agent: curl/8.7.1
+Accept: */*
+Content-Length: 35
+Content-Type: application/x-www-form-urlencoded
 
---- you → server: 187 bytes ---
-000000  50 4f 53 54 20 2f 6c 6f 67 69 6e 20 48 54 54 50  POST /login HTTP
-000010  2f 31 2e 31 0d 0a 48 6f 73 74 3a 20 31 32 37 2e  /1.1..Host: 127.
-000020  30 2e 30 2e 31 3a 38 30 38 30 0d 0a 55 73 65 72  0.0.1:8080..User
-000030  2d 41 67 65 6e 74 3a 20 63 75 72 6c 2f 38 2e 37  -Agent: curl/8.7
-000040  2e 31 0d 0a 41 63 63 65 70 74 3a 20 2a 2f 2a 0d  .1..Accept: */*.
-000050  0a 43 6f 6e 74 65 6e 74 2d 4c 65 6e 67 74 68 3a  .Content-Length:
-000060  20 33 35 0d 0a 43 6f 6e 74 65 6e 74 2d 54 79 70   35..Content-Typ
-000070  65 3a 20 61 70 70 6c 69 63 61 74 69 6f 6e 2f 78  e: application/x
-000080  2d 77 77 77 2d 66 6f 72 6d 2d 75 72 6c 65 6e 63  -www-form-urlenc
-000090  6f 64 65 64 0d 0a 0d 0a 75 73 65 72 3d 61 73 68  oded....user=ash
-0000a0  61 26 70 61 73 73 77 6f 72 64 3d 72 69 76 65 72  a&password=river
-0000b0  2d 6c 61 6e 74 65 72 6e 2d 37 37                 -lantern-77
-printable: POST /login HTTP/1.1..Host: 127.0.0.1:8080..User-Agent: curl/8.7.1..Accept: */*..Content-Length: 35..Content-Type: application/x-www-form-urlencoded....user=asha&password=river-lantern-77
+user=asha&password=river-lantern-77
+[19:58:06] S->C 280 bytes
+HTTP/1.1 200 OK
+content-type: text/html
+Date: Sat, 12 Dec 2026 14:28:06 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
 
---- server → you: 186 bytes ---
-000000  48 54 54 50 2f 31 2e 31 20 32 30 30 20 4f 4b 0d  HTTP/1.1 200 OK.
-000010  0a 63 6f 6e 74 65 6e 74 2d 74 79 70 65 3a 20 74  .content-type: t
-000020  65 78 74 2f 70 6c 61 69 6e 0d 0a 44 61 74 65 3a  ext/plain..Date:
-000030  20 46 72 69 2c 20 31 31 20 44 65 63 20 32 30 32   Fri, 11 Dec 202
-000040  36 20 31 32 3a 31 30 3a 30 35 20 47 4d 54 0d 0a  6 12:10:05 GMT..
-000050  43 6f 6e 6e 65 63 74 69 6f 6e 3a 20 6b 65 65 70  Connection: keep
-000060  2d 61 6c 69 76 65 0d 0a 4b 65 65 70 2d 41 6c 69  -alive..Keep-Ali
-000070  76 65 3a 20 74 69 6d 65 6f 75 74 3d 35 0d 0a 54  ve: timeout=5..T
-000080  72 61 6e 73 66 65 72 2d 45 6e 63 6f 64 69 6e 67  ransfer-Encoding
-000090  3a 20 63 68 75 6e 6b 65 64 0d 0a 0d 0a 31 32 0d  : chunked....12.
-0000a0  0a 73 69 67 6e 65 64 20 69 6e 20 61 73 20 61 73  .signed in as as
-0000b0  68 61 0a 0d 0a 30 0d 0a 0d 0a                    ha...0....
-printable: HTTP/1.1 200 OK..content-type: text/plain..Date: Fri, 11 Dec 2026 12:10:05 GMT..Connection: keep-alive..Keep-Alive: timeout=5..Transfer-Encoding: chunked....12..signed in as asha...0....
+71
+<!doctype html><html><head><title>Welcome</title></head><body><h1>Welcome</h1><p>Welcome, asha.</p></body></html>
+0

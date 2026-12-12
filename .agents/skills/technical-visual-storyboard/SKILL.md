@@ -82,30 +82,44 @@ Use the approved design language while varying geometry and relevant artifacts a
 Apply the professional design skill and its screen recipes. Preserve its canvas, typography, colour roles, margins, banned visuals and component rules. Do not create a parallel design system.
 
 ### 8. Produce the storyboard
-Use the exact repository schema. Every narration cue must be accounted for, including cues intentionally sharing a screen. Identify screen ID, cue ID, category and primary idea, plus the supported visual/motion notes.
+Use the exact repository schema. Every narration cue must be accounted for, including cues intentionally sharing a screen. Identify screen ID, cue ID, category and primary idea, the pictures each screen draws (`art`), plus the supported visual/motion notes.
+
+**Name the pictures.** Every screen draws at least one picture from the series library
+(`professional-technical-video-design/references/image-library.md`) — the rule is its *Every screen carries a
+picture*. For each screen, choose the pictures that are its subject and write them in its row (`art`); a
+thing has one picture in the whole series, so choose, do not invent. Then write the screen's words: a heading
+of one sentence and captions of two to six words — at most 40 of the episode's own words on the screen. What
+a real artifact holds (a command, an output, a file's bytes, a quoted source) is evidence and stays as
+recorded; it is neither replaced by a picture nor counted. If the library has no picture for a thing the
+screen needs, say so in the brief's *What must be on screen*: the picture is added to the library before the
+scenes are built, never drawn inside a scene.
 
 ## The storyboard file
 
-`src/episodes/<ep>/storyboard.json` has exactly this shape (ep05 is the reference):
+`src/episodes/<ep>/storyboard.json` has exactly this shape (ep03, Course 1 · Episode 1, is the reference — the first episode made with a picture on every screen):
 
 ```json
 {
-  "ep": "ep05",
+  "ep": "ep03",
+  "pictures": true,
   "note": "One sentence saying what the file is.",
   "screens": [
-    { "id": "count", "scene": "wiretap", "category": "C", "layout": "terminal · two results", "title": "Search the whole recording for the password" }
+    { "id": "unlock", "scene": "unlock", "category": "C", "layout": "terminal · file, lock, original file", "title": "Unlock: the same command, with a d", "art": ["cipher", "lock", "file"] }
   ],
   "cues": [
-    { "cue": "count", "screen": "count", "idea": "The password appears once on the plain line, zero times on the secure one." }
+    { "cue": "the-d", "screen": "unlock", "idea": "The same command with a d added unlocks the file." }
   ]
 }
 ```
 
+- `pictures` — `true` for every episode made since 12 December 2026 (the default when it is absent). `false`
+  only for an episode made before every screen carried a picture, until Suren asks for it to be recreated.
 - `screens` — one entry per screen: its `id`; the `scene` it belongs to (a scene id in `script.json`); its
   `category`, `A`, `B` or `C`; a free-text `layout` naming the recipe in the design skill's screen-recipes
-  terms; and the screen's `title`, its one-sentence heading.
-- `cues` — **one row per narration cue**: the cue id, the screen it belongs to, and the one `idea` the picture
-  carries at that cue. Consecutive cues may share a screen; no cue is left without a row.
+  terms; the screen's `title`, its one-sentence heading; and `art`, the pictures it draws, by their names in
+  the library (every picture the scene code names by a literal, and the ones it draws from its own lists).
+- `cues` — **one row per narration cue**: the cue id, the screen it belongs to, and the one `idea` the
+  picture carries at that cue. Consecutive cues may share a screen; no cue is left without a row.
 
 `npm run typecheck` (`scripts/design-check.mjs`) fails the episode when:
 - a cue has no row, a row names a screen that is not declared, or a row's cue is not a cue in `script.json`;
@@ -113,10 +127,13 @@ Use the exact repository schema. Every narration cue must be accounted for, incl
 - a screen has no category `A`, `B` or `C`, or is declared for a scene that does not exist;
 - the scenes declare a different number of `<Screen>` blocks than the storyboard has screens (once the scenes exist);
 - a screen is on for less than **five seconds** — a flash;
-- a `title`, `idea` or `layout` carries something personal or a placeholder.
+- a `title`, `idea` or `layout` carries something personal or a placeholder;
+- a screen draws a picture its row does not list in `art`, lists one that is not in the library or that its
+  scene never names, or draws none at all;
+- a screen carries more than **40 words** of the episode's own (once the scenes exist).
 
 ## Output contract
-Create `src/episodes/<ep>/storyboard.json` in the exact shape under *The storyboard file*: a `screens` list (id, scene, category, layout, title) and a `cues` list with one row per narration cue (cue, screen, idea). The `layout` names the screen recipe; timing and motion notes the schema cannot hold go in a companion planning note, never in an unsupported JSON property.
+Create `src/episodes/<ep>/storyboard.json` in the exact shape under *The storyboard file*: `pictures` (true for every new episode), a `screens` list (id, scene, category, layout, title, art) and a `cues` list with one row per narration cue (cue, screen, idea). The `layout` names the screen recipe; timing and motion notes the schema cannot hold go in a companion planning note, never in an unsupported JSON property.
 
 ## Quality checklist
 - [ ] Every cue is represented.

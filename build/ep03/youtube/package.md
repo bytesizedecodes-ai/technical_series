@@ -1,11 +1,14 @@
 # YouTube Upload Package — Course 1 · Episode 1
 
-**What Is Cryptography? Locking a Message in Plain Sight** (folder id `ep03`, 8:35)
+**What Is Cryptography? Locking a Message in Plain Sight** (folder id `ep03`, 8:43)
 
-Prepared 2026-12-12 and confirmed against the second master of that day — the first measured −17.3 LUFS,
-the narration was normalised again and the film rendered again at −16.0 LUFS — before Suren's review of the
-film. If his feedback changes the film, the chapter times below are regenerated from `timeline.json` and
-this file is updated.
+Prepared 2026-12-12 and confirmed against the fourth master of that day — the first measured −17.3 LUFS, the
+narration was normalised again and the film rendered again at −16.0 LUFS; then, at Suren's word, every screen
+was made again with a picture drawn in code on each and fewer words, and the film was rendered a fourth time —
+before Suren's review of the film. If his feedback changes the film, the chapter times below are regenerated
+from `timeline.json` and this file is updated. The fourth master has the same script, the same narration and
+the same chapter times as the third (the cloned voice on the reference of 12 December, −16.0 LUFS, 55 of 55
+caption windows with audio); only its screens changed.
 
 ## Before uploading
 
@@ -42,13 +45,13 @@ Everything shown was recorded on this machine on 12 December 2026, with OpenSSL 
 **Chapters**
 0:00 One command locks a file
 0:37 Why it matters
-1:18 First names: plaintext, ciphertext, encryption
-2:37 The key
-3:49 Unlocking
-4:52 In plain sight — and one limit
-6:01 Run it yourself: five steps
-7:53 Takeaway
-8:20 Sources and next episode
+1:19 First names: plaintext, ciphertext, encryption
+2:41 The key
+3:54 Unlocking
+4:58 In plain sight — and one limit
+6:08 Run it yourself: five steps
+8:00 Takeaway
+8:27 Sources and next episode
 
 **Check yourself** (put your answers in the comments)
 1. A sentence file was encrypted and is now 48 bytes. What is the file before the lock called, what
@@ -136,9 +139,9 @@ explained, data at rest, information security course
 - **Recommended by this channel's reference:** chapters of our own with automatic chapters off, the
   course playlist, the Science & Technology category.
 - **Suren's decisions:** the altered-content box, the visibility and the publish time, and any
-  viewer-facing link (none was given for this episode). The picture is code-rendered diagrams, which
-  YouTube's guidance does not count as realistic synthetic content; the narration is a cloned voice,
-  which he may or may not choose to disclose.
+  viewer-facing link (none was given for this episode). The picture is code-rendered diagrams and line
+  drawings made in code, which YouTube's guidance does not count as realistic synthetic content; the
+  narration is a cloned voice, which he may or may not choose to disclose.
 
 The policy lines above come from the channel's monetization reference, last checked against YouTube
 Help on 2026-12-11; they were not re-read on 2026-12-12.

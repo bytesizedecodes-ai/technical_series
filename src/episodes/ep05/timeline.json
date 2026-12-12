@@ -3,527 +3,451 @@
   "title": "How Cryptography Protects the Digital World — the Problem Before the Math",
   "fps": 30,
   "audio": "audio/ep05/narration.wav",
-  "duration": 704.079,
+  "duration": 443.586,
   "scenes": [
     {
       "id": "hook",
-      "chapter": "01 / THREE THINGS",
+      "chapter": "01 / THREE SITUATIONS",
       "start": 0,
-      "end": 46.708,
+      "end": 34.935,
       "captions": [
         {
-          "cue": "three",
-          "show": "Three things you probably did this week: logged in to a website, sent money from your bank's app, opened a file someone shared from the cloud.",
+          "cue": "three-things",
+          "show": "A login page. A bank transfer. A company file in a cloud bucket — a storage folder in the cloud. Three things you used this week.",
           "start": 1,
-          "end": 10.666
+          "end": 9.793
         },
         {
-          "cue": "attacker",
-          "show": "Now picture one person sitting on the network between you and each of those, able to read whatever passes. Call that person the attacker.",
-          "start": 10.966,
-          "end": 19.76
+          "cue": "the-question",
+          "show": "Somewhere on the network between them sits an attacker — anyone trying to get at data they are not meant to have.",
+          "start": 10.193,
+          "end": 17.325
         },
         {
-          "cue": "puzzle",
-          "show": "Here is the puzzle. Which of the three can the attacker read: the login, the transfer, or the file?",
-          "start": 20.11,
-          "end": 27.454
+          "cue": "the-puzzle",
+          "show": "For each of the three, one question decides everything: can they read it?",
+          "start": 17.725,
+          "end": 22.469
         },
         {
           "cue": "thesis",
-          "show": "And here is the idea this whole course stands on. Every piece of your data is either travelling or sitting still, and which of the two it is decides who can read it.",
-          "start": 27.754,
-          "end": 37.974
-        },
-        {
-          "cue": "test",
-          "show": "We will test it, not guess: a real login page, a real file store, and a listener on the line.",
-          "start": 38.274,
-          "end": 46.058
+          "show": "Who can read your data is not luck, it has an answer you can work out — and that answer is where cryptography begins: the problem before the math.",
+          "start": 22.869,
+          "end": 33.035
         }
       ]
     },
     {
-      "id": "wiretap",
-      "chapter": "02 / THE LISTENER",
-      "start": 46.258,
-      "end": 117.877,
+      "id": "stakes",
+      "chapter": "02 / WHAT A READ LOGIN COSTS",
+      "start": 34.935,
+      "end": 89.449,
       "captions": [
         {
-          "cue": "password",
-          "show": "Start with the login. This is a password on its way to a login page, exactly as the network carries it.",
-          "start": 46.708,
-          "end": 54.132
+          "cue": "cost-1",
+          "show": "Start with the login. Suppose the attacker reads it.",
+          "start": 34.935,
+          "end": 38.4
         },
         {
-          "cue": "clear",
-          "show": "A username and a password, in plain letters. Not a mock-up: a real login that I sent through a listener I ran myself.",
-          "start": 54.412,
-          "end": 61.955
+          "cue": "cost-2",
+          "show": "The login is a username and a password. Whoever holds both can sign in as you.",
+          "start": 38.8,
+          "end": 45.005
         },
         {
-          "cue": "takeover",
-          "show": "Anyone who can read that can sign in as you, and read whatever your account can read.",
-          "start": 62.305,
-          "end": 68.074
+          "cue": "cost-3",
+          "show": "They can read your messages, take your files, move your money.",
+          "start": 45.405,
+          "end": 49.124
         },
         {
-          "cue": "secure",
-          "show": "Now the same login, to the same page, over the secure version of the address. This is what the listener recorded this time.",
-          "start": 68.424,
-          "end": 76.69
+          "cue": "cost-4",
+          "show": "And the read is silent: your login still works, and nothing looks wrong.",
+          "start": 49.524,
+          "end": 54.444
         },
         {
-          "cue": "blocks",
-          "show": "Same password, same listener. This time it recorded a brief hello, and then blocks of bytes, the small units a network carries, that say nothing at all.",
-          "start": 77.04,
-          "end": 87.634
+          "cue": "cost-5",
+          "show": "One thought says: nobody would bother listening to me.",
+          "start": 54.844,
+          "end": 58.645
         },
         {
-          "cue": "count",
-          "show": "Search the whole recording for the password: 1 hit on the plain line, 0 on the secure one.",
-          "start": 87.984,
-          "end": 95.205
+          "cue": "cost-6",
+          "show": "Whoever taps the line does not choose. They copy everything that passes their spot on the path — every login, every transfer, everything that moves.",
+          "start": 59.045,
+          "end": 69.752
         },
         {
-          "cue": "norm",
-          "show": "The secure version is now the norm. In 2023, Chrome reported that over 95% of page loads on Windows were on secure connections.",
-          "start": 95.555,
-          "end": 106.082
+          "cue": "cost-7",
+          "show": "So the question is never whether you are interesting. It is who can reach the data.",
+          "start": 70.152,
+          "end": 75.006
         },
         {
-          "cue": "file",
-          "show": "And the file in the cloud? The secure address protects its journey too. But a file spends most of its life sitting still, and that is a different kind of exposure.",
-          "start": 106.432,
-          "end": 117.177
+          "cue": "cost-8",
+          "show": "Same person, same laptop, same network — and the answer can flip between readable and unreadable. The difference is not the person: it is where the data is, and how it moves.",
+          "start": 75.506,
+          "end": 88.749
         }
       ]
     },
     {
-      "id": "states",
-      "chapter": "03 / TWO STATES",
-      "start": 117.427,
-      "end": 198.859,
+      "id": "listener",
+      "chapter": "03 / THE LISTENER",
+      "start": 89.449,
+      "end": 142.783,
       "captions": [
         {
-          "cue": "letter",
-          "show": "So first, name the two situations. Think of a secret as a letter: at any moment it is either in the mailbag, or in the drawer.",
-          "start": 117.877,
-          "end": 127.657
+          "cue": "listen-1",
+          "show": "So who is this attacker, and where do they sit?",
+          "start": 89.449,
+          "end": 92.624
         },
         {
-          "cue": "transit",
-          "show": "When it is moving, from your laptop to the bank, or from your phone to a website, it is called data in transit.",
-          "start": 127.937,
-          "end": 134.917
+          "cue": "listen-2",
+          "show": "Your data moves across a network: from your device, through boxes that pass it along, to the server — the machine on the other end.",
+          "start": 93.024,
+          "end": 101.287
         },
         {
-          "cue": "rest",
-          "show": "When it is waiting, on the bank's server, in a cloud bucket, or on your own disk, it is called data at rest.",
-          "start": 135.267,
-          "end": 142.432
+          "cue": "listen-3",
+          "show": "Every box on the path can copy what passes — the router at the café, a machine in between, a box at the far end.",
+          "start": 101.687,
+          "end": 109.796
         },
         {
-          "cue": "server",
-          "show": "Two words in that sentence deserve a plain meaning. A server is a computer somewhere else that holds a page, or your data.",
-          "start": 142.782,
-          "end": 150.881
+          "cue": "listen-4",
+          "show": "A listener there is just a program that copies traffic and keeps it. In this episode's lab it has a name: the wiretap.",
+          "start": 110.196,
+          "end": 118.601
         },
         {
-          "cue": "bucket",
-          "show": "And a cloud bucket is a folder that is stored on a company's machines instead of on yours.",
-          "start": 151.231,
-          "end": 156.21
+          "cue": "listen-4b",
+          "show": "It does not take a specialist. A borrowed wifi, a machine already inside the path, an employer's own monitor — each is a listener.",
+          "start": 119.001,
+          "end": 128.638
         },
         {
-          "cue": "journey",
-          "show": "Now follow your login. The moment it leaves your device for the website, it is data in transit.",
-          "start": 156.56,
-          "end": 163.027
+          "cue": "listen-5",
+          "show": "The wiretap sits between the two ends. It changes nothing. It records everything.",
+          "start": 129.038,
+          "end": 134.625
         },
         {
-          "cue": "stored",
-          "show": "The website then keeps a record of you. From then on, that record is data at rest, on the website's server.",
-          "start": 163.377,
-          "end": 170.692
-        },
-        {
-          "cue": "transfer",
-          "show": "The bank transfer has the same shape: in transit from your app to the bank, then at rest in the bank's records.",
-          "start": 171.042,
-          "end": 178.416
-        },
-        {
-          "cue": "cloud",
-          "show": "And the file in the cloud is at rest whenever nobody is downloading it. Each time you open it, it makes a short journey: in transit.",
-          "start": 178.766,
-          "end": 187.164
-        },
-        {
-          "cue": "places",
-          "show": "Two states, and they need different protection, because the attacker is standing in a different place: on the path for one, and inside the store for the other.",
-          "start": 187.514,
-          "end": 196.959
+          "cue": "listen-6",
+          "show": "Its first recording: a login on a plain line — where every byte travels exactly as it was written.",
+          "start": 135.025,
+          "end": 142.083
         }
       ]
     },
     {
-      "id": "threatmodel",
-      "chapter": "04 / WHO CAN READ IT",
-      "start": 198.409,
-      "end": 306.197,
+      "id": "plain",
+      "chapter": "04 / THE PLAIN LINE",
+      "start": 142.783,
+      "end": 187.279,
       "captions": [
         {
-          "cue": "law",
-          "show": "This is so basic that the law writes it down. Here is the rule that American financial institutions must follow for their customers' information.",
-          "start": 198.859,
-          "end": 207.474
+          "cue": "plain-1",
+          "show": "Here is the wiretap's record of a real login, sent on a plain line.",
+          "start": 142.783,
+          "end": 147.47
         },
         {
-          "cue": "rule",
-          "show": "“Protect by encryption all customer information held or transmitted by you both in transit over external networks and at rest.” — 16 CFR § 314.4(c)(3)",
-          "start": 207.754,
-          "end": 212.988
+          "cue": "plain-2",
+          "show": "Data moving across a network is called data in transit. This login was data in transit.",
+          "start": 147.87,
+          "end": 154.778
         },
         {
-          "cue": "named",
-          "show": "Encryption is the tool that does the protecting, and it is the next episode. Cryptography, the name of this course, is the whole field of protections like it.",
-          "start": 213.338,
-          "end": 223.874
+          "cue": "plain-3",
+          "show": "Read the record from the top: the request line, where the login goes, the program's name, the sizes.",
+          "start": 155.178,
+          "end": 160.873
         },
         {
-          "cue": "question",
-          "show": "So the right question is never: is this data secure? It is: who could read this, and where are they standing?",
-          "start": 224.224,
-          "end": 231.596
+          "cue": "plain-4",
+          "show": "Then the last line — the login itself: user=asha&password=river-lantern-77.",
+          "start": 161.273,
+          "end": 168.628
         },
         {
-          "cue": "path",
-          "show": "For the login in transit, it is everyone on the path: the café's router, your internet provider, whoever owns the wires. Any of them could read it, if it travels as plain letters.",
-          "start": 231.946,
-          "end": 243.4
+          "cue": "plain-5",
+          "show": "Every letter the visitor typed, sitting in the record, readable by anyone on the path.",
+          "start": 169.028,
+          "end": 174.357
         },
         {
-          "cue": "open-bucket",
-          "show": "For the file at rest, it is whoever can walk up to the bucket and ask. Sometimes that is anyone at all.",
-          "start": 243.75,
-          "end": 250.995
+          "cue": "plain-6",
+          "show": "And the server's answer came back just as readable: the Welcome page, word for word.",
+          "start": 174.757,
+          "end": 180.886
         },
         {
-          "cue": "bank",
-          "show": "For the bank's records at rest, it is the bank's own staff and systems, plus anyone who has broken in.",
-          "start": 251.345,
-          "end": 258.384
-        },
-        {
-          "cue": "name",
-          "show": "A description like that, what you are protecting and who can reach it, is called a threat model.",
-          "start": 258.734,
-          "end": 264.161
-        },
-        {
-          "cue": "nist",
-          "show": "America's standards institute defines it as a form of risk assessment that models the attack and the defence sides of something: a piece of data, an application, a computer, a system, an environment.",
-          "start": 264.511,
-          "end": 279.173
-        },
-        {
-          "cue": "first",
-          "show": "Notice what comes first in that list: a piece of data. You start from what needs protecting, then work out who can reach it in each state.",
-          "start": 279.523,
-          "end": 291.151
-        },
-        {
-          "cue": "table",
-          "show": "No math yet; that is in the lock, later. A threat model is a description, and here it fits in three columns: the data, in transit or at rest, and who can read it.",
-          "start": 291.501,
-          "end": 304.297
+          "cue": "plain-7",
+          "show": "Mark one: the login on a plain line — readable.",
+          "start": 181.286,
+          "end": 185.779
         }
       ]
     },
     {
-      "id": "transit",
-      "chapter": "05 / IN TRANSIT",
-      "start": 305.747,
-      "end": 415.43,
+      "id": "secure",
+      "chapter": "05 / THE SECURE LINE",
+      "start": 187.279,
+      "end": 239.967,
       "captions": [
         {
-          "cue": "address",
-          "show": "Column by column. For data in transit, the protection has a name you have typed a thousand times: the address that begins with https, instead of http.",
-          "start": 306.197,
-          "end": 318.022
+          "cue": "secure-1",
+          "show": "Now the same login, sent on the secure line — the one that shows a padlock in the browser.",
+          "start": 187.279,
+          "end": 192.774
         },
         {
-          "cue": "tls",
-          "show": "The extra letter means the browser and the website scramble everything between them, using a tool called TLS. Episode 16 shows it working, step by step.",
-          "start": 318.372,
-          "end": 330.302
+          "cue": "secure-2",
+          "show": "Watch the address: instead of http, https — the S at the end stands for secure.",
+          "start": 193.174,
+          "end": 200.077
         },
         {
-          "cue": "rfc",
-          "show": "The standard for that tool states its purpose in one sentence: it lets applications communicate over the Internet in a way that is designed to prevent eavesdropping, tampering, and message forgery.",
-          "start": 330.652,
-          "end": 343.313
+          "cue": "secure-3",
+          "show": "The wiretap recorded that login too. Same visitor, same password, seconds later.",
+          "start": 200.477,
+          "end": 207.057
         },
         {
-          "cue": "designed",
-          "show": "Designed to. No protection is a promise. It is an engineering answer to a specific threat, and here the threat is someone listening on the path.",
-          "start": 343.663,
-          "end": 353.174
+          "cue": "secure-4",
+          "show": "The record is blocks of bytes, and none of them is a letter of the login.",
+          "start": 207.457,
+          "end": 212.416
         },
         {
-          "cue": "mark",
-          "show": "So how do you know you have the protection? The address starts with https, and the browser marks the connection as secure.",
-          "start": 353.524,
-          "end": 362.289
+          "cue": "secure-5",
+          "show": "The wiretap still saw the connection happen: when it started, how big it was, how long it lasted. What it did not get is the login.",
+          "start": 212.816,
+          "end": 221.847
         },
         {
-          "cue": "icon",
-          "show": "Chrome used to draw a small lock there. In 2023 it announced a settings icon instead, to make the point that a secure connection should be the normal state.",
-          "start": 362.639,
-          "end": 372.937
+          "cue": "secure-6",
+          "show": "The protection on that line is a standard named TLS. Its current version was finished in 2018, and it is final.",
+          "start": 222.247,
+          "end": 230.995
         },
         {
-          "cue": "meaning",
-          "show": "That announcement is clear about what the mark means: a secure channel between the browser and the site, which cannot be tampered with or listened in on by third parties.",
-          "start": 373.287,
-          "end": 384.154
-        },
-        {
-          "cue": "header",
-          "show": "There is a second clue, and it comes from the website itself. Here is part of the answer a real login page sends back.",
-          "start": 384.504,
-          "end": 392.992
-        },
-        {
-          "cue": "hsts",
-          "show": "One line, strict-transport-security, is the site telling browsers: reach me only over the secure version for the next year, and do not let anyone talk you out of it.",
-          "start": 393.342,
-          "end": 403.589
-        },
-        {
-          "cue": "moved",
-          "show": "And if you ask for the same page over the plain address, it will not answer. It sends back one line: moved. The new address is the secure one.",
-          "start": 403.939,
-          "end": 413.53
+          "cue": "secure-7",
+          "show": "With the protections that are standard today, those bytes do not give up the login. Mark two: unreadable.",
+          "start": 231.395,
+          "end": 238.467
         }
       ]
     },
     {
-      "id": "rest",
-      "chapter": "06 / AT REST",
-      "start": 414.98,
-      "end": 528.855,
+      "id": "bucket",
+      "chapter": "06 / THE BUCKET",
+      "start": 239.967,
+      "end": 284.263,
       "captions": [
         {
-          "cue": "nomark",
-          "show": "Now data at rest. Here there is no single mark like the secure address. Whether stored data is readable depends on where it sits, and on how that place is set up.",
-          "start": 415.43,
-          "end": 426.977
+          "cue": "bucket-1",
+          "show": "One more situation — and this one does not involve the wire at all.",
+          "start": 239.967,
+          "end": 244.166
         },
         {
-          "cue": "request",
-          "show": "Take the cloud bucket. This is a request for a file, sent with no account, no password, nothing.",
-          "start": 427.257,
-          "end": 434.649
+          "cue": "bucket-2",
+          "show": "Data sitting in storage — on a laptop, on a server, in the cloud — is called data at rest.",
+          "start": 244.566,
+          "end": 250.804
         },
         {
-          "cue": "answer",
-          "show": "The server answers: 200 OK, which is its way of saying “here it is”. About 1.5 GB, all yours.",
-          "start": 434.999,
-          "end": 443.064
+          "cue": "bucket-3",
+          "show": "The lab holds a small stand-in for a cloud bucket: one company file, a shipment list.",
+          "start": 251.204,
+          "end": 257.513
         },
         {
-          "cue": "public",
-          "show": "Nothing is wrong with that bucket: it is a public file that anyone is allowed to fetch. The point is what the server asked for before answering. Nothing.",
-          "start": 443.414,
-          "end": 453.571
+          "cue": "bucket-4",
+          "show": "The attacker never touches the wire. They do not log in. They just ask for the file by its address.",
+          "start": 257.913,
+          "end": 264.807
         },
         {
-          "cue": "default",
-          "show": "Amazon, which runs this storage, states the default in one line: new buckets do not allow public access. But, it goes on, users can change that.",
-          "start": 453.921,
-          "end": 465.367
+          "cue": "bucket-5",
+          "show": "The answer comes back in full: every line of the shipment list.",
+          "start": 265.207,
+          "end": 270.059
         },
         {
-          "cue": "april",
-          "show": "And since April 2023, every new bucket gets Amazon's block against public access switched on automatically.",
-          "start": 465.717,
-          "end": 474.911
+          "cue": "bucket-6",
+          "show": "There was nothing to break. No password guessed, no break-in — just a request.",
+          "start": 270.458,
+          "end": 276.458
         },
         {
-          "cue": "inside",
-          "show": "So for data at rest, the threat model has to include the inside: the people and the settings where the data sleeps, not only the attacker on the network.",
-          "start": 475.261,
-          "end": 486.121
+          "cue": "bucket-7",
+          "show": "Mark three: the bucket — readable by anyone with the address, with no password at all.",
+          "start": 276.858,
+          "end": 282.763
+        }
+      ]
+    },
+    {
+      "id": "naming",
+      "chapter": "07 / THE THREAT MODEL",
+      "start": 284.263,
+      "end": 332.395,
+      "captions": [
+        {
+          "cue": "name-1",
+          "show": "Put the three marks side by side, and a pattern appears.",
+          "start": 284.263,
+          "end": 287.797
         },
         {
-          "cue": "how",
-          "show": "What protects it? The same idea as in transit: the data is stored in a form that is unreadable without a secret. The next episode shows how.",
-          "start": 486.471,
-          "end": 497.184
+          "cue": "name-2",
+          "show": "Login, plain line: readable. Login, secure line: unreadable. Bucket, public: readable by anyone.",
+          "start": 288.197,
+          "end": 296.451
         },
         {
-          "cue": "laptop",
-          "show": "Your laptop counts too: a file on your disk is data at rest. Anyone who gets the disk can read it, unless it is protected. Episode 19 shows where.",
-          "start": 497.534,
-          "end": 509.49
+          "cue": "name-3",
+          "show": "Whether data can be read is decided by two questions: is it moving or stored, and who can reach it?",
+          "start": 296.851,
+          "end": 303.737
         },
         {
-          "cue": "verdict",
-          "show": "So back to the puzzle. Anything sent over the secure address is unreadable on the network. The login was. A transfer sent the same way is too.",
-          "start": 509.84,
-          "end": 520.392
+          "cue": "name-3b",
+          "show": "Read the table like an engineer: every row is a situation, and every mark is the two questions answered for that row.",
+          "start": 304.137,
+          "end": 312.292
         },
         {
-          "cue": "verdict-file",
-          "show": "The file was readable. Not because anything broke on the way, but because it was at rest in a public place.",
-          "start": 520.742,
-          "end": 526.955
+          "cue": "name-4",
+          "show": "The written list of who you are protecting against, and what each of them can reach, has a name in security engineering: a threat model.",
+          "start": 312.692,
+          "end": 320.894
+        },
+        {
+          "cue": "name-5",
+          "show": "Naming who you protect against comes before any math. You cannot choose a defence before you name the attacker — that is the problem before the math.",
+          "start": 321.294,
+          "end": 330.895
         }
       ]
     },
     {
       "id": "proof",
-      "chapter": "07 / RUN IT YOURSELF",
-      "start": 528.405,
-      "end": 624.041,
+      "chapter": "08 / RUN IT YOURSELF",
+      "start": 332.395,
+      "end": 397.16,
       "captions": [
         {
-          "cue": "files",
-          "show": "Here is the whole experiment, so that you do not have to take my word for any of it. Three files: one script, and the two programs it starts.",
-          "start": 528.855,
-          "end": 538.207
+          "cue": "proof-1",
+          "show": "Every mark came from one lab. What you have seen is the record of that lab, step by step.",
+          "start": 332.395,
+          "end": 338.448
         },
         {
-          "cue": "step-one",
-          "show": "Step one. Start the login page on your own machine. One command, and it is listening on two addresses: one plain, one secure.",
-          "start": 538.487,
-          "end": 547.559
+          "cue": "proof-2",
+          "show": "Step one. Start a small login server: a page with a username and a password box.",
+          "start": 338.848,
+          "end": 345.315
         },
         {
-          "cue": "step-two",
-          "show": "Step two. Start the wiretap: a small program that forwards every byte, and writes down what it saw.",
-          "start": 547.909,
-          "end": 556.019
+          "cue": "proof-3",
+          "show": "Step two. Start the wiretap between it and the visitor.",
+          "start": 345.715,
+          "end": 350.182
         },
         {
-          "cue": "step-three",
-          "show": "Step three. Send a login through the wiretap to the plain address.",
-          "start": 556.369,
-          "end": 561.166
+          "cue": "proof-4",
+          "show": "Step three. Log in on the plain line, and read the wiretap's record: the request and the answer, the username and the password, as plain letters.",
+          "start": 350.582,
+          "end": 361.662
         },
         {
-          "cue": "read",
-          "show": "Then read the wiretap's log. The request, then your username, then your password.",
-          "start": 561.516,
-          "end": 567.025
+          "cue": "proof-4b",
+          "show": "Step four. Send the same login on the secure line. The record is bytes that say nothing.",
+          "start": 362.062,
+          "end": 368.888
         },
         {
-          "cue": "step-four",
-          "show": "Step four. Send the same login to the secure address.",
-          "start": 567.375,
-          "end": 571.588
+          "cue": "proof-5",
+          "show": "Step five. Point a program at the bucket, with no password and no login — the file comes back whole.",
+          "start": 369.288,
+          "end": 375.932
         },
         {
-          "cue": "block",
-          "show": "This time the log shows a short hello, and then this block: 209 bytes, starting 17 03 03. Not one readable letter.",
-          "start": 571.938,
-          "end": 583.769
+          "cue": "proof-honest",
+          "show": "One honest detail. The bank transfer was not run. Real banks protect their transfers on a secure line, the way the secure login was protected — described, not demonstrated.",
+          "start": 376.332,
+          "end": 389.382
         },
         {
-          "cue": "nothing",
-          "show": "Search the recording for the password, and there is nothing. The wiretap knows that bytes crossed, and how many. It cannot see what they said.",
-          "start": 584.119,
-          "end": 593.708
-        },
-        {
-          "cue": "step-five",
-          "show": "Step five. Ask the public bucket for its file, with no account.",
-          "start": 594.058,
-          "end": 598.326
-        },
-        {
-          "cue": "step-six",
-          "show": "200: readable. Step six. Ask the real login page for its rules.",
-          "start": 598.676,
-          "end": 604.549
-        },
-        {
-          "cue": "year",
-          "show": "There is the line: secure transport only, for 31,536,000 seconds. That is one year.",
-          "start": 604.899,
-          "end": 613.764
-        },
-        {
-          "cue": "done",
-          "show": "Six steps, three logs, and the four answers you saw in this episode, in one script you can run yourself.",
-          "start": 614.114,
-          "end": 621.741
+          "cue": "proof-sum",
+          "show": "Five steps, three marks, one wiretap — every mark came from a real run.",
+          "start": 389.882,
+          "end": 395.66
         }
       ]
     },
     {
       "id": "takeaway",
-      "chapter": "08 / TAKEAWAY",
-      "start": 623.591,
-      "end": 672.592,
+      "chapter": "09 / TAKEAWAY",
+      "start": 397.16,
+      "end": 427.993,
       "captions": [
         {
-          "cue": "three-words",
-          "show": "Three words now have exact meanings. Data in transit: moving. Data at rest: waiting. A threat model: what you are protecting, and who can reach it in each of those states.",
-          "start": 624.041,
-          "end": 636.561
+          "cue": "take-1",
+          "show": "Here is what you can do now. Pick any piece of data and ask the two questions.",
+          "start": 397.16,
+          "end": 402.326
         },
         {
-          "cue": "q1",
-          "show": "So whenever someone says that a system is secure, ask two questions. First: is the data travelling, or sitting still?",
-          "start": 636.841,
-          "end": 645.809
+          "cue": "take-2",
+          "show": "Is it moving or stored? Who can reach it?",
+          "start": 402.726,
+          "end": 405.674
         },
         {
-          "cue": "q2",
-          "show": "And second: who is standing where, able to read it? The answer is a different person for each state.",
-          "start": 646.159,
-          "end": 652.724
+          "cue": "take-2b",
+          "show": "The padlock in the browser answers the moving question. It says nothing about the stored one.",
+          "start": 406.074,
+          "end": 411.994
         },
         {
-          "cue": "unasked",
-          "show": "Take the cloud file: at rest, in a public place, readable by anyone. The math is not failing there. Its threat model simply says: everyone.",
-          "start": 653.074,
-          "end": 663.317
+          "cue": "take-3",
+          "show": "The answers give you the marks: readable, or unreadable, and for whom.",
+          "start": 412.394,
+          "end": 417.509
         },
         {
-          "cue": "before",
-          "show": "The same login gave the listener two different answers. That is why the question always comes before the lock.",
-          "start": 663.667,
-          "end": 670.692
+          "cue": "next-artifact",
+          "show": "Next episode, the series takes its first lock apart: a sentence saved in a text file, and the one command that locks it.",
+          "start": 417.909,
+          "end": 426.093
         }
       ]
     },
     {
       "id": "bridge",
-      "chapter": "09 / NEXT: ONE COMMAND",
-      "start": 672.142,
-      "end": 701.579,
+      "chapter": "10 / NEXT: THE LOCK",
+      "start": 427.993,
+      "end": 441.286,
       "captions": [
-        {
-          "cue": "next-artifact",
-          "show": "Next comes the lock itself: one sentence in a text file and one command, and the file turns into forty-eight bytes that say nothing, until the right secret reads them again.",
-          "start": 672.592,
-          "end": 684.428
-        },
         {
           "cue": "bridge",
           "show": "Every source I cited, and a plain definition of every term you just heard, are in the description of this video.",
-          "start": 684.778,
-          "end": 691.571
+          "start": 427.993,
+          "end": 434.864
         },
         {
           "cue": "next",
           "show": "Next episode: What Is Cryptography? Locking a Message in Plain Sight.",
-          "start": 691.871,
-          "end": 698.079
+          "start": 435.164,
+          "end": 440.586
         }
       ]
     }

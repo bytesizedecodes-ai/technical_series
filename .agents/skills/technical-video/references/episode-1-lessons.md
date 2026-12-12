@@ -50,6 +50,37 @@ that owns it, and that is where it is changed.
 - **Stale figures.** After the review shortened the script (1,515 → 1,266 words), three skill pages still
   quoted the old length. → A measured figure quoted in a skill is updated everywhere it appears.
 
+## The recreation of the same day: a picture on every screen
+
+On the first master Suren kept the narration and the content and asked for all 44 screens to be made again:
+"i see too much fo words, no images reused int he screns... images shuld be created and re used across the 4
+coruses we palnned ..psl do it , put in skill, images creation is must for easy understanding". What that
+recreation taught:
+
+- **Words where pictures should be.** The screens were built from the design system and passed every check,
+  and were still documents: paragraphs, cards, definitions. → Every screen carries at least one picture
+  drawn in code, and at most 40 of the episode's own words. (`professional-technical-video-design`)
+- **The method was corrected in the same breath.** The first pictures were made with an image-generation
+  tool; Suren stopped it — "i dont want you to crate images using mcp...simple computer image can be generate
+  din html screen u create right..". → One library of SVG drawings in `src/components/Art.tsx`, in the series'
+  own line and colours; never an image model or tool. (`professional-technical-video-design`)
+- **Positions assumed, not checked.** The first round found seven faults that no check sees: a sentence off
+  the right edge; a caption across a picture; a second lock on a picture that already had one; two captions
+  overlapping; a key hidden behind a picture; a text block running into a picture; a row with no picture for
+  one of its steps. → Before rendering, every hand-placed box is checked against what already occupies it; a
+  caption gets its own box, never a share of a picture's. (`technical-remotion-scene-builder`)
+- **The per-cue frames show only the end of each cue.** They are cut at 85 %, so the early states of a screen
+  — where a small picture stood alone, and a window stood empty for six seconds — were seen only in the
+  `-extra` frames. → The extra tag samples every cue at 15 % as well as the scene changes and the closing
+  seconds. (`technical-video-visual-review`)
+- **`--times` takes absolute seconds.** `timeline.json` holds a caption's seconds from the start of the film;
+  `at("cue")` inside a scene is from the start of its scene. A list that added the two sampled 117 wrong
+  moments and had to be rendered again. (`technical-video-visual-review`)
+- **A word count needs its own rules to be fair.** The first count charged a screen for the cue names in its
+  timing calls, and for alternating lines that are never on screen together. → A string that is an argument
+  is not a word; what a real artifact holds is not counted; a screen with alternating lines is kept under
+  the budget with all of them counted. (`professional-technical-video-design`)
+
 ## Tooling notes (all hit on ep03)
 
 - An inline `node -e` breaks on backticks as well as apostrophes: any script longer than a line goes in a file.

@@ -7,6 +7,7 @@
 //
 // Voice reference (Suren's clone): voice/reference/suren-reference.wav with the exact transcript in
 // suren-reference.txt. Missing either -> a clear error; the build never falls back to another voice.
+// How it speaks — the sampling, and the pieces a cue is spoken in — is Suren's recipe, GEN below.
 //
 // Human voiceover drop-in folder: voice/<ep>/
 //   Per-cue (tightest animation sync):   voice/<ep>/<cue>.m4a  (also .wav .mp3 .aac .flac .ogg)
@@ -40,6 +41,23 @@ const GAP = { caption: 0.35, scene: 0.9 }; // calm, unhurried silence between se
 const SILENCE = 0.012; // samples below this count as silence when trimming edges
 const EDGE_PAD = 0.05;
 const AUDIO_EXTS = [".wav", ".m4a", ".mp3", ".aac", ".flac", ".ogg"];
+// How the clone speaks — Suren's recipe of 2026-12-12 (technical-voice-production). GEN is the sampling
+// every piece is generated with; a cue is one piece while it is about CHUNK_WORDS long, and a longer one
+// is spoken at its sentence breaks, the pieces joined by PIECE_GAP so 0.18 s of silence falls between the
+// sentences. The silence between cues is the script's own (`pause`, `gap`, `hold`): it carries the teaching
+// pace, and the recipe does not touch it.
+const GEN = { temperature: 0.72, top_p: 0.9, top_k: 40, repetition_penalty: 1.1, lang_code: "English" };
+const GEN_TAG = Object.entries(GEN)
+  .map(([key, value]) => `${key}=${value}`)
+  .join(","); // part of the cache key, so a changed recipe re-speaks every piece
+const CHUNK_WORDS = 25;
+const PIECE_MIN_WORDS = 8;
+const PIECE_GAP = 0.18 - 2 * EDGE_PAD; // each piece keeps 50 ms of air, so 0.18 s of silence in all
+// The reference of 2026-12-12 talks faster than the one the approved pace was set on: 198 words a minute
+// against 187. VOICE_PACE is laid under `speed`, so `speed` keeps the meaning it had when the pace was
+// approved — 1 is about 187 words a minute, 0.86 about 160 — on either reference. With a new reference: set
+// it to 1, build once, read the pace that `npm run script` prints, and set it to 187 over that figure.
+const VOICE_PACE = 187 / 198;
 
 const epDir = path.join(ROOT, "src/episodes", EP);
 const script = JSON.parse(await fsp.readFile(path.join(epDir, "script.json"), "utf8"));
@@ -88,12 +106,37 @@ const trimPad = (samples) => {
   return out;
 };
 
-/** Time-stretch generated samples with ffmpeg's atempo when script.json asks for a pace of its own. */
+/** The sentences of a line, each keeping its own end mark. */
+const sentences = (text) => text.trim().match(/[^.!?]+[.!?]+(?:["'\u2019\u201d]*)\s*|[^.!?]+$/g) ?? [text.trim()];
+
+/**
+ * The pieces one cue is spoken in: about CHUNK_WORDS at most, cut only at a sentence break that leaves
+ * PIECE_MIN_WORDS or more on either side — never into fragments. The most even cut wins, and each side is
+ * cut again if it is still long. A line that cannot be cut this way is spoken whole.
+ */
+const spokenPieces = (text, out = []) => {
+  const line = text.trim();
+  if (line.split(/\s+/).length <= CHUNK_WORDS) return [...out, line];
+  const parts = sentences(line);
+  const count = (from, to) => parts.slice(from, to).join("").trim().split(/\s+/).length;
+  const cuts = [];
+  for (let i = 1; i < parts.length; i++) {
+    const left = count(0, i);
+    const right = count(i, parts.length);
+    if (left >= PIECE_MIN_WORDS && right >= PIECE_MIN_WORDS) cuts.push({ i, balance: Math.abs(left - right) });
+  }
+  if (!cuts.length) return [...out, line];
+  const { i } = cuts.sort((a, b) => a.balance - b.balance)[0];
+  return [...spokenPieces(parts.slice(0, i).join("").trim(), out), ...spokenPieces(parts.slice(i).join("").trim())];
+};
+
+/** Time-stretch generated samples with ffmpeg's atempo to the script's pace, on the reference's own footing. */
 const applySpeed = (samples) => {
-  if (SPEED === 1) return samples;
+  const tempo = Number((SPEED * VOICE_PACE).toFixed(4));
+  if (tempo === 1) return samples;
   const tmp = path.join(buildDir, "speed-tmp.wav");
   writeWav(samples, RATE, tmp);
-  const raw = execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", tmp, "-af", `atempo=${SPEED}`, "-f", "f32le", "-"], { maxBuffer: 100 * 1024 * 1024 });
+  const raw = execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", tmp, "-af", `atempo=${tempo}`, "-f", "f32le", "-"], { maxBuffer: 100 * 1024 * 1024 });
   fs.rmSync(tmp, { force: true });
   return new Float32Array(raw.buffer, raw.byteOffset, Math.floor(raw.byteLength / 4));
 };
@@ -142,10 +185,10 @@ const speakUncached = async (jobs, reference) => {
     console.error(`\n'uv' was not found. The narration engine needs it: brew install uv`);
     process.exit(1);
   }
-  console.log(`Synthesizing ${jobs.length} cue${jobs.length === 1 ? "" : "s"} with Qwen3-TTS (first run downloads the model)…`);
+  console.log(`Synthesizing ${jobs.length} piece${jobs.length === 1 ? "" : "s"} with Qwen3-TTS (first run downloads the model)…`);
   const jobsFile = path.join(buildDir, "chunks", "jobs.json");
   await fsp.mkdir(path.dirname(jobsFile), { recursive: true });
-  await fsp.writeFile(jobsFile, JSON.stringify({ ...reference, jobs }, null, 2));
+  await fsp.writeFile(jobsFile, JSON.stringify({ ...reference, generation: GEN, jobs }, null, 2));
   const run = spawnSync("uv", ["run", "--project", path.join(ROOT, "tools/qwen-tts"), "python", path.join(ROOT, "tools/qwen-tts/batch.py"), jobsFile], {
     cwd: ROOT,
     encoding: "utf8",
@@ -204,8 +247,8 @@ if (SCRIPT_ONLY) {
   }
 } else {
   const hash = (key) => createHash("sha256").update(key).digest("hex").slice(0, 12);
-  // The engine's own output for a line: keyed by voice and text only, never by speed.
-  const rawPath = (text) => path.join(buildDir, "chunks", `${hash(`qwen3-1.7b|${refTag}|raw|${text}`)}.f32`);
+  // The engine's own output for a piece: keyed by voice, recipe and text only, never by speed.
+  const rawPath = (text) => path.join(buildDir, "chunks", `${hash(`qwen3-1.7b|${refTag}|${GEN_TAG}|raw|${text}`)}.f32`);
   // Clips cached before pace was separated from the cache, keyed with the speed they were finished at.
   const oldPath = (text, speed) => path.join(buildDir, "chunks", `${hash(`qwen3-1.7b|${refTag}|${speed}|${text}`)}.f32`);
 
@@ -219,8 +262,8 @@ if (SCRIPT_ONLY) {
       })
       .catch(() => null);
 
-  /** The finished clip for one cloned line at this script's pace; null until the engine has spoken it. */
-  const cueChunk = async (text) => {
+  /** The finished clip for one spoken piece at this script's pace; null until the engine has spoken it. */
+  const pieceClip = async (text) => {
     const raw = await readChunk(rawPath(text));
     if (raw) return trimPad(applySpeed(raw));
     const finished = await readChunk(oldPath(text, SPEED));
@@ -228,6 +271,24 @@ if (SCRIPT_ONLY) {
     // An older clip at natural pace is as good a starting point for the stretch as the raw output.
     const natural = SPEED === 1 ? null : await readChunk(oldPath(text, 1));
     return natural ? trimPad(applySpeed(natural)) : null;
+  };
+
+  /** The finished clip for one cue: its piece, or its pieces with the recipe's silence between them. */
+  const cueChunk = async (text) => {
+    const clips = [];
+    for (const piece of spokenPieces(text)) {
+      const clip = await pieceClip(piece);
+      if (!clip) return null;
+      clips.push(clip);
+    }
+    const gap = Math.round(PIECE_GAP * RATE);
+    const joined = new Float32Array(clips.reduce((n, clip) => n + clip.length, 0) + gap * (clips.length - 1));
+    let at = 0;
+    for (const clip of clips) {
+      joined.set(clip, at);
+      at += clip.length + gap;
+    }
+    return joined;
   };
 
   const build = async () => {
@@ -241,8 +302,10 @@ if (SCRIPT_ONLY) {
       for (const cap of scene.captions) {
         if (findRecording(cap.cue)) continue;
         const text = cap.say ?? cap.show;
-        if (await cueChunk(text)) continue;
-        jobs.push({ text, out: rawPath(text) });
+        for (const piece of spokenPieces(text)) {
+          if (await pieceClip(piece)) continue;
+          jobs.push({ text: piece, out: rawPath(piece) });
+        }
       }
     }
 
@@ -289,7 +352,8 @@ if (SCRIPT_ONLY) {
           pieces.push({ start: t, samples });
           const pause = i < scene.captions.length - 1 ? (cap.pause ?? GAP.caption) : 0;
           t += dur + pause;
-          console.log(`${scene.id.padEnd(11)} ${cap.cue.padEnd(14)} [${sourceTag}] ${dur.toFixed(2)}s  ${cap.show ?? cap.say}`);
+          const spoken = spokenPieces(cap.say ?? cap.show).length;
+          console.log(`${scene.id.padEnd(11)} ${cap.cue.padEnd(14)} [${sourceTag}] ${dur.toFixed(2)}s${spoken > 1 ? ` (${spoken} pieces)` : ""}  ${cap.show ?? cap.say}`);
         }
       }
 

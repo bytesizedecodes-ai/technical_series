@@ -41,8 +41,11 @@ Inspect the latest files from the current render tag. Never judge from stale cac
   and — with a storyboard — `review.md`, into `out/stills/<ep>/<tag>/`.
 - Each frame is cut at **85% of its caption** (at least 0.2 s). A reveal timed later than that is invisible in
   review, so every landmark of a cue is timed before 85% of it — otherwise you will "fix" what is not broken.
-- `node scripts/stills.mjs <ep> --tag <tag>-extra --times a,b,c --sheet 0` renders exact moments: both halves
-  of every scene change, and the closing seconds.
+- `node scripts/stills.mjs <ep> --tag <tag>-extra --times a,b,c` renders exact moments: **every cue at 15 %**
+  (the early state of each screen — the per-cue frame shows only its end), both halves of every scene change,
+  and the closing seconds. `--times` takes seconds **from the start of the film**, the caption times in
+  `timeline.json`; `at("cue")` inside a scene is from the start of its scene, and adding the two samples the
+  wrong moments (Episode 1's recreation: 117 frames rendered again).
 - **Name a frame from `manifest.json` before judging it.** The `-extra` contact sheet is laid out in the order
   the times were passed, and a cell is easy to attribute to the wrong second (Episode 1: a normal cross-fade
   was taken for an overlap until the manifest showed which moment the cell was).
@@ -61,6 +64,10 @@ Assess:
 - **Pedagogy:** one primary idea and a useful visual explanation.
 - **Consistency:** typography, colour roles, margins, spacing and component use.
 - **Composition:** balance, empty space and non-repetitive but coherent layouts.
+- **Pictures:** every screen carries at least one from the library, and it is the subject of the screen; its
+  colour is its meaning; no caption lies across a picture or runs to the frame's edge; no picture hides
+  another; the screen can be understood with the sound off. The design check counts pictures and words — it
+  cannot see a caption on a picture, or words a scene takes from its own lists.
 - **Timing/motion implications:** whether the screen can be understood and whether motion is likely to clarify rather than distract.
 - **Privacy/guardrails:** no personal identity, local paths, repository details, secrets or prohibited material.
 
@@ -82,7 +89,8 @@ authority):
 - **Serious — stop and fix before the render:** unreadable or undersized text; a clipped, overlapping or
   missing element; an empty or half-empty frame at the start of a scene; a picture that contradicts the
   narration; two ideas fighting on one screen; a wrong command, number or name; colour used against its
-  meaning. A privacy leak, a missing screen or cue, or a broken mandatory design rule is serious too.
+  meaning; a screen with no picture, a caption lying across a picture, or a picture hidden behind another. A
+  privacy leak, a missing screen or cue, or a broken mandatory design rule is serious too.
 - **Minor — fix if the fix is small, otherwise report it with the film:** a wrap that could break more
   elegantly; a gap that could be shared out better; a label that could sit a few pixels clearer.
 
@@ -123,7 +131,8 @@ State whether there are serious issues and minor issues. The user alone decides 
 - [ ] Findings are actionable and severity-labelled.
 - [ ] No more than two review rounds used without permission.
 - [ ] Every landmark was timed before 85% of its cue (or the frame shows why it looks missing).
-- [ ] The `-extra` tag covers every scene change and the closing seconds; the sources screen holds to the end.
+- [ ] The `-extra` tag covers the early state of every cue, every scene change and the closing seconds; the sources screen holds to the end.
+- [ ] Every screen carries a picture from the library, in its colour role, with no caption across it.
 - [ ] Artifacts are real — each copied from its recorded file, none a mock-up — and the captions on screen match `show`.
 - [ ] Human Gate 2 approval remains pending until explicitly given.
 

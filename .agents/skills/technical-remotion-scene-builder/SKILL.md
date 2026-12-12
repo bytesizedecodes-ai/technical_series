@@ -73,6 +73,7 @@ If a genuinely reusable component is missing, propose it as a shared component a
 - If the storyboard is ambiguous or appears wrong, stop and request clarification rather than inventing a mechanism.
 - **On-screen artifacts are copied, never typed.** Wire dumps, command lines, outputs, file listings and quotations come from the recorded artifact through a data module (`src/episodes/<ep>/wire.ts`) or the real file, and the copy is proved against the source; each proof is written to fit the artifact. How it is done is in [references/episode-wiring.md](references/episode-wiring.md). (Episode 0: a check the artifact could not meet, and a column sliced one character short.)
 - The layout habits Episode 0 paid for, all rules of the design skill (*One idea per screen* and the screen recipes): the first cue of a scene must not open on a half-empty frame — the heading and the main object are there from the start; a list that grows cue by cue is pinned with a fixed top, never vertically centred; a label never drops below its mono line; a script listing never wraps into an orphaned word; a highlight too faint to see gets an underline too.
+- **Every screen carries a picture** from the series library (`src/components/Art.tsx`; the list is the design skill's [references/image-library.md](../professional-technical-video-design/references/image-library.md)), exactly the ones its storyboard row lists in `art`: `<Pic t from name x y size tone>` for a picture that arrives, `<Art …>` for one that is there from the start, `pictureRow(count, size, gap)` for a centred row, a `Caption` of two to six words centred under a picture, an `Arrow` between the pictures of a row. A picture never hides another one (a sign laid over its subject is the one exception, at the same `x`, `y` and `size`), and a caption never lies across a picture: both were found in the frame review of Episode 1's recreation. The words beside the pictures come to at most 40 of the episode's own on a screen; a real artifact — a command, an output, a file's bytes, a quoted source — stays as recorded in its `Window`, `Dump`, `Quote` or `Gloss`. A picture the library lacks is added to the library first (the design skill's *Adding a picture*), never drawn inside a scene, and never made with an image model or an image tool.
 - The habits Episode 1 paid for, in [references/episode-wiring.md](references/episode-wiring.md): a tint goes under the text it marks, never over it; every screen is written out, because the design check counts literal `<Screen>` tags; the *n*-th word of a command is counted from the string; two headings that change at the same position do it one after the other, not together at a scene change; a component's options are read from its source (`Tag` has no right alignment, `Arrow` has no off-centre label) before a scene relies on them.
 
 ### 6. Validate implementation
@@ -105,9 +106,10 @@ Do not change unrelated episodes or shared design rules unless explicitly approv
 
 ## Adding a new episode
 1. Create `src/episodes/<ep>/`'s `Scenes.tsx`, `Explainer.tsx` and `scenes/` from the newest episode's files
-   (ep05) — `script.json`, `timeline.json` and `storyboard.json` already exist from Pass 1 and the start of
-   Pass 2. The scenes are built from the shared components in `src/components/` (`Screen`, `Show`, `Takeaway`,
-   `Quote`, `Node`, `Arrow`, `Table`, `Window`, `Terminal`) and from nothing else.
+   (ep03, the first with a picture on every screen) — `script.json`, `timeline.json` and `storyboard.json`
+   already exist from Pass 1 and the start of Pass 2. The scenes are built from the shared components in
+   `src/components/` (`Screen`, `Show`, `Pic`, `Caption`, `Takeaway`, `Quote`, `Node`, `Arrow`, `Table`,
+   `Window`, `Terminal`) and from nothing else.
 2. Register the composition in `src/Root.tsx` under the episode id — `1920x1080`, `30 fps`, its length from the
    episode's own metadata.
 3. `src/episodes/<ep>/meta.json` places the episode in a course (`course`, `level`, `number`) and carries the
@@ -127,6 +129,7 @@ Do not change unrelated episodes or shared design rules unless explicitly approv
 - [ ] No prohibited visuals or personal/repository information appear.
 - [ ] Motion is purposeful and non-flashing.
 - [ ] Latest review stills are generated and inspected.
+- [ ] Every screen carries a picture from the library, listed in its storyboard row, and no caption lies across one.
 - [ ] The last scene's `Sequence` runs to `Math.ceil(EP.duration * fps)`, so the sources screen holds to the fade.
 - [ ] Every defaulted parameter has its type written, and `npm run typecheck` reports no unused name.
 - [ ] On-screen artifacts are copied from the recorded files, and each copy is proved.

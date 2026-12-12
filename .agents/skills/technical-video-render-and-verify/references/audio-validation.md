@@ -14,9 +14,9 @@ They are Patchbay's own (`patchbay/server/verify.ts`), which re-runs these check
 
 | Check | Expected | ep05's master, 2026-12-12 |
 | --- | --- | --- |
-| Integrated loudness | near −16 LUFS; a pass within ±1.5 LUFS | −17.0 LUFS |
-| True peak | at most −1.0 dBFS | −4.4 dBFS |
-| Each caption window | RMS above −45 dBFS (16 kHz mono PCM) | 75 of 75 |
+| Integrated loudness | near −16 LUFS; a pass within ±1.5 LUFS | −16.0 LUFS |
+| True peak | at most −1.0 dBFS | −4.1 dBFS |
+| Each caption window | RMS above −45 dBFS (16 kHz mono PCM) | 61 of 61 |
 
 ## Interpretation
 A loudness target is a delivery consistency check, not a reason to damage dynamics through excessive compression. Report the actual measurement and any deviation. Distinguish a genuine silence from a low-energy speech segment or measurement limitation.

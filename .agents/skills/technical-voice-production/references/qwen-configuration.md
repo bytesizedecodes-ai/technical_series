@@ -28,6 +28,18 @@ The authority for the narration engine's configuration in this repository. Every
 
 - `voice/reference/suren-reference.wav` — the reference recording, mono 24 kHz PCM — and
   `voice/reference/suren-reference.txt` — its exact words. The clone is only as good as these two files.
+- **Since 2026-12-12 the reference is the take Suren uploaded that day.** His word: "i want the exact voice
+  uploaded to be used … this is the one we need to use going forward for all recording". It is 37.25 s of his
+  own reading, 104 words, in place of a 9.6 s take. Beside it, for the record:
+  - `suren-uploaded-2026-12-12.mp3` — the upload, byte for byte. The `.wav` is that file decoded to mono
+    24 kHz and nothing more: its level (−22.2 LUFS), its low end (no rumble) and its edges were measured and
+    left alone.
+  - `suren-reference-until-2026-12-12.wav` and `.txt` — the reference until that day. Nothing reads it.
+- **The transcript holds what was said, not what was written to be said.** Suren's script carries performance
+  directions — `[confident]`, `[curious, sharp]`, `[serious, dramatic pause]` — which the clone would read
+  aloud; they are left out of the `.txt`, and every word he did say is kept, punctuation included. A
+  transcript that does not match the audio is the first thing to check when a clone sounds wrong: 104 words
+  in 37 s is 168 words a minute, and every pause in the audio fell where a sentence of his script ends.
 - **Missing either, the build prints how to add them and exits. It never falls back to another voice.** Its
   own instruction: record about a minute of natural speech, then
   `ffmpeg -i recording.m4a -ac 1 -ar 24000 -c:a pcm_s16le voice/reference/suren-reference.wav`, and write the
@@ -37,6 +49,29 @@ The authority for the narration engine's configuration in this repository. Every
 - `voice/` is in `.gitignore`. Never commit, copy into generated output, or transmit the reference or any
   take; never send voice data to an external service. Never use the `video-agent-kit` speech tools —
   narration goes through `npm run voice` only (`AGENTS.md`).
+
+## How the clone speaks — Suren's recipe (2026-12-12)
+
+He brought the recipe with the reference and asked for it on every recording. Where it met the course's own
+timing the course kept its timing — "do what is best for the educational course, but i want the exact voice
+uploaded to be used". The code is `GEN`, `CHUNK_WORDS`, `PIECE_MIN_WORDS` and `spokenPieces()` in
+`scripts/build-voice.mjs`; the build writes `GEN` into the job file's `generation` block and the engine speaks
+with it, so the two cannot disagree.
+
+- **Sampling**, on every piece the engine generates: `temperature=0.72`, `top_p=0.90`, `top_k=40`,
+  `repetition_penalty=1.1`, `lang_code="English"`. (The engine's own defaults are 0.9, 1.0, 50, 1.05 and
+  `auto`.)
+- **Pieces:** a cue is one piece while it is about 25 words. A longer cue is spoken at a sentence break — the
+  most even one that leaves eight words or more on either side, never a fragment — and a side that is still
+  long is cut again. A line with no such break (one 29-word sentence) is spoken whole. Episode 0's 61 cues
+  are 65 pieces: four cues of 26–32 words are cut in two (16|16, 18|8, 9|18, 9|20).
+- **The join:** a piece keeps 50 ms of air on each side and 0.08 s more is laid between two, so 0.18 s of
+  silence falls between the sentences of one cue. The build prints `(2 pieces)` on such a cue.
+- **Between cues the recipe does not reach.** The silence after a cue is the script's own `pause`, and a
+  scene's `hold` and `gap`: authored per cue and reviewed, and the reason the film runs at about 150 words a
+  minute while the speech runs at 160. A flat 0.18 s between every cue would take the teaching pauses out of
+  every episode. That was read as against the course's interest and not done; it is Suren's call if he wants
+  it.
 
 ## Commands
 
@@ -51,10 +86,10 @@ run in Pass 1; the build runs in Pass 2, after the script review (`npm run scrip
 
 ## The cache
 
-- Each cue's raw speech is cached as `build/<ep>/chunks/<hash>.f32`, keyed by
-  `qwen3-1.7b|<reference fingerprint>|raw|<text>` — **the voice and the text only, never the speed.** So a
-  pace change re-times the narration in seconds, with no synthesis; only a changed `say` or a new reference
-  makes the engine speak again.
+- Each piece's raw speech is cached as `build/<ep>/chunks/<hash>.f32`, keyed by
+  `qwen3-1.7b|<reference fingerprint>|<recipe>|raw|<text>` — **the voice, the recipe and the text only, never
+  the speed.** So a pace change re-times the narration in seconds, with no synthesis; only a changed `say`, a
+  new reference or a changed recipe makes the engine speak again.
 - Clips cached before pace was separated from the key (keyed with the speed they were finished at) are still
   read, so an old cache is not wasted.
 - A chunk is used only if it decodes to between 0.2 and 30 seconds.
@@ -67,15 +102,23 @@ run in Pass 1; the build runs in Pass 2, after the script review (`npm run scrip
   since archived), about 160 words per minute; the natural pace is 18% faster than the voice he approved.
   Change it only when he asks for a different pace. Episode 0 was first built without it, and the narration,
   the scenes and every review frame had to be redone.
+- **`VOICE_PACE` keeps that meaning on the reference of 2026-12-12.** That take talks faster than the one
+  the pace was set on: built with `speed` 0.86 and no calibration, its clone ran at 170.4 words a minute (a
+  natural pace of 198, against 187 before). The build lays `VOICE_PACE = 187 / 198` under `speed`, so 0.86
+  is again about 160 — measured at 161.1 on ep05's 61 cues, the figure the previous voice gave — and the
+  film's teaching pace does not move when the voice does. The price is a deeper stretch (0.81 against
+  0.86). If the voice sounds stretched to him, `VOICE_PACE = 1` gives the take's own brisker feel at 170
+  words a minute; that is his call, and it was not taken. With a new reference: set it to 1, build once,
+  read the pace `npm run script` prints, and set it to 187 over that figure.
 - The speed is a time-stretch (ffmpeg `atempo`) laid over the cached speech after its edges are trimmed, so
   the timbre stays the clone's.
 - The narration is about **160 words per minute of speech** and about **150 words per minute of film** (the
-  gaps and holds take the rest): ep05 1,781 words → 11:44, ep03 1,266 → 8:35.
+  gaps and holds take the rest): ep05 1,091 words → 7:24 (148 a minute of film); ep03 1,266 → 8:43.
 
 **The pace check, every build:** `npm run script -- <ep>` (`scripts/check-script.mjs`). It prints the words
 of the spoken text (`say ?? show`) ÷ the spoken caption seconds, and fails the episode when the figure is not
-about 160 per minute. On 2026-12-12 it printed 161.6 for ep05 and 159.5 for ep03. About 188 means `speed` is
-missing. It also lists the cues outside the sane 0.5–15 s (`RE-SPEAK`): reword their `say`, not their
+about 160 per minute. On 2026-12-12 it printed 161.1 for ep05 (170.4 before `VOICE_PACE` was set) and 157.1
+for ep03 on the reference of 2026-12-12 (159.5 on the previous one). About 187 means `speed` is missing. It also lists the cues outside the sane 0.5–15 s (`RE-SPEAK`): reword their `say`, not their
 caption. No one-off script is needed for it; a long one-off goes in a file, never inline `node -e '…'` in zsh.
 
 **If the pace changes after the scenes exist**, the narration has moved under them: multiply every
@@ -100,6 +143,8 @@ caption's frame with the one reviewed before (Episode 0: 124 offsets, 75 frames,
 
 - Each caption's real audio length decides when the next starts. A cue's `pause` (default 0.35 s) follows it
   unless it is the scene's last.
+- A cue spoken in pieces is one caption on the timeline: its pieces are joined, with the recipe's 0.18 s
+  between them, before the cue is placed.
 - A scene's picture starts `pre` seconds (default 0) before its first caption; the first scene starts at 0.
   A scene ends after its last caption, plus `hold` (default 0) and `gap` (default 0.9 s).
 - `leadIn` (default 0) is the silence before the first caption; `tail` is kept after the last scene's gap so

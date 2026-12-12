@@ -24,6 +24,7 @@ skill disagree, the skill is right and this page is stale — fix the page.
 | The passes, the gates, the guardrails, the commands, the pre-delivery checklist | `AGENTS.md` |
 | How an episode is taught — the hooks, the recipe, the term rules, the bridge | `docs/curriculum/README.md` (the slate: `docs/curriculum/cryptography.md`) |
 | What every screen looks like — mandatory before a storyboard or a scene | `professional-technical-video-design` |
+| The pictures every screen draws — one library for all four courses | `professional-technical-video-design/references/image-library.md`; the sheet `docs/artwork/image-library.png` (`npm run art`) |
 | The mistakes already made once, and why each rule exists | [references/episode-0-lessons.md](references/episode-0-lessons.md), [references/episode-1-lessons.md](references/episode-1-lessons.md) |
 
 ## The three passes and their skills
@@ -36,7 +37,7 @@ skill disagree, the skill is right and this page is stale — fix the page.
 | 1 | Thumbnail title and YouTube title | `youtube-thumbnail-and-title` | `meta.json` → `thumbnail`; `thumbnail.png` in the episode's upload folder |
 | | **The script review — automatic, no gate**: `npm run script -- <ep>`, an independent read against the checklist, every finding fixed, the record in the brief | `technical-instructional-script` | the brief's review section |
 | 2 | Narration | `technical-voice-production` | the narration track, `timeline.json`, `captions.srt` |
-| 2 | Storyboard | `technical-visual-storyboard` | `src/episodes/<ep>/storyboard.json` |
+| 2 | Storyboard | `technical-visual-storyboard` | `src/episodes/<ep>/storyboard.json` — each screen with its pictures (`art`) |
 | 2 | Scenes | `technical-remotion-scene-builder` | `scenes/*.tsx`, `Scenes.tsx`, `Explainer.tsx`, the `Root.tsx` registration |
 | 2 | Visual review | `technical-video-visual-review` | the review frames; `review.md` filled in |
 | | **Gate 2 — Suren approves the scenes, the thumbnail and the YouTube title** | | |

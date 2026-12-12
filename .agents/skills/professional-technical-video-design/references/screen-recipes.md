@@ -2,7 +2,8 @@
 
 The layouts of the three categories, with the measurements that work at 1920×1080, and every component in
 `src/components/` with its props. Read the section for the category a screen needs before writing it. Every
-example named here is in use in `src/episodes/ep05/scenes/`, which is the reference episode for this standard.
+example named here is in use in `src/episodes/ep03/scenes/` (the first episode with a picture on every screen)
+or `src/episodes/ep05/scenes/`.
 
 ## How a scene is put together
 
@@ -98,13 +99,35 @@ statement of what to observe.
 - The window's `meta` says what kind of thing it is: `RECORDED 11 DEC 2026` for a real session.
 - State what to observe in one sentence, at 34 px, under the window.
 
+## Pictures on every screen
+
+Every screen draws at least one picture from `src/components/Art.tsx` — the rule and the library are in the
+skill and [image-library.md](image-library.md). Four arrangements carry most screens (all of them in
+`src/episodes/ep03/scenes/`):
+
+| Arrangement | Measurements | Use it for |
+| --- | --- | --- |
+| **One subject** | 440–560 px, at x ≈ 150, y ≈ 270; one sentence at the right or under | the hook; a statement screen |
+| **A pair** | `pictureRow(2, 380, 560)` or `(2, 460, 520)`; an `Arrow` with the step's picture over it (`Step` in ep03's `parts.tsx`) | before and after; encryption and decryption |
+| **A row of three or four** | `pictureRow(3, 300, 330)`, `(3, 320, 384)`, `(4, 260, 208)`; an `Arrow` between neighbours, a `Caption` under each | what happened, in order |
+| **A sign over a subject** | the sign at a third of the subject's size, on its lower corner — or the same `x`, `y`, `size` for `ban` | no key; a wrong file; seen but not understood |
+
+- The caption of a picture is a `Caption`: two to six words, a box of its own centred under the picture,
+  wider than the picture (80 px each side) so a longer phrase stays on one line. A row's captions are boxes
+  that do not meet: with a pitch of `size + gap`, a box may be up to that wide.
+- A picture that changes colour when the narration reaches it keeps its place: `tone={t >= at ? "info" : "muted"}`.
+- A window, a dump or a quote beside pictures keeps its own top; the pictures of a demonstration sit under
+  the window (y ≈ 460–690), their captions under them (y ≈ 760–830), never beside the window's text.
+- A picture never hides another, and a text block never shares a box with one: a hand-placed element is
+  checked against every box already on the screen before it is rendered.
+
 ## The components
 
 ### `Screen.tsx` — the frame, text, arrival
 
 | Export | Props | Use |
 | --- | --- | --- |
-| `Screen` | `category: "A" \| "B" \| "C"`, `chapter`, `title?`, `titleSize? = 56` | the frame of every screen: label at y = 56, heading at y = 98 |
+| `Screen` | `category: "A" \| "B" \| "C"`, `chapter`, `title?`, `titleSize? = 56`, `prose?` | the frame of every screen: label at y = 56, heading at y = 98; `prose` marks a screen whose subject is a document, which the word budget excuses |
 | `TITLE` | — | the heading's place, for a heading the scene places itself |
 | `FILL`, `OVERLAY` | — | `position: absolute; inset: 0` for a block or an SVG layer |
 | `text` | `size = 32`, `colour = charcoal`, `weight = 400` | sans text |
@@ -146,6 +169,16 @@ statement of what to observe.
 | `Window` | `title`, `meta?`, `tone?`, `style?`, `bodyStyle?` |
 | `Terminal` | `t`, `lines: { at, kind: "cmd" \| "out" \| "note", text, tone?, markAt?, markOut?, markTone? }[]`, `size? = 26`, `reserve? = true` |
 | `HexDump` | `lines: { offset, hex, text }[]`, `size? = 26`, `marks?: Record<string, [number, number]>` |
+
+### `Art.tsx` — the pictures every screen draws
+
+| Export | Props | Use |
+| --- | --- | --- |
+| `Art` | `name`, `x?` (the centre of the frame), `y = 0`, `size = 320`, `tone? = "plain"`, `open?`, `mark?`, `turn?`, `flip?`, `style?`, `children?` | one picture of the library, a square; `open` opens the `lock` (0–1), `mark` grows a changed byte on `file` and `cipher` (0–1) |
+| `Pic` | `Art`'s props and `t`, `from`, `out?` | a picture that arrives and leaves, with the system's fade and rise |
+| `Caption` | `x`, `top`, `width`, `tone?`, `size? = 24` | a picture's caption: centred in its box, 24 px, 600, in the picture's colour |
+| `pictureRow` | `count`, `size`, `gap` | `{ lefts, centres }` of a centred row in the 96…1824 band; the pitch is `size + gap` |
+| `ArtTone` | `"plain" \| "info" \| "warning" \| "success" \| "muted"` | the role of the thing shown; `muted` is grey, for what is not there yet |
 
 `src/components/Inspector.tsx` is the retired ep01's (`Pane`, `Callout`, `WireLine`, `SeqArrow`, `Lattice`). It
 is kept so that reference still compiles. `Window` replaces `Pane`, the blocks replace `Callout`, and the

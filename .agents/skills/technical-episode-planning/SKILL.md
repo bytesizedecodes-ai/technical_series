@@ -110,7 +110,7 @@ Do not pad an episode to reach a duration. Do not omit necessary explanation mer
 cryptography slate included, and the earlier fixed 10–15 minute target is retired (the record is in
 `docs/curriculum/README.md`):
 - Turn the target into words with the measured budget: at the approved narration pace the film carries about
-  **150 spoken words per minute** (ep05: 1,781 words → 11:44; ep03: 1,266 → 8:35). The figure, and the pace
+  **150 spoken words per minute** (ep05: 1,091 words → 7:24; ep03: 1,266 → 8:43). The figure, and the pace
   behind it, belong to `technical-voice-production`.
 - The target and the cue budget per beat go into the brief; the script review checks the script against them
   (`npm run script` prints the estimate, the independent read checks the cue budget).

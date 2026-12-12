@@ -1,13 +1,16 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { easeOut, prog, typeText } from "../../anim";
+import { ArtName, ArtTone, Caption, Pic } from "../../components/Art";
 import { TONES } from "../../components/Blocks";
 import { HexDump, Window, type HexLine } from "../../components/Code";
-import { heading, mono, text } from "../../components/Screen";
+import { Arrow } from "../../components/Diagram";
+import { FILL, OVERLAY, Show, heading, mono, text } from "../../components/Screen";
 import { alpha, C, L, T, monoWidth } from "../../theme";
 
-// The pieces this episode's screens share, built from the design system: the frame's places, a card, a file
+// The pieces this episode's screens share, built from the design system: the frame's places, a file
 // window whose byte runs take a tint, a command line whose words light up as the narration reaches them,
-// and the one large sentence a screen can stand on. No colour or size is invented here.
+// the one large sentence a screen can stand on, and — since every screen carries a picture — the step
+// between two pictures and a definition in its source's words. No colour or size is invented here.
 
 type Paint = "info" | "success" | "warning" | "muted";
 
@@ -164,3 +167,64 @@ export const ClosingLine: React.FC<{ size?: number; accent?: boolean; style?: CS
   style,
   children,
 }) => <div style={{ ...heading(size, 600), lineHeight: 1.2, color: accent ? C.accentInk : C.navy, ...style }}>{children}</div>;
+
+/**
+ * The arrow between two pictures of a row, the picture of the step drawn over it, and the step's name over
+ * that: file — lock — locked file. `y` is the arrow's line; the pictures of the row sit centred on it.
+ */
+export const Step: React.FC<{ t: number; from: number; x1: number; x2: number; y: number; label: string; icon: ArtName; tone?: ArtTone; open?: number; below?: boolean; turn?: number }> = ({
+  t,
+  from,
+  x1,
+  x2,
+  y,
+  label,
+  icon,
+  tone = "plain",
+  open = 0,
+  below = false,
+  turn = 0,
+}) => {
+  const middle = (x1 + x2) / 2;
+  return (
+    <>
+      <Arrow x1={x1} x2={x2} y={y} progress={prog(t, from, 0.7)} />
+      <Pic t={t} from={from + 0.2} name={icon} x={middle - 85} y={below ? y + 55 : y - 225} size={170} tone={tone} open={open} turn={turn} />
+      <Show t={t} from={from + 0.4} dist={0} style={FILL}>
+        <Caption x={middle - 220} top={below ? y + 239 : y - 268} width={440} tone={tone}>
+          {label}
+        </Caption>
+      </Show>
+    </>
+  );
+};
+
+/** A line drawn from one point to another, for pictures that are not in a row. */
+export const Link: React.FC<{ x1: number; y1: number; x2: number; y2: number; progress: number }> = ({ x1, y1, x2, y2, progress }) => {
+  const p = easeOut(progress);
+  if (p <= 0.01) return null;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const length = Math.hypot(dx, dy) || 1;
+  const ux = dx / length;
+  const uy = dy / length;
+  const head = `${x2},${y2} ${x2 - ux * 14 - uy * 8},${y2 - uy * 14 + ux * 8} ${x2 - ux * 14 + uy * 8},${y2 - uy * 14 - ux * 8}`;
+  return (
+    <svg width={1920} height={1080} style={OVERLAY}>
+      <line x1={x1} y1={y1} x2={x1 + dx * p} y2={y1 + dy * p} stroke={C.charcoal} strokeWidth={3} />
+      {p > 0.97 && <polygon points={head} fill={C.charcoal} />}
+    </svg>
+  );
+};
+
+/** A definition in its source's words: the sentence, then where it comes from. */
+export const Gloss: React.FC<{ quote: { text: string; title: string }; size?: number; veiled?: boolean; style?: CSSProperties }> = ({ quote, size = 32, veiled = false, style }) => (
+  <div style={style}>
+    <div style={{ ...text(size, C.navy, 500), lineHeight: 1.35, opacity: veiled ? 0 : 1 }}>
+      <span style={{ color: C.muted }}>“</span>
+      {quote.text}
+      <span style={{ color: C.muted }}>”</span>
+    </div>
+    <div style={{ ...text(T.small, C.muted), marginTop: 12 }}>{quote.title}</div>
+  </div>
+);

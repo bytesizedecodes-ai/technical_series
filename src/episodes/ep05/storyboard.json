@@ -1,130 +1,440 @@
 {
   "ep": "ep05",
-  "note": "The storyboard of Course 1 · Episode 0: every cue with the screen it belongs to, the screen's category (A concept · B diagram · C demonstration) and the one idea the picture carries at that cue. Written before the scenes and checked by scripts/design-check.mjs; the stills carry it into their manifest and review.md.",
+  "pictures": false,
+  "note": "One row per cue: the screen it sits on, its category and the one idea it carries. Made before every screen carried a picture drawn in code (required since 12 December 2026): pictures false keeps its screens as they are, until Suren asks for this episode to be recreated.",
   "screens": [
-    { "id": "journeys", "scene": "hook", "category": "B", "layout": "diagram · three lanes through a network", "title": "Three things you probably did this week" },
-    { "id": "two-states", "scene": "hook", "category": "A", "layout": "statement · two cards · takeaway", "title": "Every piece of your data is either travelling or sitting still." },
-    { "id": "tested", "scene": "hook", "category": "A", "layout": "three key points", "title": "Tested, not guessed" },
-    { "id": "plain-line", "scene": "wiretap", "category": "C", "layout": "dump window · one statement beside it", "title": "What the listener recorded on the plain line" },
-    { "id": "secure-line", "scene": "wiretap", "category": "C", "layout": "dump window · one statement beside it", "title": "The same login, over the secure address" },
-    { "id": "count", "scene": "wiretap", "category": "C", "layout": "terminal · two results", "title": "Search the whole recording for the password" },
-    { "id": "norm", "scene": "wiretap", "category": "A", "layout": "figure · one number", "title": "The secure version is now the norm" },
-    { "id": "cloud-file", "scene": "wiretap", "category": "A", "layout": "success block · warning block", "title": "And the file in the cloud?" },
-    { "id": "letter", "scene": "states", "category": "A", "layout": "two panels · definitions", "title": "Think of a secret as a letter" },
-    { "id": "three-journeys", "scene": "states", "category": "B", "layout": "diagram · three rows, two columns", "title": "The same three things, in two states" },
-    { "id": "the-rule", "scene": "threatmodel", "category": "A", "layout": "quoted source · definitions", "title": "The law writes it down" },
-    { "id": "right-question", "scene": "threatmodel", "category": "A", "layout": "statement · struck and replaced", "title": "Who could read this — and where are they standing?" },
-    { "id": "threat-table", "scene": "threatmodel", "category": "B", "layout": "table · three columns, built row by row", "title": "Who could read this — and where are they standing?" },
-    { "id": "nist-definition", "scene": "threatmodel", "category": "A", "layout": "quoted source · two points", "title": "Threat model — how the standards institute defines it" },
-    { "id": "three-columns", "scene": "threatmodel", "category": "B", "layout": "table · three columns, numbered", "title": "A threat model is a description" },
-    { "id": "address", "scene": "transit", "category": "A", "layout": "figure · the address", "title": "For data in transit, the protection has a name" },
-    { "id": "tls-diagram", "scene": "transit", "category": "B", "layout": "diagram · two parties", "title": "The extra letter means: everything in between is scrambled" },
-    { "id": "rfc-purpose", "scene": "transit", "category": "A", "layout": "quoted source · takeaway", "title": "The standard states its purpose in one sentence" },
-    { "id": "browser-mark", "scene": "transit", "category": "A", "layout": "address bar illustration · statement", "title": "How do you know you have the protection?" },
-    { "id": "mark-meaning", "scene": "transit", "category": "A", "layout": "quoted source", "title": "What the mark means" },
-    { "id": "site-rule", "scene": "transit", "category": "C", "layout": "terminal · points", "title": "A second clue, from the website itself" },
-    { "id": "no-single-mark", "scene": "rest", "category": "A", "layout": "comparison · two cards", "title": "For data at rest, there is no single mark" },
-    { "id": "public-bucket", "scene": "rest", "category": "C", "layout": "terminal · statement", "title": "A request for a file, sent with nothing" },
-    { "id": "the-default", "scene": "rest", "category": "A", "layout": "two quoted sources", "title": "The default, in the operator's own words" },
-    { "id": "the-inside", "scene": "rest", "category": "B", "layout": "diagram · the store and the attacker", "title": "For data at rest, the threat model has to include the inside" },
-    { "id": "protection", "scene": "rest", "category": "A", "layout": "statement", "title": "What protects data at rest?" },
-    { "id": "laptop", "scene": "rest", "category": "A", "layout": "statement", "title": "Your laptop counts too" },
-    { "id": "verdict", "scene": "rest", "category": "B", "layout": "table · the answer to the puzzle", "title": "Back to the puzzle: which of the three can the attacker read?" },
-    { "id": "files", "scene": "proof", "category": "A", "layout": "window · file list", "title": "The whole experiment — so you do not have to take my word for it" },
-    { "id": "six-steps", "scene": "proof", "category": "C", "layout": "steps · terminal · what to observe", "title": "Run it yourself, step by step" },
-    { "id": "left-behind", "scene": "proof", "category": "A", "layout": "summary · logs and answers", "title": "One script you can run yourself" },
-    { "id": "three-words", "scene": "takeaway", "category": "A", "layout": "summary · three terms", "title": "Three words now have exact meanings" },
-    { "id": "two-questions", "scene": "takeaway", "category": "A", "layout": "two numbered questions", "title": "When someone says a system is secure, ask two questions" },
-    { "id": "cloud-file-answer", "scene": "takeaway", "category": "A", "layout": "comparison row · statement", "title": "Take the cloud file" },
-    { "id": "before-the-lock", "scene": "takeaway", "category": "A", "layout": "two figures · closing statement", "title": "The same login gave the listener two different answers" },
-    { "id": "next-artifact", "scene": "bridge", "category": "C", "layout": "before · command · after", "title": "Next comes the lock itself" },
-    { "id": "in-writing", "scene": "bridge", "category": "A", "layout": "two lines · where to find them", "title": "This episode, in writing" },
-    { "id": "next-episode", "scene": "bridge", "category": "A", "layout": "title card", "title": "What Is Cryptography? Locking a Message in Plain Sight." },
-    { "id": "sources", "scene": "bridge", "category": "A", "layout": "source list", "title": "Primary sources & specifications" }
+    {
+      "id": "three-situations",
+      "scene": "hook",
+      "category": "B",
+      "layout": "comparison table · three rows",
+      "title": "Three situations, one question"
+    },
+    {
+      "id": "thesis",
+      "scene": "hook",
+      "category": "A",
+      "layout": "statement",
+      "title": "Who can read your data is the problem before the math"
+    },
+    {
+      "id": "read-cost",
+      "scene": "stakes",
+      "category": "A",
+      "layout": "statement and blocks",
+      "title": "What a read login costs"
+    },
+    {
+      "id": "reachability",
+      "scene": "stakes",
+      "category": "A",
+      "layout": "comparison · two cards",
+      "title": "Reachability decides, not importance"
+    },
+    {
+      "id": "the-path",
+      "scene": "listener",
+      "category": "B",
+      "layout": "lanes · the network path",
+      "title": "Every box on the path can copy what passes"
+    },
+    {
+      "id": "the-wiretap",
+      "scene": "listener",
+      "category": "B",
+      "layout": "store and intruder",
+      "title": "The wiretap changes nothing and records everything"
+    },
+    {
+      "id": "plain-record",
+      "scene": "plain",
+      "category": "C",
+      "layout": "dump and aside",
+      "title": "The wiretap's record of the plain login"
+    },
+    {
+      "id": "secure-record",
+      "scene": "secure",
+      "category": "C",
+      "layout": "dump and aside",
+      "title": "The same login on the secure line"
+    },
+    {
+      "id": "bucket-fetch",
+      "scene": "bucket",
+      "category": "C",
+      "layout": "terminal and statements",
+      "title": "The attacker reads the bucket with no credentials"
+    },
+    {
+      "id": "marks-table",
+      "scene": "naming",
+      "category": "B",
+      "layout": "comparison table · three rows",
+      "title": "The three marks, side by side"
+    },
+    {
+      "id": "threat-model",
+      "scene": "naming",
+      "category": "A",
+      "layout": "definitions and quote",
+      "title": "The threat model: who you protect against"
+    },
+    {
+      "id": "lab-steps",
+      "scene": "proof",
+      "category": "C",
+      "layout": "steps · terminal · observe",
+      "title": "The lab, step by step"
+    },
+    {
+      "id": "lab-honest",
+      "scene": "proof",
+      "category": "A",
+      "layout": "statement and blocks",
+      "title": "Described, not demonstrated"
+    },
+    {
+      "id": "two-questions",
+      "scene": "takeaway",
+      "category": "A",
+      "layout": "summary",
+      "title": "Two questions for any piece of data"
+    },
+    {
+      "id": "next-tease",
+      "scene": "takeaway",
+      "category": "A",
+      "layout": "title card",
+      "title": "Next episode: the first lock"
+    },
+    {
+      "id": "bridge",
+      "scene": "bridge",
+      "category": "A",
+      "layout": "statement",
+      "title": "The description holds the sources and the terms"
+    },
+    {
+      "id": "next-episode",
+      "scene": "bridge",
+      "category": "A",
+      "layout": "title card",
+      "title": "What Is Cryptography? Locking a Message in Plain Sight"
+    },
+    {
+      "id": "sources",
+      "scene": "bridge",
+      "category": "A",
+      "layout": "source list",
+      "title": "Primary sources and specifications"
+    }
   ],
   "cues": [
-    { "cue": "three", "screen": "journeys", "idea": "Three everyday journeys: a login, a transfer, a shared file." },
-    { "cue": "attacker", "screen": "journeys", "idea": "One person on the network between you and each of them." },
-    { "cue": "puzzle", "screen": "journeys", "idea": "The puzzle: which of the three can the attacker read?" },
-    { "cue": "thesis", "screen": "two-states", "idea": "Data is either travelling or sitting still — and that decides who can read it." },
-    { "cue": "test", "screen": "tested", "idea": "Tested, not guessed: a real login page, a real file store, a listener." },
-
-    { "cue": "password", "screen": "plain-line", "idea": "A password exactly as the network carries it." },
-    { "cue": "clear", "screen": "plain-line", "idea": "Username and password in plain letters — from a real login." },
-    { "cue": "takeover", "screen": "plain-line", "idea": "Whoever reads it can sign in as you." },
-    { "cue": "secure", "screen": "secure-line", "idea": "The same login, recorded over the secure address." },
-    { "cue": "blocks", "screen": "secure-line", "idea": "A brief hello, then blocks of bytes that say nothing." },
-    { "cue": "count", "screen": "count", "idea": "The password appears once on the plain line, zero times on the secure one." },
-    { "cue": "norm", "screen": "norm", "idea": "The secure address is the norm: over 95% of page loads." },
-    { "cue": "file", "screen": "cloud-file", "idea": "The file's journey is protected; its life at rest is a different exposure." },
-
-    { "cue": "letter", "screen": "letter", "idea": "A secret is either in the mailbag or in the drawer." },
-    { "cue": "transit", "screen": "letter", "idea": "Moving data is called data in transit." },
-    { "cue": "rest", "screen": "letter", "idea": "Waiting data is called data at rest." },
-    { "cue": "server", "screen": "letter", "idea": "A server is a computer somewhere else that holds a page or your data." },
-    { "cue": "bucket", "screen": "letter", "idea": "A cloud bucket is a folder stored on a company's machines." },
-    { "cue": "journey", "screen": "three-journeys", "idea": "The login leaves your device: data in transit." },
-    { "cue": "stored", "screen": "three-journeys", "idea": "The website keeps a record of you: data at rest." },
-    { "cue": "transfer", "screen": "three-journeys", "idea": "The transfer is in transit, then at rest in the bank's records." },
-    { "cue": "cloud", "screen": "three-journeys", "idea": "The cloud file is at rest until you open it." },
-    { "cue": "places", "screen": "three-journeys", "idea": "The attacker stands on the path for one, inside the store for the other." },
-
-    { "cue": "law", "screen": "the-rule", "idea": "The law writes the rule down." },
-    { "cue": "rule", "screen": "the-rule", "idea": "Protect by encryption in transit and at rest." },
-    { "cue": "named", "screen": "the-rule", "idea": "Encryption is the tool; cryptography is the field." },
-    { "cue": "question", "screen": "right-question", "idea": "Ask who could read it and where they stand — never only 'is it secure'." },
-    { "cue": "path", "screen": "threat-table", "idea": "In transit, everyone on the path can read the login." },
-    { "cue": "open-bucket", "screen": "threat-table", "idea": "At rest in a public bucket, anyone who asks can read the file." },
-    { "cue": "bank", "screen": "threat-table", "idea": "The bank's staff and systems, plus intruders, can read its records." },
-    { "cue": "name", "screen": "threat-table", "idea": "Such a description is called a threat model." },
-    { "cue": "nist", "screen": "nist-definition", "idea": "The standards institute's definition of threat modeling." },
-    { "cue": "first", "screen": "nist-definition", "idea": "Start from the piece of data that needs protecting." },
-    { "cue": "table", "screen": "three-columns", "idea": "A threat model fits in three columns; no math yet." },
-
-    { "cue": "address", "screen": "address", "idea": "The protection's name is the address that starts with https." },
-    { "cue": "tls", "screen": "tls-diagram", "idea": "The extra letter means TLS scrambles everything between browser and website." },
-    { "cue": "rfc", "screen": "rfc-purpose", "idea": "The standard's purpose: prevent eavesdropping, tampering, message forgery." },
-    { "cue": "designed", "screen": "rfc-purpose", "idea": "No protection is a promise — it answers a specific threat." },
-    { "cue": "mark", "screen": "browser-mark", "idea": "The https address and the browser's mark show the protection." },
-    { "cue": "icon", "screen": "browser-mark", "idea": "Chrome replaced the lock with a settings icon in 2023." },
-    { "cue": "meaning", "screen": "mark-meaning", "idea": "The mark means a secure channel that third parties cannot tamper with or hear." },
-    { "cue": "header", "screen": "site-rule", "idea": "The website itself sends a second clue." },
-    { "cue": "hsts", "screen": "site-rule", "idea": "strict-transport-security: secure version only, for a year, no way out." },
-    { "cue": "moved", "screen": "site-rule", "idea": "Over the plain address the site answers: moved — the secure one." },
-
-    { "cue": "nomark", "screen": "no-single-mark", "idea": "At rest there is no single mark; it depends on where and how." },
-    { "cue": "request", "screen": "public-bucket", "idea": "A file requested with no account, no password." },
-    { "cue": "answer", "screen": "public-bucket", "idea": "The server answers 200 and sends about 1.5 GB." },
-    { "cue": "public", "screen": "public-bucket", "idea": "Nothing is wrong with the bucket; the point is it asked for nothing." },
-    { "cue": "default", "screen": "the-default", "idea": "New buckets block public access by default — but users can change it." },
-    { "cue": "april", "screen": "the-default", "idea": "Since April 2023 every new bucket gets the block automatically." },
-    { "cue": "inside", "screen": "the-inside", "idea": "The threat model must include the inside, not only the attacker." },
-    { "cue": "how", "screen": "protection", "idea": "Stored unreadable without a secret — the next episode shows how." },
-    { "cue": "laptop", "screen": "laptop", "idea": "A file on your disk is data at rest too." },
-    { "cue": "verdict", "screen": "verdict", "idea": "Login and transfer, sent over the secure address: unreadable." },
-    { "cue": "verdict-file", "screen": "verdict", "idea": "The file was readable — at rest in a public place." },
-
-    { "cue": "files", "screen": "files", "idea": "The experiment is three files: one script and the two programs it starts." },
-    { "cue": "step-one", "screen": "six-steps", "idea": "One command starts the login page on two addresses." },
-    { "cue": "step-two", "screen": "six-steps", "idea": "Two commands start the wiretap on each line." },
-    { "cue": "step-three", "screen": "six-steps", "idea": "A login goes through the wiretap to the plain address." },
-    { "cue": "read", "screen": "six-steps", "idea": "The wiretap's log shows the request, the username, the password." },
-    { "cue": "step-four", "screen": "six-steps", "idea": "The same login goes to the secure address." },
-    { "cue": "block", "screen": "six-steps", "idea": "The log shows one 209-byte block, starting 17 03 03." },
-    { "cue": "nothing", "screen": "six-steps", "idea": "The password turns up zero times; the wiretap cannot see what they said." },
-    { "cue": "step-five", "screen": "six-steps", "idea": "The public bucket is asked for its file." },
-    { "cue": "step-six", "screen": "six-steps", "idea": "The login page answers 200; then it is asked for its rules." },
-    { "cue": "year", "screen": "six-steps", "idea": "31,536,000 seconds is one year of secure transport only." },
-    { "cue": "done", "screen": "left-behind", "idea": "One script, six steps, three logs — with the four answers in them." },
-
-    { "cue": "three-words", "screen": "three-words", "idea": "Data in transit: moving. Data at rest: waiting. Threat model: what and who." },
-    { "cue": "q1", "screen": "two-questions", "idea": "Question one: is the data travelling or sitting still?" },
-    { "cue": "q2", "screen": "two-questions", "idea": "Question two: who is standing where, able to read it?" },
-    { "cue": "unasked", "screen": "cloud-file-answer", "idea": "The cloud file's threat model says: everyone." },
-    { "cue": "before", "screen": "before-the-lock", "idea": "The question always comes before the lock." },
-
-    { "cue": "next-artifact", "screen": "next-artifact", "idea": "One command turns a readable sentence into 48 unreadable bytes." },
-    { "cue": "bridge", "screen": "in-writing", "idea": "The sources and a definition of every term are in the video's description." },
-    { "cue": "next", "screen": "next-episode", "idea": "Next episode: What Is Cryptography?" }
+    {
+      "cue": "three-things",
+      "screen": "three-situations",
+      "idea": "Three real situations: a login, a transfer, a bucket — and one question."
+    },
+    {
+      "cue": "the-question",
+      "screen": "three-situations",
+      "idea": "The attacker sits somewhere on the network between the ends."
+    },
+    {
+      "cue": "the-puzzle",
+      "screen": "three-situations",
+      "idea": "For each row, can the attacker read it?"
+    },
+    {
+      "cue": "thesis",
+      "screen": "thesis",
+      "idea": "Who can read your data is not luck; the answer opens the series."
+    },
+    {
+      "cue": "cost-1",
+      "screen": "read-cost",
+      "idea": "A read login is the whole account; the read is silent."
+    },
+    {
+      "cue": "cost-2",
+      "screen": "read-cost",
+      "idea": "Whoever holds the username and password holds the account."
+    },
+    {
+      "cue": "cost-3",
+      "screen": "read-cost",
+      "idea": "Messages, files, money: what they can do with it."
+    },
+    {
+      "cue": "cost-4",
+      "screen": "read-cost",
+      "idea": "The read is silent: the login still works, nothing looks wrong."
+    },
+    {
+      "cue": "cost-5",
+      "screen": "reachability",
+      "idea": "Being interesting is not the question; reachability is."
+    },
+    {
+      "cue": "cost-6",
+      "screen": "reachability",
+      "idea": "Whoever taps copies everything that passes."
+    },
+    {
+      "cue": "cost-7",
+      "screen": "reachability",
+      "idea": "The question is who can reach the data."
+    },
+    {
+      "cue": "cost-8",
+      "screen": "reachability",
+      "idea": "Same person, same line — the answer flips with place and movement."
+    },
+    {
+      "cue": "listen-1",
+      "screen": "the-path",
+      "idea": "Where the attacker sits: somewhere on the path."
+    },
+    {
+      "cue": "listen-2",
+      "screen": "the-path",
+      "idea": "Device, boxes, server: the data's route."
+    },
+    {
+      "cue": "listen-3",
+      "screen": "the-path",
+      "idea": "Every box on the path can copy what passes."
+    },
+    {
+      "cue": "listen-4",
+      "screen": "the-wiretap",
+      "idea": "The wiretap: a listener between the two ends."
+    },
+    {
+      "cue": "listen-4b",
+      "screen": "the-wiretap",
+      "idea": "Listeners need no specialist: borrowed wifi, a machine inside, a monitor."
+    },
+    {
+      "cue": "listen-5",
+      "screen": "the-wiretap",
+      "idea": "It changes nothing and records everything."
+    },
+    {
+      "cue": "listen-6",
+      "screen": "the-wiretap",
+      "idea": "It records a plain-line login first."
+    },
+    {
+      "cue": "plain-1",
+      "screen": "plain-record",
+      "idea": "The wiretap's real record arrives on screen."
+    },
+    {
+      "cue": "plain-2",
+      "screen": "plain-record",
+      "idea": "Data in transit: data moving across a network, defined."
+    },
+    {
+      "cue": "plain-3",
+      "screen": "plain-record",
+      "idea": "The record read from the top."
+    },
+    {
+      "cue": "plain-4",
+      "screen": "plain-record",
+      "idea": "The login body in plain letters: user and password visible."
+    },
+    {
+      "cue": "plain-5",
+      "screen": "plain-record",
+      "idea": "Every letter the visitor typed sits readable in the record."
+    },
+    {
+      "cue": "plain-6",
+      "screen": "plain-record",
+      "idea": "The server's answer came back readable too."
+    },
+    {
+      "cue": "plain-7",
+      "screen": "plain-record",
+      "idea": "Mark one: readable."
+    },
+    {
+      "cue": "secure-1",
+      "screen": "secure-record",
+      "idea": "The same login, on the secure line."
+    },
+    {
+      "cue": "secure-2",
+      "screen": "secure-record",
+      "idea": "The address changes to https; the S stands for secure."
+    },
+    {
+      "cue": "secure-3",
+      "screen": "secure-record",
+      "idea": "The wiretap recorded the secure login too."
+    },
+    {
+      "cue": "secure-4",
+      "screen": "secure-record",
+      "idea": "The record is blocks of bytes, no letter of the login."
+    },
+    {
+      "cue": "secure-5",
+      "screen": "secure-record",
+      "idea": "The tap still saw the connection's timing and size."
+    },
+    {
+      "cue": "secure-6",
+      "screen": "secure-record",
+      "idea": "TLS, its current version final since 2018 — named with status."
+    },
+    {
+      "cue": "secure-7",
+      "screen": "secure-record",
+      "idea": "Mark two: unreadable, within today's standard protections."
+    },
+    {
+      "cue": "bucket-1",
+      "screen": "bucket-fetch",
+      "idea": "One more situation, off the wire."
+    },
+    {
+      "cue": "bucket-2",
+      "screen": "bucket-fetch",
+      "idea": "Data at rest: stored data, defined."
+    },
+    {
+      "cue": "bucket-3",
+      "screen": "bucket-fetch",
+      "idea": "A small stand-in bucket holds the shipment list."
+    },
+    {
+      "cue": "bucket-4",
+      "screen": "bucket-fetch",
+      "idea": "The attacker asks by address, no login."
+    },
+    {
+      "cue": "bucket-5",
+      "screen": "bucket-fetch",
+      "idea": "The file comes back whole."
+    },
+    {
+      "cue": "bucket-6",
+      "screen": "bucket-fetch",
+      "idea": "There was nothing to break."
+    },
+    {
+      "cue": "bucket-7",
+      "screen": "bucket-fetch",
+      "idea": "Mark three: readable by anyone."
+    },
+    {
+      "cue": "name-1",
+      "screen": "marks-table",
+      "idea": "The three marks side by side."
+    },
+    {
+      "cue": "name-2",
+      "screen": "marks-table",
+      "idea": "Read the marks: readable, unreadable, readable by anyone."
+    },
+    {
+      "cue": "name-3",
+      "screen": "marks-table",
+      "idea": "Two questions decide: moving or stored, who can reach it."
+    },
+    {
+      "cue": "name-3b",
+      "screen": "marks-table",
+      "idea": "Every row is the two questions answered."
+    },
+    {
+      "cue": "name-4",
+      "screen": "threat-model",
+      "idea": "The list of who you protect against: a threat model."
+    },
+    {
+      "cue": "name-5",
+      "screen": "threat-model",
+      "idea": "Naming the attacker comes before any math."
+    },
+    {
+      "cue": "proof-1",
+      "screen": "lab-steps",
+      "idea": "The marks came from one lab; this is its record."
+    },
+    {
+      "cue": "proof-2",
+      "screen": "lab-steps",
+      "idea": "Step one: the small login server."
+    },
+    {
+      "cue": "proof-3",
+      "screen": "lab-steps",
+      "idea": "Step two: the wiretap between the ends."
+    },
+    {
+      "cue": "proof-4",
+      "screen": "lab-steps",
+      "idea": "Step three: the plain login read as plain letters."
+    },
+    {
+      "cue": "proof-4b",
+      "screen": "lab-steps",
+      "idea": "Step four: the secure login as bytes that say nothing."
+    },
+    {
+      "cue": "proof-5",
+      "screen": "lab-steps",
+      "idea": "Step five: the bucket fetched with no credentials."
+    },
+    {
+      "cue": "proof-honest",
+      "screen": "lab-honest",
+      "idea": "The bank transfer is described, not demonstrated."
+    },
+    {
+      "cue": "proof-sum",
+      "screen": "lab-honest",
+      "idea": "Every mark came from a real run."
+    },
+    {
+      "cue": "take-1",
+      "screen": "two-questions",
+      "idea": "Ask the two questions about any piece of data."
+    },
+    {
+      "cue": "take-2",
+      "screen": "two-questions",
+      "idea": "Is it moving or stored? Who can reach it?"
+    },
+    {
+      "cue": "take-2b",
+      "screen": "two-questions",
+      "idea": "The padlock answers the moving question only."
+    },
+    {
+      "cue": "take-3",
+      "screen": "two-questions",
+      "idea": "The answers give the marks: readable or unreadable, for whom."
+    },
+    {
+      "cue": "next-artifact",
+      "screen": "next-tease",
+      "idea": "Next: a sentence in a text file, one command that locks it."
+    },
+    {
+      "cue": "bridge",
+      "screen": "bridge",
+      "idea": "The description holds the sources and the terms."
+    },
+    {
+      "cue": "next",
+      "screen": "next-episode",
+      "idea": "Next episode: What Is Cryptography? Locking a Message in Plain Sight."
+    }
   ]
 }

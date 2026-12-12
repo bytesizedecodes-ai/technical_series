@@ -18,7 +18,7 @@ Written 2026-12-12 for a fresh start: the earlier ep03 work was moved out of the
   `build/ep03/youtube/package.md`): **What Is Cryptography? Locking a Message in Plain Sight** — proposed
   on 2026-12-12, with two alternatives in the package; not yet chosen
 - Length target (from section 7): planned at about 9 minutes; the script measures 1,266 words; the build
-  came out at 8:35 — inside the range, and not padded
+  came out at 8:43 on the voice reference of 12 December (8:35 on the previous voice) — inside the range, and not padded
 
 ## 2. Viewer profile
 - Intended learner: the Beginner course's viewer — a college graduate or career-switcher with zero IT or
@@ -124,7 +124,7 @@ The chain:
   → plaintext). What raises it above *low* is the audience — zero IT background, so each word needs a plain
   meaning and a real file beside it — and a proof beat the viewer must be able to run.
 - Recommended duration range: 7–10 minutes
-- Target duration: about 9 minutes planned; 8:35 as built on 2026-12-12, after the script review (515.4 s; the first build, before
+- Target duration: about 9 minutes planned; 8:43 as built on 2026-12-12, after the script review and a second speaking of the narration on the voice reference of that day (522.7 s; 8:35, 515.4 s, on the previous voice; the first build, before
   the review's corrections, was 8:29)
 - Spoken-word budget (about 150 words per minute of film at the approved pace): about 1,350 words planned;
   the script came out at 1,266 words in 55 cues. A cue runs about ten seconds (Episode 0: 75 cues,
@@ -139,7 +139,7 @@ The chain:
   | Proof | 11 | 11 | run it yourself: five steps, the compare, the caution |
   | Takeaway | 4 | 3 | what the viewer can now recognize |
   | Bridge | 3 | 2 | the tease of FIPS 197, the bridge, the next episode's title |
-  | Total | 58 | 55 | 8:35 as built |
+  | Total | 58 | 55 | 8:43 as built |
 
 - What could justify splitting the topic: nothing — it is one idea with one example. If the proof beat
   needs more than its eleven cues to be runnable by a beginner, the episode runs longer rather than split.
@@ -191,6 +191,10 @@ What must be on screen (for `technical-visual-storyboard`, which reads this brie
   first public draft; PBKDF2 — an IETF specification (informational). The strip is seen, not spoken.
 - The locked file is shown as its real hex dump; the first sixteen bytes are marked as a label and a random
   value, not as the sentence.
+- Pictures (since the recreation of the same day, section 12): every screen draws at least one from the
+  series library — the file, the locked file, the key, the phrase, the lock and its opening, the listener,
+  the terminal, the document — and carries at most 40 of the episode's own words beside them. The real files
+  and commands above stay exactly as recorded; a picture never stands in for them.
 
 ## 10. Open decisions / curriculum conflicts
 
@@ -212,7 +216,8 @@ Written by the script review (`technical-instructional-script`). There is no scr
 
 - `npm run script -- ep03` (2026-12-12, after the checker joined the repository): `PROBLEMS: none` —
   speed 0.86, 9 scenes, 55 cues, 1,266 words, 262 later-episode terms of the glossary's 282 checked; the
-  built narration runs at 159.5 words per minute of speech.
+  built narration runs at 157.1 words per minute of speech on the voice reference of 12 December (159.5 on the
+  previous voice).
 - Independent read (2026-12-12): seventeen findings — three accuracy problems (the unlock step's "swapped";
   where the secret phrase sits in the command; the limit stated as *no* check) and fourteen smaller ones.
 - Fixed: all seventeen, at Suren's word "fix all findings". The script, this brief, the evidence file and
@@ -223,3 +228,34 @@ Written by the script review (`technical-instructional-script`). There is no scr
   glossary row (section 10); the YouTube title, proposed; and the chain to Episode 0 — its rendered tease
   shows "Meet me at the bridge at nine.", while this episode opens on "Meet me at the fountain." Episode 0's
   film would have to be rendered again for the two to match, which is his word.
+
+## 12. The screens recreated (2026-12-12)
+
+On the first master Suren kept the narration, the script and the content and asked for the screens to be made
+again: "i see too much fo words, no images reused int he screns... images shuld be created and re used across
+the 4 coruses we palnned ..psl do it , put in skill, images creation is must for easy understanding" — and, on
+the method: "i dont want you to crate images using mcp...simple computer image can be generate din html screen
+u create right..".
+
+- **What changed.** All 44 screens, in the nine scene files; the narration, the timeline and the captions did
+  not. Every screen now draws at least one picture from a library of 40 line drawings made in code
+  (`src/components/Art.tsx`; 26 of them used here), and carries at most 40 of the episode's own words — by the
+  design check's count, 17 on average (23 before). The real artifacts stay as recorded: the command, the
+  outputs, the bytes, the quoted definitions and the standards status.
+- **The rule**, in `professional-technical-video-design` (*Every screen carries a picture*, its *Decisions of
+  2026-12-12*), its checklist and `references/image-library.md`; enforced by `npm run typecheck` (a picture on
+  every screen, listed in the storyboard's `art`; the word budget) and by the frame review.
+- **Review rounds** (`out/stills/ep03/v4`, the final one; 55 frames, 55 ok). First round, one frame per cue:
+  seven findings, all fixed — the hook's sentence off the right edge; a caption across a picture (thesis); a
+  second lock on the encrypted picture; overlapping captions (other jobs); the key hidden behind a picture
+  (the file can travel); a text block in a picture (never the same bytes twice); a row with no picture for the
+  unlock (the changed byte). The extra moments — every cue at 15 %, the phases inside the cues, each scene
+  change, the last five seconds: three more, fixed — the hook's first seconds held only a small lock; the
+  listener's window stood empty for six seconds; one caption wrapped onto the dump below it.
+- **The master** (rendered into `out/course-1/00.episode1/`): 1920×1080, h264, yuv420p, 30 fps, aac 48 kHz
+  stereo, 522.75 s against the timeline's 522.72 s; −16.0 LUFS integrated, true peak −4.0 dBFS; 55 of 55
+  caption windows with audio; the closing sources screen holds to the end. Narration: the cloned voice on the
+  reference of 12 December 2026, speed 0.86 — the same track as the first master; no human takes.
+- **The previous master** (the word-heavy screens, the same track) is kept outside the repository at
+  `~/Documents/technical-series-archive/ep03-previous-screens-2026-12-12/` until Suren has watched this one.
+- **Not touched:** Episode 0 (`ep05`). Its storyboard says `"pictures": false` until he asks for it.

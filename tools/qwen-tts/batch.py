@@ -33,6 +33,12 @@ def main():
     ref_audio = spec["ref_audio"]
     ref_text = spec["ref_text"]
     jobs = spec["jobs"]
+    # How every piece is sampled: Suren's recipe, written into the job file by scripts/build-voice.mjs, so
+    # the build and this script cannot disagree about it.
+    generation = spec.get("generation")
+    if not generation:
+        print("The job file has no 'generation' block: run `npm run voice`, which writes it", file=sys.stderr)
+        return 2
     if not Path(ref_audio).is_file():
         print(f"Reference recording not found: {ref_audio}", file=sys.stderr)
         return 2
@@ -42,7 +48,7 @@ def main():
     for i, job in enumerate(jobs):
         out = Path(job["out"])
         out.parent.mkdir(parents=True, exist_ok=True)
-        results = list(model.generate(text=job["text"], ref_audio=ref_audio, ref_text=ref_text))
+        results = list(model.generate(text=job["text"], ref_audio=ref_audio, ref_text=ref_text, **generation))
         for result in results:
             if result.audio is None:
                 continue

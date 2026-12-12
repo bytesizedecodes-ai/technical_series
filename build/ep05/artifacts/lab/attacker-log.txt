@@ -1,0 +1,5 @@
+status: 200
+SHIPMENT LIST — NORTHWIND FREIGHT (internal)
+week 50: crates 412, route A7
+week 51: crates 388, route B2
+week 52: crates 505, route A7

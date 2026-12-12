@@ -36,11 +36,14 @@ Judge every screen as a presentation designer would, before any rule below:
   real artifact whenever one exists.
 - **It is quiet.** White space, one accent of colour where the meaning is, and nothing else. If an element
   does not teach, it is decoration and it goes.
+- **It shows before it says.** Every screen carries at least one picture drawn in code from the series
+  library, and few words: a viewer who reads nothing still sees what the screen is about.
 
 What makes output look generated, and is therefore banned: grids, dot patterns, textured or glowing
 backgrounds, decorative gradients, tiny type everywhere, paragraphs on a screen, every element in its own
-card, emoji and cartoon icons, pill badges, bouncy pop-ins, watermarks, neon "hacker" styling, several
-accent colours with no meaning, and the same slide layout repeated whatever the content.
+card, emoji and cartoon icons (the library's line pictures are not cartoons: one line weight and the five
+colour roles), pill badges, bouncy pop-ins, watermarks, neon "hacker" styling, several accent colours with no
+meaning, and the same slide layout repeated whatever the content.
 
 ## The frame every screen sits in
 
@@ -102,6 +105,54 @@ small to read, and never the whole scrollback when one step is being taught.
 Let the subject decide the number of screens and the mix of categories; never assume an episode needs a given
 number. An episode that explains, draws and demonstrates (ep05: 39 screens, 35 cues of concept, 17 of diagram,
 23 of demonstration) is healthy; forty identical statement screens are not.
+
+## Every screen carries a picture
+
+Suren's rule (2026-12-12, on the first build of Course 1 · Episode 1 — "i see too much fo words, no images
+reused int he screns… images shuld be created and re used across the 4 coruses we palnned… images creation is
+must for easy understanding"): image creation is mandatory, and the pictures are one library shared by all
+four courses.
+
+- **Every screen draws at least one picture.** The picture is the subject of the screen; the words name it.
+  A screen of words alone is not built, whatever its category.
+- **The pictures are drawn in code** — SVG in React, in `src/components/Art.tsx` — from the design tokens:
+  the same navy line, the same five colour roles as everything else. Suren's word on the method (the same
+  day): "i dont want you to crate images using mcp… simple computer image can be generate din html screen u
+  create right". So: no image-generation tool or model, no photographs, no icon packs mixed in (three Lucide
+  outlines are redrawn to the library's line weight), no emoji.
+- **One library, reused.** A thing has one picture in the whole series: the locked file is always `cipher`,
+  the key always `key`, the attacker always `person` in red. A later course uses the pictures it has and
+  adds what it needs; it never redraws a thing that already has a picture. The list, with what each picture
+  means, is [references/image-library.md](references/image-library.md); `npm run art` renders all of them to
+  `docs/artwork/image-library.png` — look at that sheet before adding a picture.
+- **Colour is meaning here too.** `tone` is the role of the thing shown: `info` (blue) for what the narration
+  is on, `warning` (red) for an exposed or broken thing, `success` (green) for a protected one, `muted` (grey)
+  for a part that is not there yet or has been left behind, `plain` (navy) otherwise.
+- **Few words.** The episode's own words on a screen — heading, captions, labels, one sentence — come to at
+  most **40**. What a real artifact holds is not counted and is not replaced by a picture: a command, its
+  output, a file's bytes and a quoted source stay exactly as recorded (`Window`, `Dump`, `Quote`, `Gloss`). A
+  screen whose subject is a document — a source list, a quoted passage — is marked `prose` and is exempt. The
+  design check counts, screen by screen (`node scripts/screen-words.mjs <ep>` prints the counts).
+- **Captions name pictures.** A caption is two to six words, centred under its picture (`Caption`), in the
+  picture's colour role. It never sits on a picture and never runs to the frame's edge: check both in the
+  review frames.
+
+**Placing pictures.** `<Art name x y size tone>` is one picture (a square; `x` defaults to the centre of the
+frame). `<Pic t from out …>` is a picture that arrives, with the system's fade and rise. `pictureRow(count,
+size, gap)` gives the `lefts` and `centres` of a centred row in the 96…1824 band. Between two pictures of a
+row, an `Arrow` from `left + size + 24` to the next `left − 24`, with the picture of the step over it. A
+picture that is not in a row is placed by hand, and its caption is given a box that clears every other
+element. Three sizes carry most screens: 240–320 for a row, 380–480 for a pair, 560+ for one subject.
+
+**Adding a picture** (only when the library has none for the thing):
+
+1. Draw it in the 240 × 240 box with the `pen` helpers (`box`, `disc`, `dot`, `bar`, `line`, `shape`), line
+   weight 9, outlines in `p.ink` and surfaces in `p.fill` — never a hex colour of its own.
+2. Register it in `ART` with a one-line comment, and give it a line in `references/image-library.md`.
+3. `npm run art`, and look at it on the sheet beside the others: it must read at 120 px and weigh what they
+   weigh.
+4. Name it in the storyboard row of every screen that draws it (`art`); the design check refuses a picture
+   a screen draws but its row does not list, and a listed name that is not in the library.
 
 ## One idea per screen
 
@@ -168,6 +219,7 @@ so typography, colours, spacing and hierarchy are consistent across every episod
 | Key points, definitions, quoted sources, a number | `Point`, `Definition`, `Quote`, `Figure`, `Highlight` (`Blocks.tsx`) |
 | Diagram parts | `Node`, `Arrow`, `Marker`, `Tag`, `Steps`, `Table` (`Diagram.tsx`) |
 | Terminal, code, dumps | `Window`, `Terminal`, `HexDump` (`Code.tsx`) |
+| The pictures every screen carries | `Art`, `Pic`, `Caption`, `pictureRow` (`Art.tsx`) — the library is [references/image-library.md](references/image-library.md) |
 
 A timeline is a row of `Node`s joined by `Arrow`s with the dates as `Tag`s; a summary screen is a heading with
 three `Point`s, `Definition`s or figures. `src/components/Inspector.tsx` belongs to the retired ep01: its
@@ -184,10 +236,14 @@ Before any full render (the full checklist and the scoring: [references/quality-
 
 1. `npm run typecheck` — the TypeScript check and `scripts/design-check.mjs`: no type below the floor, every
    cue has a storyboard row with a category and one short idea, the storyboard's screens match the `<Screen>`
-   blocks in the code, no screen flashes. Two things it cannot see, so the frames check them instead: it
-   counts literal `<Screen>` tags (a pair written as a loop is one), and it reads strings, not pixels — text
-   placed in a bare `div` of a scene has no type style and sits below the floor without the check noticing
-   (the shared components style what they are given; `Table` styles a plain cell as body text).
+   blocks in the code, no screen flashes, every screen draws a picture its storyboard row lists from the
+   library, and no screen carries more than 40 words of the episode's own. Four things it cannot see, so the
+   frames check them instead: it counts literal `<Screen>` tags (a pair written as a loop is one), it reads
+   strings, not pixels — text placed in a bare `div` of a scene has no type style and sits below the floor
+   without the check noticing (the shared components style what they are given; `Table` styles a plain cell
+   as body text) — it does not see a caption lying across a picture, and it does not see words that come from
+   a scene's own lists. An episode's storyboard may say `"pictures": false` only when that episode was made
+   before pictures were required and Suren has not asked for it to be recreated.
 2. `npm run still -- <ep> --tag v<N>` — one frame per cue, with `review.md`: each frame beside its one idea.
    Look at every frame and fill the result column. Then `--tag v<N>-extra --times …` for both halves of every
    scene change and the closing seconds.
@@ -206,9 +262,12 @@ issues are counted and reported with the film.
    cues that share an idea into screens. That is `storyboard.json`.
 2. Give each screen its category and a layout from `references/screen-recipes.md`. Vary layouts between
    neighbours; the same layout twice in a row needs a teaching reason (a recall, a before and after).
-3. Build each scene from the components, timing every reveal with `at("cue")`. Start from the newest episode's
-   `Explainer.tsx` and `Scenes.tsx`.
-4. Pass the quality gate.
+3. Choose each screen's pictures from `references/image-library.md` and list them in its storyboard row
+   (`art`): the pictures are decided with the screen, before any scene code.
+4. Build each scene from the components, timing every reveal with `at("cue")`. Start from the newest episode's
+   `Explainer.tsx` and `Scenes.tsx` (Course 1 · Episode 1, `ep03`, is the first made with a picture on every
+   screen).
+5. Pass the quality gate.
 
 **An existing episode** (including one made before this standard):
 
@@ -231,3 +290,20 @@ recreated with it. Where the brief met an earlier rule of this repository, the b
 - **Colour.** "Two accents only" (cobalt, crimson) became five roles with green for the secure state.
 - **Density.** The first build's 17–22 px mono labels and stacked numbered notes are replaced by the scale
   and the one-idea rule above.
+
+## Decisions of 2026-12-12: pictures are mandatory
+
+On the first build of Course 1 · Episode 1 Suren kept the narration and the content and asked for the screens
+to be recreated: "i see too much fo words, no images reused int he screns... images shuld be created and re
+used across the 4 coruses we palnned ..psl do it , put in skill, images creation is must for easy
+understanding". When pictures were first made with an image-generation tool he stopped it: "i dont want you
+to crate images using mcp...simple computer image can be generate din html screen u create right..".
+
+- **A picture on every screen**, and at most 40 of the episode's own words beside it. The ban on "cartoon
+  icons" stands: the pictures are line drawings in the series' own line and colours.
+- **Drawn in code, in one library** (`src/components/Art.tsx`), reused across the four courses. Never an image
+  model, a photograph or a stock icon set.
+- **Real artifacts are not replaced.** A command, an output, a file's bytes and a quoted source stay as
+  recorded; the picture carries the idea, the artifact carries the evidence.
+- **Each earlier episode is recreated only at Suren's word.** Episode 0 (`ep05`) keeps its screens; its
+  storyboard says `"pictures": false` until he asks.

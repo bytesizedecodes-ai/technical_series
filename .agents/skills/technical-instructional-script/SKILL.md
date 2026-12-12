@@ -157,8 +157,8 @@ If project instructions specify a speed or duration convention, follow it. Treat
 cryptography slate included; the record is in `docs/curriculum/README.md`:
 
 - The measured conversion at the approved pace (`"speed": 0.86`) is about **160 spoken words per minute of
-  speech**, which is about **150 words per minute of film** once the gaps and holds are added — ep05: 1,781
-  words → 11:44; ep03: 1,266 → 8:35. Count the words of the spoken text (`say`, falling back to `show`).
+  speech**, which is about **150 words per minute of film** once the gaps and holds are added — ep05: 1,091
+  words → 7:24; ep03: 1,266 → 8:43. Count the words of the spoken text (`say`, falling back to `show`).
 - The recipe in `docs/curriculum/README.md` is the reference budget for a 12-minute episode: the same beats
   in the same order. The brief's target sets the cue budget per beat.
 - Mark the length as an **estimate** and replace it with the measured figure after the first build.

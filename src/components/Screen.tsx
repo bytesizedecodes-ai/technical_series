@@ -70,9 +70,10 @@ export const Show: React.FC<{
  * The frame every screen sits in: the white canvas, the fixed margins, the section label (`chapter`,
  * straight from the timeline) and the screen's heading. The heading is the one sentence the screen
  * stands on — it does not follow the narration word by word. `category` is declared, never drawn:
- * it names the kind of screen for the storyboard and the design check.
+ * it names the kind of screen for the storyboard and the design check. `prose` marks a screen whose subject
+ * is a document — a source list, a quoted passage — which the design check excuses from its word budget.
  */
-type ScreenProps = { category: Category; chapter: string; title?: ReactNode; titleSize?: number; children?: ReactNode };
+type ScreenProps = { category: Category; chapter: string; title?: ReactNode; titleSize?: number; prose?: boolean; children?: ReactNode };
 
 export const Screen: React.FC<ScreenProps> = ({ chapter, title, titleSize = T.h1, children }) => (
   <AbsoluteFill>

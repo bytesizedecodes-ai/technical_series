@@ -1,25 +1,19 @@
 import { easeOut, prog } from "../../../anim";
-import { Quote, Takeaway, Warning } from "../../../components/Blocks";
+import { Caption, Pic, pictureRow } from "../../../components/Art";
 import { Terminal, Window } from "../../../components/Code";
-import { Arrow, Node, Tag } from "../../../components/Diagram";
-import { FILL, OVERLAY, Screen, Show, TITLE, mono, text } from "../../../components/Screen";
+import { Arrow, Tag } from "../../../components/Diagram";
+import { FILL, OVERLAY, Screen, Show, TITLE } from "../../../components/Screen";
 import type { SceneProps } from "../../../episode";
-import { C, T } from "../../../theme";
-import { BYTES, CMD, DUMP, EXIT, OUT, QUOTE, RECORDED } from "../wire";
-import { AT, CommandLine, Dump, LABEL } from "../parts";
+import { C } from "../../../theme";
+import { BYTES, CMD, EXIT, OUT, QUOTE, RECORDED } from "../wire";
+import { AT, CommandLine, Gloss, Step } from "../parts";
 import { said } from "../timing";
 
 // 05 / UNLOCKING — the lock run the other way: the right phrase gives the original back, a phrase wrong by
 // one character stops the tool, and the whole lock is two directions with one key. C · B · C · A · B.
 
-/** The secret phrase at the end of a command, split from the two digits that end it. */
-const phraseIn = (command: string) => {
-  const phrase = command.slice(command.indexOf("pass:"));
-  return { head: phrase.slice(0, -2), tail: phrase.slice(-2) };
-};
-const RIGHT = phraseIn(CMD.unlock);
-const WRONG = phraseIn(CMD.unlockWrong);
-const fileName = (name: string) => <span style={mono(40, "inherit", 500)}>{name}</span>;
+const flow = pictureRow(3, 240, 300);
+const pair = pictureRow(2, 380, 560);
 
 export const UnlockScene: React.FC<SceneProps> = (p) => {
   const { scene, t, at } = p;
@@ -32,6 +26,9 @@ export const UnlockScene: React.FC<SceneProps> = (p) => {
   // The key joins the two directions when "one key" is said.
   const keyAt = w("both", 6);
   const joined = easeOut(prog(t, keyAt, 0.5));
+  // The lock opens as the original file comes back.
+  const opened = easeOut(prog(t, result, 0.6));
+  const back = w("full-circle", 6);
 
   return (
     <>
@@ -62,117 +59,133 @@ export const UnlockScene: React.FC<SceneProps> = (p) => {
             <Terminal t={t} lines={[{ at: w("result", 14), kind: "out", text: OUT.identical, tone: "success" }]} />
           </Window>
         </div>
+        <Pic t={t} from={w("the-d", 17)} name="cipher" x={flow.lefts[0]} y={570} size={240} />
+        <Pic t={t} from={w("the-d", 21)} name="lock" x={flow.lefts[1]} y={570} size={240} open={opened} />
+        <Arrow x1={564} x2={816} y={690} progress={prog(t, w("the-d", 21), 0.6)} />
+        <Arrow x1={1104} x2={1356} y={690} progress={prog(t, result, 0.6)} />
+        <Pic t={t} from={result + 0.3} name="file" tone="success" x={flow.lefts[2]} y={570} size={240} />
         <Show t={t} from={w("the-d", 17)} dist={0} style={FILL}>
-          <Node x={96} y={600} w={560} h={130} title={fileName("note.enc")} sub={`CIPHERTEXT · ${BYTES.noteEnc} BYTES · GOES IN`} />
+          <Caption x={flow.lefts[0] - 80} top={830} width={400} tone="muted">
+            note.enc · GOES IN
+          </Caption>
         </Show>
-        <Arrow x1={656} x2={1264} y={665} progress={prog(t, w("the-d", 21), 0.6)} label="THE SAME COMMAND, WITH A d" labelDy={-50} />
-        <Node
-          x={1272}
-          y={600}
-          w={552}
-          h={130}
-          title={fileName("note.dec")}
-          sub={`PLAINTEXT · ${BYTES.noteTxt} BYTES · COMES OUT`}
-          tone={t >= result ? "success" : "plain"}
-          faded={t < w("the-d", 21) + 0.5}
-        />
-        <Show t={t} from={w("result", 17)} style={{ ...AT, top: 800 }}>
-          <Takeaway size={44}>It is the original file, all {BYTES.noteTxt} bytes.</Takeaway>
+        <Show t={t} from={w("the-d", 13)} dist={0} style={FILL}>
+          <Caption x={flow.lefts[1] - 80} top={830} width={400} tone="info">
+            d FOR DECRYPT
+          </Caption>
+        </Show>
+        <Show t={t} from={result + 0.6} dist={0} style={FILL}>
+          <Caption x={flow.lefts[2] - 80} top={830} width={400} tone="success">
+            THE ORIGINAL · {BYTES.noteTxt} BYTES
+          </Caption>
         </Show>
       </Show>
 
       {/* Decryption: the step in reverse */}
       <Show t={t} from={decrypt} out={wrong} style={FILL}>
         <Screen category="B" chapter={scene.chapter} title="Decryption turns ciphertext back into plaintext" />
-        <Node x={96} y={400} w={520} h={150} title={fileName("note.enc")} sub={`CIPHERTEXT · ${BYTES.noteEnc} BYTES`} />
-        <Arrow x1={616} x2={1296} y={475} progress={prog(t, w("decryption", 4), 0.7)} label="DECRYPTION" labelColour={C.accentInk} labelDy={-50} />
-        <Node x={1304} y={400} w={520} h={150} title={fileName("note.txt")} sub={`PLAINTEXT · ${BYTES.noteTxt} BYTES`} faded={t < w("decryption", 4) + 0.6} />
-        <Show t={t} from={w("decryption", 5)} style={{ position: "absolute", left: 480, top: 580, width: 960 }}>
-          <div style={{ ...text(32, C.charcoal), textAlign: "center", lineHeight: 1.35 }}>Turning ciphertext back into the plaintext it came from.</div>
+        <Pic t={t} from={decrypt} name="cipher" x={pair.lefts[0]} y={400} size={380} />
+        <Step t={t} from={w("decryption", 4)} x1={720} x2={1280} y={590} label="DECRYPTION" icon="unlock" tone="success" />
+        <Pic t={t} from={w("decryption", 4) + 0.6} name="file" tone="success" x={pair.lefts[1]} y={400} size={380} />
+        <Show t={t} from={decrypt + 0.3} dist={0} style={FILL}>
+          <Caption x={pair.lefts[0] - 80} top={800} width={540} tone="muted">
+            CIPHERTEXT · note.enc
+          </Caption>
         </Show>
-        <Show t={t} from={w("decryption", 5) + 0.4} style={{ ...AT, top: 690 }}>
-          <Quote title={QUOTE.decryption.title} meta={QUOTE.decryption.meta} size={34}>
-            {QUOTE.decryption.text}
-          </Quote>
+        <Show t={t} from={w("decryption", 4) + 0.6} dist={0} style={FILL}>
+          <Caption x={pair.lefts[1] - 80} top={800} width={540} tone="muted">
+            PLAINTEXT · note.txt
+          </Caption>
+        </Show>
+        <Show t={t} from={w("decryption", 5)} style={{ position: "absolute", left: 360, top: 860, width: 1200 }}>
+          <Gloss quote={QUOTE.decryption} />
         </Show>
       </Show>
 
       {/* A secret phrase wrong by one character: the tool stops */}
       <Show t={t} from={wrong} out={memory} style={FILL}>
-        <Screen category="C" chapter={scene.chapter} title="A secret phrase that is wrong by one character" />
+        <Screen category="C" chapter={scene.chapter} title="A phrase wrong by one character" />
         <div style={{ ...AT, top: 222 }}>
           <Window title="TERMINAL" meta={`RECORDED ${RECORDED.stamp}`}>
-            <CommandLine
-              t={t}
-              text={CMD.unlockWrong}
-              at={w("wrong-phrase", 3)}
-              parts={[{ word: 10, at: w("wrong-phrase", 13), tone: "warning" }]}
-            />
+            <CommandLine t={t} text={CMD.unlockWrong} at={w("wrong-phrase", 3)} parts={[{ word: 10, at: w("wrong-phrase", 13), tone: "warning" }]} />
             <Terminal t={t} lines={[{ at: w("bad-decrypt", 9), kind: "out", text: OUT.badDecrypt, tone: "warning" }]} />
             <Terminal t={t} lines={[{ at: w("bad-decrypt", 9) + 0.5, kind: "note", text: `exit status ${EXIT.unlockWrong} — the tool stopped` }]} />
           </Window>
         </div>
-        <Show t={t} from={w("wrong-phrase", 13)} dist={0} style={{ ...AT, top: 500 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "320px 1fr", rowGap: 22, alignItems: "baseline" }}>
-            <div style={LABEL}>THE RIGHT PHRASE</div>
-            <div style={mono(40, C.navy, 500)}>
-              {RIGHT.head}
-              <span style={{ color: C.muted }}>{RIGHT.tail}</span>
-            </div>
-            <div style={{ ...LABEL, ...text(T.label, C.dangerInk, 600) }}>THIS TIME</div>
-            <div style={mono(40, C.navy, 500)}>
-              {WRONG.head}
-              <span style={{ color: C.dangerInk, fontWeight: 600 }}>{WRONG.tail}</span>
-            </div>
-          </div>
+        <Pic t={t} from={wrong} name="key" tone="warning" x={480} y={490} size={260} />
+        <Pic t={t} from={w("wrong-phrase", 13)} name="cross" tone="warning" x={610} y={640} size={150} />
+        <Arrow x1={780} x2={1200} y={620} progress={prog(t, w("wrong-phrase", 13), 0.6)} />
+        <Pic t={t} from={wrong} name="lock" x={1240} y={490} size={260} />
+        <Show t={t} from={w("wrong-phrase", 13)} dist={0} style={FILL}>
+          <Caption x={390} top={780} width={380} tone="warning">
+            ONE CHARACTER WRONG
+          </Caption>
         </Show>
-        <Show t={t} from={w("bad-decrypt", 11)} style={{ ...AT, top: 760 }}>
-          <Warning size={44}>The sentence does not come back.</Warning>
+        <Show t={t} from={w("bad-decrypt", 11)} dist={0} style={FILL}>
+          <Caption x={1130} top={780} width={480} tone="warning">
+            NO SENTENCE COMES BACK
+          </Caption>
         </Show>
       </Show>
 
       {/* A locked file does not remember its secret */}
       <Show t={t} from={memory} out={both} style={FILL}>
         <Screen category="A" chapter={scene.chapter} title="A locked file does not remember its secret" />
-        <div style={{ position: "absolute", left: 96, top: 262, width: 1160 }}>
-          <Dump t={t} title="note.enc" meta={`${BYTES.noteEnc} BYTES · RECORDED ${RECORDED.stamp}`} lines={DUMP.noteEnc} size={24} />
-        </div>
-        <div style={{ position: "absolute", left: 1320, top: 300, width: 504 }}>
-          <Show t={t} from={w("no-memory", 10)} style={{ ...text(34, C.navy, 500), lineHeight: 1.3 }}>
-            Anyone can hold the {BYTES.noteEnc} bytes.
-          </Show>
-          <Show t={t} from={w("no-memory", 16)} style={{ marginTop: 40 }}>
-            <Takeaway size={36}>Without the phrase, it says nothing to them.</Takeaway>
-          </Show>
-        </div>
+        <Pic t={t} from={memory} name="person" tone="muted" x={180} y={290} size={300} />
+        <Pic t={t} from={memory + 0.2} name="cipher" x={560} y={290} size={300} />
+        <Show t={t} from={w("no-memory", 10)} dist={0} style={FILL}>
+          <Caption x={130} top={620} width={400} tone="muted">
+            ANYONE
+          </Caption>
+          <Caption x={510} top={620} width={400} tone="muted">
+            CAN HOLD THE {BYTES.noteEnc} BYTES
+          </Caption>
+        </Show>
+        <Pic t={t} from={w("no-memory", 13)} name="key" x={1380} y={310} size={260} />
+        <Pic t={t} from={w("no-memory", 16)} name="ban" tone="warning" x={1380} y={310} size={260} />
+        <Show t={t} from={w("no-memory", 16)} dist={0} style={FILL}>
+          <Caption x={1260} top={600} width={500} tone="warning">
+            WITHOUT THE PHRASE, IT SAYS NOTHING
+          </Caption>
+        </Show>
       </Show>
 
       {/* Two directions, one key */}
       <Show t={t} from={both} style={FILL}>
         <Screen category="B" chapter={scene.chapter} title="Two directions, one key" />
-        <Node x={96} y={550} w={480} h={150} title="PLAINTEXT" sub="note.txt" tone={t >= w("full-circle", 6) ? "info" : "plain"} />
-        <Node x={1352} y={550} w={472} h={150} title="CIPHERTEXT" sub="note.enc" tone={t >= w("full-circle", 9) ? "info" : "plain"} />
-        {/* The names of the two directions sit left of centre, clear of the line that joins the key to them. */}
-        <Arrow x1={576} x2={1352} y={585} progress={prog(t, w("both", 1), 0.6)} />
-        <Arrow x1={1352} x2={576} y={665} progress={prog(t, w("both", 3), 0.6)} />
-        <Arrow x1={1352} x2={576} y={665} progress={prog(t, w("full-circle", 12), 0.6)} colour={C.accent} />
-        <Node x={760} y={320} w={400} h={120} title="THE KEY" tone={t >= w("full-circle", 8) ? "info" : "plain"} faded={t < keyAt} />
+        <Pic t={t} from={both} name="file" x={250} y={420} size={320} tone={t >= back ? "info" : "plain"} />
+        <Pic t={t} from={both} name="cipher" x={1350} y={420} size={320} tone={t >= w("full-circle", 9) ? "info" : "plain"} />
+        <Arrow x1={596} x2={1324} y={505} progress={prog(t, w("both", 1), 0.6)} />
+        <Arrow x1={1324} x2={596} y={625} progress={prog(t, w("both", 3), 0.6)} />
+        {/* The way back, drawn again in the key's colour when "the same key to get back" is said. */}
+        <Arrow x1={1324} x2={596} y={625} progress={prog(t, w("full-circle", 12), 0.6)} colour={C.accent} />
+        <Pic t={t} from={keyAt} name="key" x={830} y={190} size={260} tone={t >= w("full-circle", 8) ? "info" : "plain"} />
         <svg width={1920} height={1080} style={OVERLAY}>
-          <line x1={960} y1={440} x2={960} y2={440 + 205 * joined} stroke={C.charcoal} strokeWidth={3} />
-          {joined > 0.97 && <polygon points="960,665 952,651 968,651" fill={C.charcoal} />}
+          <line x1={960} y1={450} x2={960} y2={450 + 175 * joined} stroke={C.charcoal} strokeWidth={3} />
         </svg>
+        {/* The names of the two directions sit left of centre, clear of the line that joins the key to them. */}
         <Show t={t} from={w("both", 1) + 0.3} dist={0} style={FILL}>
-          <Tag x={576} top={539} width={380} align="center">
+          <Tag x={596} top={459} width={380} align="center">
             ENCRYPTION
           </Tag>
         </Show>
         <Show t={t} from={w("both", 3) + 0.3} dist={0} style={FILL}>
-          <Tag x={576} top={709} width={380} align="center">
+          <Tag x={596} top={669} width={380} align="center">
             DECRYPTION
           </Tag>
         </Show>
+        <Show t={t} from={back} dist={0} style={FILL}>
+          <Caption x={150} top={770} width={520} tone={t >= back ? "info" : "plain"}>
+            PLAINTEXT · note.txt
+          </Caption>
+        </Show>
+        <Show t={t} from={w("full-circle", 9)} dist={0} style={FILL}>
+          <Caption x={1250} top={770} width={520} tone="info">
+            CIPHERTEXT · note.enc
+          </Caption>
+        </Show>
         <Show t={t} from={w("full-circle", 12) + 0.3} dist={0} style={FILL}>
-          <Tag x={576} top={753} width={380} align="center" tone="info" style={{ fontSize: 28 }}>
+          <Tag x={640} top={742} width={640} align="center" tone="info" style={{ fontSize: 28 }}>
             THE SAME KEY
           </Tag>
         </Show>

@@ -11,10 +11,16 @@ frame has a serious issue.
 - puts text on screen below the type scale's floor (22 px),
 - has a cue without a storyboard row, a row without a declared screen or an idea of at most 16 words,
 - declares a different number of screens in its scenes (`<Screen>`) and in its storyboard,
-- has a screen that is on for less than five seconds.
+- has a screen that is on for less than five seconds,
+- has a screen that draws no picture from the library, draws one its storyboard row does not list in `art`,
+  or lists one that is not in the library,
+- has a screen that carries more than 40 words of the episode's own (what a real artifact holds is not
+  counted; a `prose` screen is exempt).
 
-It prints one line per episode with the count of screens and the cues per category. Fix what it lists before
-rendering a single frame: every problem it finds would otherwise be found seventy-five times in the frames.
+It prints one line per episode with the count of screens, the cues per category, the pictures drawn and the
+most words on one screen (`node scripts/screen-words.mjs <ep>` lists them screen by screen). Fix what it
+lists before rendering a single frame: every problem it finds would otherwise be found seventy-five times in
+the frames.
 
 ## The visual half — the frames
 
@@ -63,6 +69,19 @@ closing seconds.
 - [ ] The screen matches the rest of the episode, and its layout differs from its neighbours unless there
       is a teaching reason (a recall, a before and after).
 
+### 6. Pictures
+
+- [ ] Every screen carries at least one picture from the library, and the picture is the subject of the
+      screen; the words only name it.
+- [ ] Each picture's colour is its meaning: blue what the narration is on, red an exposed thing, green a
+      protected one, grey what is not there yet.
+- [ ] No caption lies across a picture or runs to the frame's edge; a picture that needs one has a caption of
+      two to six words, centred under it.
+- [ ] A sign laid over another picture (a ban over a key, a cross over a file) sits on its corner and leaves
+      the subject readable; a picture never hides another one.
+- [ ] The same thing has the same picture as everywhere else in the series; nothing was drawn for one scene.
+- [ ] The screen could be understood with the sound off: picture, caption, and at most one sentence.
+
 ### Across frames, once the table is done
 
 - [ ] Two neighbouring screens do not show the same information twice.
@@ -77,7 +96,8 @@ closing seconds.
 
 **Serious — stop and fix before the render:** unreadable or undersized text; a clipped, overlapping or missing
 element; an empty or half-empty frame at the start of a scene; a picture that contradicts the narration; two
-ideas fighting on one screen; a wrong command, number or name; colour used against its meaning.
+ideas fighting on one screen; a wrong command, number or name; colour used against its meaning; a screen with
+no picture, a caption lying across a picture, or a picture hidden behind another one.
 
 **Minor — fix if the fix is small, otherwise report it with the film:** a wrap that could break more elegantly;
 a gap that could be shared out better; a label that could sit a few pixels clearer.

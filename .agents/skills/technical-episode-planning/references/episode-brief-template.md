@@ -73,7 +73,9 @@ The chain:
 ### What must be on screen
 What the curriculum demands of the screens, listed here so the storyboard cannot miss it: the note beside a
 command that runs ahead of the teaching ("these names will make sense later"), the standards status of every
-algorithm, the date and version of a recorded artifact, a term glossed at first use.
+algorithm, the date and version of a recorded artifact, a term glossed at first use. And the pictures: the
+things of this episode that a screen must show (the file, the command's result, who is watching), named from
+the picture library where it has them — and named as missing, for the library to gain, where it does not.
 -
 
 ### Knowledge check
